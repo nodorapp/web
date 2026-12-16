@@ -1,0 +1,41 @@
+# Local dev only — mirrors `nodorapp/api`'s docker-compose.yml (so a
+# contributor can `docker compose up` here the same way they already do
+# there), not a production deployment.
+#
+# Dependencies are installed once, at image build time (Dockerfile.dev),
+# not re-run on every `up` — a flaky runtime `pnpm install` corrupted
+# pnpm's store under this setup, and it's also just slower. Each app's
+# own source directory is bind-mounted for live reload; its node_modules
+# (built into the image, holding the pnpm workspace symlinks) is kept as
+# an anonymous volume so the bind mount never shadows it. After changing
+# a dependency, `make up` (which rebuilds) picks it up.
+services:
+  console:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: pnpm --filter console run dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./apps/console:/app/apps/console
+      - /app/apps/console/node_modules
+      - ./packages/ui:/app/packages/ui
+      - /app/packages/ui/node_modules
+
+  marketing:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: pnpm --filter marketing run dev
+    ports:
+      - "4321:4321"
+    environment:
+      # Browser-side link to the console, which is reached via its
+      # published port above, not the Docker-internal service name.
+      PUBLIC_CONSOLE_URL: http://localhost:5173/login
+    volumes:
+      - ./apps/marketing:/app/apps/marketing
+      - /app/apps/marketing/node_modules
+      - ./packages/ui:/app/packages/ui
+      - /app/packages/ui/node_modules

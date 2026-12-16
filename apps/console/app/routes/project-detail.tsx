@@ -1,7 +1,12 @@
+import { requireAuth } from "../core/auth/guards";
 import type { Route } from "./+types/project-detail";
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Project — Nodora Console" }];
+}
+
+export function clientLoader() {
+  requireAuth();
 }
 
 export default function ProjectDetail({ params }: Route.ComponentProps) {

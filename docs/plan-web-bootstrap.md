@@ -28,15 +28,30 @@ CancelledFailure`), los nombres de rutas, y el manejo de los cuerpos de error in
 
 ## Fase 1 — Auth (Firebase Google + exchange con el backend)
 
-- [ ] Firebase Auth web SDK, **solo proveedor Google**, sign-in por redirect.
-- [ ] Cliente HTTP (fetch wrapper o similar) que, tras el ID token de Firebase, llama
+- [x] Firebase Auth web SDK, **solo proveedor Google**, sign-in por redirect.
+- [x] Cliente HTTP (fetch wrapper o similar) que, tras el ID token de Firebase, llama
       `POST /auth/login` y guarda: access JWT en memoria (nunca `localStorage`), refresh token
       en `localStorage` (riesgo XSS aceptado y documentado en ADR-0039, a revisar antes de que
       el console maneje algo más sensible).
-- [ ] Refresco transparente del access token antes de expirar (TTL 15 min), mismo patrón que
+- [x] Refresco transparente del access token antes de expirar (TTL 15 min), mismo patrón que
       `TokenRefreshInterceptor` de mobile.
-- [ ] Logout real (invalida sesión del lado backend).
-- [ ] Rutas protegidas: redirigir a login si no hay sesión válida.
+- [x] Logout real (invalida sesión del lado backend).
+- [x] Rutas protegidas: redirigir a login si no hay sesión válida.
+- [x] **Añadido fuera del plan original:** Docker para correr `web` en local igual que
+      `nodorapp/api` (`docker-compose.yml` + `Dockerfile.dev` en la raíz, `make up`/`make down`).
+      Deps se instalan una vez al build de la imagen, no en cada arranque (un `pnpm install` en
+      runtime resultó frágil — corrompió el store de pnpm en este entorno); cada app monta su
+      propio código fuente para hot-reload, con su `node_modules` protegido como volumen anónimo.
+      Pendiente, fuera de esta fase: `apps/console/Dockerfile` es el Dockerfile de producción que
+      trajo la plantilla de React Router y ya no aplica (asumía SSR con server propio; ADR-0038
+      decidió SPA — `react-router.config.ts` ya se puso en `ssr: false` por esto) — a resolver
+      cuando se defina el empaquetado de despliegue real.
+
+**Pendiente de completar a mano, no bloqueante para seguir con Fase 2:** registrar una Web app en
+el proyecto Firebase `nodorap-a1b67` (Firebase console > Project settings > Your apps > Add app >
+Web) y llenar `apps/console/.env.example` → `.env` con las claves reales — sin esto el botón de
+"Sign in with Google" falla, pero el resto de la Fase 1 (rutas protegidas, cliente HTTP, logout)
+ya está escrito y probado.
 
 ## Fase 2 — Contexto de organización (sin headers, sin "último proyecto")
 

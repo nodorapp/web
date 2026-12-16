@@ -1,0 +1,10 @@
+.git
+node_modules
+**/node_modules
+apps/console/build
+apps/console/.react-router
+apps/marketing/dist
+apps/marketing/.astro
+.env
+.env.*
+!.env.example

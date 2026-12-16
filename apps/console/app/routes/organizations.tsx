@@ -1,7 +1,12 @@
+import { requireAuth } from "../core/auth/guards";
 import type { Route } from "./+types/organizations";
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Organizations — Nodora Console" }];
+}
+
+export function clientLoader() {
+  requireAuth();
 }
 
 export default function Organizations() {
