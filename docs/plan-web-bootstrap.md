@@ -148,7 +148,17 @@ probarlo en el navegador una vez haya credenciales de Firebase Web configuradas.
 
 ## Fase 7 - Check Lists
 
-- [ ] Dashboards de check list base para check reports, existen antes de cualquier checklist
+- [x] Dashboards de check list base para check reports, existen antes de cualquier checklist.
+      CRUD de plantillas (`ChecklistTemplate`, llamadas "checklist" en el código) con alcance de
+      organización: listar (propias + plantillas master de la plataforma, de solo lectura),
+      crear, editar (ADR-0027: un edit crea una nueva versión con id nuevo, no muta en sitio) y
+      archivar. `routes/checklist-templates-list.tsx`, `routes/checklist-template-detail.tsx`.
+      **Confirmado con el usuario**: un check report se crea clonando una plantilla en una nueva
+      entidad (`checklists`/`checklist_items` en la base) — no es la plantilla misma ni queda
+      ligado a sus ediciones futuras. Esa clonación (`POST /projects/{id}/checklists`) y el
+      llenado de un check report quedan para la Fase 8 (Reportes), que es donde viven los check
+      reports como tales — mobile mismo no tiene UI de autoría de plantillas, solo de llenado,
+      así que esto es funcionalidad nueva en web, no un espejo de algo que ya existiera.
 
 ## Fase 8 — Reportes
 

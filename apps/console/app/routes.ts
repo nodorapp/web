@@ -17,4 +17,6 @@ export default [
   route("orgs/:orgId/billing", "routes/billing.tsx"),
   route("orgs/:orgId/tickets", "routes/tickets-list.tsx"),
   route("orgs/:orgId/tickets/:ticketId", "routes/ticket-detail.tsx"),
+  route("orgs/:orgId/checklists", "routes/checklist-templates-list.tsx"),
+  route("orgs/:orgId/checklists/:templateId", "routes/checklist-template-detail.tsx"),
 ] satisfies RouteConfig;
