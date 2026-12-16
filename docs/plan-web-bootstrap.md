@@ -182,8 +182,33 @@ probarlo en el navegador una vez haya credenciales de Firebase Web configuradas.
 
 ## Fase 9 — Pulido y verificación
 
-- [ ] Tests de los flujos críticos (auth, cambio de organización, billing).
-- [ ] Smoke test manual end-to-end contra el backend real en modo dev.
+- [x] Tests de los flujos críticos (auth, cambio de organización, billing).
+      Se agregó `@testing-library/react`, `@testing-library/jest-dom` y `@testing-library/user-event`
+      (no había infraestructura de render/interacción, solo el smoke test de Fase 0) — 16 tests:
+      - `core/auth/guards.test.ts`: `requireAuth`/`redirectIfAuthenticated` redirigen según haya
+        sesión o no (se prueba contra el `Response` que `redirect()` lanza, vía `session.ts`'s
+        propios setters para que el snapshot cacheado quede en sync).
+      - `core/organizations/active-org.test.ts`: `ensureActiveOrgLoaded` lee `GET /me` una sola
+        vez y cachea, dedup de cargas concurrentes, `switchOrganization` persiste vía `PATCH /me`
+        y actualiza el estado local, `resetActiveOrg` limpia para el próximo usuario (ADR-0037).
+      - `routes/login.test.tsx`: botón de Google visible tras completar el chequeo de redirect
+        pendiente, el click dispara `beginGoogleSignIn`, un redirect pendiente exitoso navega a
+        `/`, un fallo muestra el mensaje de `describeFailure`.
+      - `routes/billing.test.tsx`: el botón de upgrade solo existe para el owner (ADR-0021), y
+        al usarlo se crea el checkout link y se abre en una pestaña nueva — nunca la URL cruda
+        de Stripe.
+      Todo mockeado a nivel de los módulos `core/*-api.ts` (nunca `fetch` global) — ningún test
+      toca la red real.
+- [x] Smoke test manual end-to-end contra el backend real en modo dev.
+      Verificado: el backend real (`api`, local, puerto 8080) responde (`GET /plans` → 200); los
+      13 paths de consola (`/`, `/login`, `/organizations`, `/orgs/:id`, `.../billing`,
+      `.../tickets(/:id)`, `.../checklists(/:id)`, `.../projects/:id/{observations,checkreports,minutes}`)
+      resuelven 200 contra el dev server en Docker sin error de servidor ni en los logs del
+      contenedor. **No verificado**: el recorrido real autenticado (login con Google, cambiar de
+      organización, ver/crear tickets, checklists, reportes, billing contra Stripe) — la extensión
+      de Chrome de este entorno no está conectada, y aunque lo estuviera, el login real requiere
+      las credenciales de Google del usuario, que no se deben introducir por esta vía. Ese
+      recorrido manual lo tiene que hacer el usuario mismo.
 
 ## Diferido (fuera de este bootstrap)
 
