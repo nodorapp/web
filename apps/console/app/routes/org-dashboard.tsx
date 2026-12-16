@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { logout } from "../core/auth/auth";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -19,9 +19,7 @@ export function clientLoader() {
 }
 
 // The actual landing page after "/" resolves the active organization —
-// organizations/projects/billing/tickets/reports (ADR-0040) land in later
-// phases; this is just enough to prove the org switcher round-trips
-// through PATCH /me.
+// billing/tickets/reports (ADR-0040) land in later phases.
 export default function OrgDashboard({ params, loaderData }: Route.ComponentProps) {
   const { data: organizations } = useQuery({ ...organizationsQuery(), initialData: loaderData });
   const navigate = useNavigate();
@@ -75,9 +73,19 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
         </label>
       )}
 
-      <p className="mt-4 text-slate-600">
-        Projects/billing/tickets/reports land in later phases.
-      </p>
+      <nav className="mt-6 flex gap-4">
+        <Link to={`/orgs/${params.orgId}/projects`} className="underline">
+          Projects
+        </Link>
+        <Link to={`/orgs/${params.orgId}/members`} className="underline">
+          Members
+        </Link>
+        <Link to={`/orgs/${params.orgId}/settings`} className="underline">
+          Settings
+        </Link>
+      </nav>
+
+      <p className="mt-4 text-slate-600">Billing/tickets/reports land in later phases.</p>
       <button type="button" onClick={() => void handleLogout()} className="mt-4 underline">
         Sign out
       </button>

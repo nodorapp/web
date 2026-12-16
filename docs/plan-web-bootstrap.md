@@ -94,11 +94,32 @@ ya está escrito y probado.
 
 ## Fase 4 — Organizaciones y proyectos
 
-- [ ] Listado/creación/settings de organizaciones.
-- [ ] Gestión de miembros y roles, reflejando en la UI la regla de techo de rol (ADR-0030) —
-      no solo dejar que el backend rechace al enviar, sino no ofrecer en el selector un rol que
-      ya se sabe excede el techo.
-- [ ] Listado/creación/settings de proyectos, membresías.
+- [x] Listado/creación/settings de organizaciones (`routes/organizations.tsx`,
+      `routes/org-settings.tsx`).
+- [x] Gestión de miembros y roles, reflejando en la UI la regla de techo de rol (ADR-0030).
+      **Gap de backend cerrado primero**: mobile ya había documentado (`project_members_screen.
+      dart`) que no podía construirse un selector de roles porque `GET /organizations/{id}/roles`
+      exige `role.manage` y solo devuelve roles custom — quien gestiona miembros normalmente solo
+      tiene `member.invite`/`project.manage_team`, no `role.manage`. Se agregaron dos endpoints
+      nuevos de solo lectura: `GET /organizations/{orgId}/roles/assignable?scope=organization`
+      (rbac, gateado por `role.manage` O `member.invite`) y `GET /projects/{id}/roles/assignable`
+      (projects, gateado por `project.manage_team`, resuelve la organización dueña del proyecto),
+      ambos devolviendo sistema + custom con `permission_keys`. El backend ya enforced el techo
+      (`rbac.Service.RoleWithinCeiling`, usado por `projects.Service.AddMembership`/
+      `UpdateMembershipRole`) — esto solo expone el catálogo para que la UI pre-filtre. El cliente
+      web replica esa misma comparación de subconjunto de permisos en
+      `core/rbac/roles-api.ts#isWithinCeiling` antes de ofrecer una opción en el selector.
+      UI: `routes/org-members.tsx` (rol + remover + invitar), `routes/project-detail.tsx`
+      (sección de miembros).
+- [x] Listado/creación/settings de proyectos, membresías (`routes/projects-list.tsx`,
+      `routes/project-detail.tsx`). Agregar un miembro de proyecto solo ofrece elegir entre los
+      miembros de la organización dueña (no hay directorio de usuarios ni UI de organización
+      vinculada todavía) — alcanzable sin romper el modelo: unirse vía organización vinculada
+      sigue siendo posible por API, solo no tiene UI en esta fase.
+
+**Nota:** no se verificó extremo a extremo contra un backend real corriendo (Postgres incluido) —
+verificado con `go test`/`go build` en `api` y `typecheck`/`lint`/`test`/`build` en `web`; falta
+probarlo en el navegador una vez haya credenciales de Firebase Web configuradas.
 
 ## Fase 5 — Billing
 

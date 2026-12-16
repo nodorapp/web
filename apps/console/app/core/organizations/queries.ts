@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
-import { listMyOrganizations } from "./organizations-api";
+import { listAssignableOrgRoles } from "../rbac/roles-api";
+import { listOrgMembers, listPendingInvites } from "./members-api";
+import { getOrganization, listMyOrganizations } from "./organizations-api";
 
 /**
  * Shared between a route's `clientLoader` (which warms the cache via
@@ -10,4 +12,28 @@ export const organizationsQuery = () =>
   queryOptions({
     queryKey: ["organizations"] as const,
     queryFn: listMyOrganizations,
+  });
+
+export const organizationQuery = (organizationId: string) =>
+  queryOptions({
+    queryKey: ["organizations", organizationId] as const,
+    queryFn: () => getOrganization(organizationId),
+  });
+
+export const orgMembersQuery = (organizationId: string) =>
+  queryOptions({
+    queryKey: ["organizations", organizationId, "members"] as const,
+    queryFn: () => listOrgMembers(organizationId),
+  });
+
+export const orgInvitesQuery = (organizationId: string) =>
+  queryOptions({
+    queryKey: ["organizations", organizationId, "invites"] as const,
+    queryFn: () => listPendingInvites(organizationId),
+  });
+
+export const assignableOrgRolesQuery = (organizationId: string) =>
+  queryOptions({
+    queryKey: ["organizations", organizationId, "roles", "assignable"] as const,
+    queryFn: () => listAssignableOrgRoles(organizationId),
   });

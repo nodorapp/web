@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { switchOrganization } from "../core/organizations/active-org";
+import { createOrganization } from "../core/organizations/organizations-api";
 import { organizationsQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/organizations";
@@ -19,13 +20,15 @@ export function clientLoader() {
 
 // Picking one here does the same thing the org switcher on the dashboard
 // does (PATCH /me, ADR-0037) — this page doubles as the landing spot when
-// there's no current organization yet and as the full list (create/settings
-// land in Phase 4).
+// there's no current organization yet and as the full list; settings land
+// on their own page per org (routes/org-settings.tsx).
 export default function Organizations({ loaderData }: Route.ComponentProps) {
   const { data: organizations } = useQuery({ ...organizationsQuery(), initialData: loaderData });
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
 
   async function selectOrganization(id: string) {
     setSwitchingId(id);
@@ -36,6 +39,20 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
     } catch (err: unknown) {
       setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
       setSwitchingId(null);
+    }
+  }
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    setIsCreating(true);
+    setError(null);
+    try {
+      const org = await createOrganization({ name, taxId: "" });
+      await queryClient.invalidateQueries({ queryKey: organizationsQuery().queryKey });
+      await selectOrganization(org.id);
+    } catch (err: unknown) {
+      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setIsCreating(false);
     }
   }
 
@@ -56,7 +73,24 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
             </button>
           </li>
         ))}
+        {organizations.length === 0 && <p className="text-slate-600">No organizations yet.</p>}
       </ul>
+
+      <h2 className="mt-8 text-lg font-semibold">New organization</h2>
+      <form onSubmit={(e) => void handleCreate(e)} className="mt-2 flex max-w-sm items-end gap-2">
+        <label className="flex-1">
+          Name
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            className="mt-1 block w-full rounded border px-2 py-1"
+          />
+        </label>
+        <button type="submit" disabled={isCreating} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+          Create
+        </button>
+      </form>
     </main>
   );
 }
