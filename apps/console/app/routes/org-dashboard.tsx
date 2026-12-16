@@ -86,9 +86,12 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
         <Link to={`/orgs/${params.orgId}/billing`} className="underline">
           Billing
         </Link>
+        <Link to={`/orgs/${params.orgId}/tickets`} className="underline">
+          Tickets
+        </Link>
       </nav>
 
-      <p className="mt-4 text-slate-600">Tickets/reports land in later phases.</p>
+      <p className="mt-4 text-slate-600">Checklists/reports land in later phases.</p>
       <button type="button" onClick={() => void handleLogout()} className="mt-4 underline">
         Sign out
       </button>

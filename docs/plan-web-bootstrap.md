@@ -139,15 +139,22 @@ probarlo en el navegador una vez haya credenciales de Firebase Web configuradas.
 
 ## Fase 6 — Tickets
 
-- [ ] Listado + respuesta de tickets de soporte (staff triage desde escritorio).
+- [x] Listado + respuesta de tickets de soporte (staff triage desde escritorio).
+      `routes/tickets-list.tsx` (listar + crear), `routes/ticket-detail.tsx` (mensajes + responder
+      + cerrar). Sin UI de adjuntos (cámara/galería) — mobile los tiene porque el ticket se abre
+      ahí mismo donde ocurrió el problema; triage de escritorio es texto, y agregar el flujo de
+      presigned-upload para esto no estaba pedido. `GET .../media` sigue disponible si hiciera
+      falta más adelante.
 
-## Fase 7 — Reportes (solo lectura)
+## Fase 7 - Check Lists
 
-- [ ] Dashboards de observations/checklists/minutes — **solo lectura**, sin crear ni editar.
-- [ ] Confirmar con el usuario el alcance real antes de construir mucho aquí — es la única
-      pieza de ADR-0040 que fue un default razonable, no algo explícitamente pedido.
+- [ ] Dashboards de check list base para check reports, existen antes de cualquier checklist
 
-## Fase 8 — Pulido y verificación
+## Fase 8 — Reportes
+
+- [ ] Dashboards de observations/checkreports/minutes
+
+## Fase 9 — Pulido y verificación
 
 - [ ] Tests de los flujos críticos (auth, cambio de organización, billing).
 - [ ] Smoke test manual end-to-end contra el backend real en modo dev.
@@ -155,6 +162,4 @@ probarlo en el navegador una vez haya credenciales de Firebase Web configuradas.
 ## Diferido (fuera de este bootstrap)
 
 - httpOnly cookie para el refresh token (hardening de ADR-0039, cuando el alcance lo amerite)
-- Captura de campo en web (observations/checklists/minutes de escritura) — decisión explícita
-  de mantenerlo fuera, no un olvido
 - Cualquier SSR/Node runtime — ninguna de las dos apps lo necesita hoy

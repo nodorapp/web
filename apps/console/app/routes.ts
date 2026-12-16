@@ -15,4 +15,6 @@ export default [
   route("orgs/:orgId/projects", "routes/projects-list.tsx"),
   route("orgs/:orgId/projects/:projectId", "routes/project-detail.tsx"),
   route("orgs/:orgId/billing", "routes/billing.tsx"),
+  route("orgs/:orgId/tickets", "routes/tickets-list.tsx"),
+  route("orgs/:orgId/tickets/:ticketId", "routes/ticket-detail.tsx"),
 ] satisfies RouteConfig;
