@@ -162,7 +162,23 @@ probarlo en el navegador una vez haya credenciales de Firebase Web configuradas.
 
 ## Fase 8 — Reportes
 
-- [ ] Dashboards de observations/checkreports/minutes
+- [x] Dashboards de observations/checkreports/minutes, con capacidad de escritura (no solo
+      lectura, **confirmado con el usuario**; ver ADR-0040, sección Consequences, actualizada
+      para registrar esta confirmación en vez de abrir una ADR nueva, ya que el propio ADR-0040
+      dejaba el alcance "solo lectura" marcado como supuesto sin confirmar).
+      Por proyecto (`orgs/:orgId/projects/:projectId/...`), con un enlace desde
+      `project-detail.tsx`:
+      - Observations: `routes/observations-list.tsx` (listar + crear field note),
+        `routes/observation-detail.tsx` (editar comentario, ocultar).
+      - Check reports: `routes/checkreports-list.tsx` (listar + crear clonando una plantilla de
+        checklist de la organización), `routes/checkreport-detail.tsx` (llenar cada item con
+        pass/fail + comentario, finalizar).
+      - Minutes: `routes/minutes-list.tsx` (listar + crear con topic/points/participantes,
+        eligiendo participantes entre los miembros del proyecto), `routes/minute-detail.tsx`
+        (finalizar, firmar como el usuario actual).
+      Fuera de esto: adjuntos de media (fotos en observations, el flujo de
+      presigned-upload) y nuevas versiones de minutes/checklists — no pedidos y no construidos
+      en esta pasada.
 
 ## Fase 9 — Pulido y verificación
 

@@ -1,0 +1,95 @@
+import { apiFetch } from "../http/client";
+
+export interface MinutePoint {
+  point: string;
+  conclusion: string;
+}
+
+export interface MinuteParticipant {
+  userId: string;
+  email: string;
+  name: string;
+  organizationId: string;
+  signed: boolean;
+}
+
+export interface Minute {
+  id: string;
+  projectId: string;
+  version: number;
+  isCurrent: boolean;
+  topic: string;
+  isFinished: boolean;
+  points: MinutePoint[];
+  participants: MinuteParticipant[];
+}
+
+interface MinuteResponse {
+  id: string;
+  project_id: string;
+  version: number;
+  is_current: boolean;
+  topic: string;
+  is_finished: boolean;
+  points?: { point: string; conclusion?: string }[];
+  participants?: {
+    user_id: string;
+    email: string;
+    name: string;
+    organization_id: string;
+    signed: boolean;
+  }[];
+}
+
+function toMinute(data: MinuteResponse): Minute {
+  return {
+    id: data.id,
+    projectId: data.project_id,
+    version: data.version,
+    isCurrent: data.is_current,
+    topic: data.topic,
+    isFinished: data.is_finished,
+    points: (data.points ?? []).map((p) => ({ point: p.point, conclusion: p.conclusion ?? "" })),
+    participants: (data.participants ?? []).map((p) => ({
+      userId: p.user_id,
+      email: p.email,
+      name: p.name,
+      organizationId: p.organization_id,
+      signed: p.signed,
+    })),
+  };
+}
+
+export async function listMinutes(projectId: string): Promise<Minute[]> {
+  const data = await apiFetch<MinuteResponse[]>(`/projects/${projectId}/minutes`);
+  return data.map(toMinute);
+}
+
+export async function getMinute(minuteId: string): Promise<Minute> {
+  return toMinute(await apiFetch<MinuteResponse>(`/minutes/${minuteId}`));
+}
+
+export async function createMinute(
+  projectId: string,
+  fields: { topic: string; points: MinutePoint[]; participants: { userId: string; organizationId: string }[] },
+): Promise<Minute> {
+  return toMinute(
+    await apiFetch<MinuteResponse>(`/projects/${projectId}/minutes`, {
+      method: "POST",
+      body: {
+        topic: fields.topic,
+        points: fields.points.map((p) => ({ point: p.point, conclusion: p.conclusion })),
+        participants: fields.participants.map((p) => ({ user_id: p.userId, organization_id: p.organizationId })),
+      },
+    }),
+  );
+}
+
+export async function finishMinute(minuteId: string): Promise<void> {
+  await apiFetch<void>(`/minutes/${minuteId}/finish`, { method: "POST" });
+}
+
+/** Records the current user's own signature as a named participant. */
+export async function signMinute(minuteId: string): Promise<void> {
+  await apiFetch<void>(`/minutes/${minuteId}/sign`, { method: "POST" });
+}

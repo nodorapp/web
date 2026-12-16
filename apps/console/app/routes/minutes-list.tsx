@@ -1,0 +1,124 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link } from "react-router";
+import { requireAuth } from "../core/auth/guards";
+import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { createMinute } from "../core/minutes/minutes-api";
+import { minutesQuery } from "../core/minutes/queries";
+import { projectMembersQuery } from "../core/projects/queries";
+import { queryClient } from "../core/query-client";
+import type { Route } from "./+types/minutes-list";
+
+export function meta(_: Route.MetaArgs) {
+  return [{ title: "Minutes — Nodora Console" }];
+}
+
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  requireAuth();
+  const [minutes, members] = await Promise.all([
+    queryClient.ensureQueryData(minutesQuery(params.projectId)),
+    queryClient.ensureQueryData(projectMembersQuery(params.projectId)),
+  ]);
+  return { minutes, members };
+}
+
+export default function MinutesList({ params, loaderData }: Route.ComponentProps) {
+  const { orgId, projectId } = params;
+  const { data: minutes } = useQuery({ ...minutesQuery(projectId), initialData: loaderData.minutes });
+  const { data: members } = useQuery({ ...projectMembersQuery(projectId), initialData: loaderData.members });
+
+  const [topic, setTopic] = useState("");
+  const [pointsText, setPointsText] = useState("");
+  const [participantIds, setParticipantIds] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+
+  function toggleParticipant(userId: string) {
+    setParticipantIds((ids) => (ids.includes(userId) ? ids.filter((id) => id !== userId) : [...ids, userId]));
+  }
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    setIsCreating(true);
+    setError(null);
+    try {
+      const points = pointsText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line !== "")
+        .map((point) => ({ point, conclusion: "" }));
+      const participants = members
+        .filter((m) => participantIds.includes(m.userId))
+        .map((m) => ({ userId: m.userId, organizationId: m.organizationId }));
+      await createMinute(projectId, { topic, points, participants });
+      setTopic("");
+      setPointsText("");
+      setParticipantIds([]);
+      await queryClient.invalidateQueries({ queryKey: minutesQuery(projectId).queryKey });
+    } catch (err: unknown) {
+      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+    } finally {
+      setIsCreating(false);
+    }
+  }
+
+  return (
+    <main className="p-8">
+      <Link to={`/orgs/${orgId}/projects/${projectId}`} className="underline">
+        &larr; Back
+      </Link>
+      <h1 className="mt-2 text-xl font-semibold">Minutes</h1>
+      {error !== null && <p className="text-red-600">{error}</p>}
+
+      <ul className="mt-4 max-w-lg space-y-2">
+        {minutes.map((minute) => (
+          <li key={minute.id} className="rounded border px-3 py-2">
+            <Link to={`/orgs/${orgId}/projects/${projectId}/minutes/${minute.id}`} className="underline">
+              {minute.topic}
+            </Link>
+            {minute.isFinished && <span className="ml-2 text-sm text-slate-500">Finished</span>}
+          </li>
+        ))}
+        {minutes.length === 0 && <p className="text-slate-600">No minutes yet.</p>}
+      </ul>
+
+      <h2 className="mt-8 text-lg font-semibold">New minute</h2>
+      <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
+        <label className="block">
+          Topic
+          <input
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            required
+            className="mt-1 block w-full rounded border px-2 py-1"
+          />
+        </label>
+        <label className="block">
+          Points (one per line)
+          <textarea
+            value={pointsText}
+            onChange={(e) => setPointsText(e.target.value)}
+            rows={4}
+            className="mt-1 block w-full rounded border px-2 py-1"
+          />
+        </label>
+        <fieldset className="block">
+          <legend>Participants</legend>
+          {members.map((member) => (
+            <label key={member.userId} className="mt-1 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={participantIds.includes(member.userId)}
+                onChange={() => toggleParticipant(member.userId)}
+              />
+              {member.name} ({member.email})
+            </label>
+          ))}
+        </fieldset>
+        <button type="submit" disabled={isCreating} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+          Create
+        </button>
+      </form>
+    </main>
+  );
+}

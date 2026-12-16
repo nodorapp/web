@@ -129,6 +129,17 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
         &larr; Back
       </Link>
       <h1 className="mt-2 text-xl font-semibold">{project.name}</h1>
+      <nav className="mt-2 flex gap-4">
+        <Link to={`/orgs/${orgId}/projects/${projectId}/observations`} className="underline">
+          Observations
+        </Link>
+        <Link to={`/orgs/${orgId}/projects/${projectId}/checkreports`} className="underline">
+          Check reports
+        </Link>
+        <Link to={`/orgs/${orgId}/projects/${projectId}/minutes`} className="underline">
+          Minutes
+        </Link>
+      </nav>
       {error !== null && <p className="text-red-600">{error}</p>}
 
       <h2 className="mt-6 text-lg font-semibold">Settings</h2>

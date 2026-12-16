@@ -19,4 +19,10 @@ export default [
   route("orgs/:orgId/tickets/:ticketId", "routes/ticket-detail.tsx"),
   route("orgs/:orgId/checklists", "routes/checklist-templates-list.tsx"),
   route("orgs/:orgId/checklists/:templateId", "routes/checklist-template-detail.tsx"),
+  route("orgs/:orgId/projects/:projectId/observations", "routes/observations-list.tsx"),
+  route("orgs/:orgId/projects/:projectId/observations/:observationId", "routes/observation-detail.tsx"),
+  route("orgs/:orgId/projects/:projectId/checkreports", "routes/checkreports-list.tsx"),
+  route("orgs/:orgId/projects/:projectId/checkreports/:checkReportId", "routes/checkreport-detail.tsx"),
+  route("orgs/:orgId/projects/:projectId/minutes", "routes/minutes-list.tsx"),
+  route("orgs/:orgId/projects/:projectId/minutes/:minuteId", "routes/minute-detail.tsx"),
 ] satisfies RouteConfig;

@@ -94,7 +94,7 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
         </Link>
       </nav>
 
-      <p className="mt-4 text-slate-600">Reports land in later phases.</p>
+      <p className="mt-4 text-slate-600">Observations, check reports, and minutes live per-project — open a project to see them.</p>
       <button type="button" onClick={() => void handleLogout()} className="mt-4 underline">
         Sign out
       </button>
