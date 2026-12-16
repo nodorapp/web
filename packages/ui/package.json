@@ -1,0 +1,10 @@
+{
+  "name": "@nodora/ui",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    "./tokens": "./src/tokens.ts",
+    "./tokens.css": "./src/tokens.css"
+  }
+}

@@ -1,0 +1,28 @@
+/*
+ * Shared design tokens — colors, spacing, radius, type.
+ * No business logic lives here (ADR-0038); values are placeholders until
+ * a real visual direction is set, but the custom-property names are the
+ * stable contract both apps/console and apps/marketing build against.
+ */
+:root {
+  --color-bg: #ffffff;
+  --color-fg: #0f172a;
+  --color-primary: #2563eb;
+  --color-primary-fg: #ffffff;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-danger: #dc2626;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+}

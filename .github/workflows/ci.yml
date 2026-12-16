@@ -1,0 +1,40 @@
+name: CI
+
+# One job per deployable unit (ADR-0023): console and marketing build and
+# fail independently, even though both install from the one workspace
+# lockfile at the repo root. Marketing has no business logic yet, so
+# `astro check` stands in for lint+test there until it has any.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter console run lint
+      - run: pnpm --filter console run typecheck
+      - run: pnpm --filter console run test
+      - run: pnpm --filter console run build
+
+  marketing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter marketing run typecheck
+      - run: pnpm --filter marketing run build

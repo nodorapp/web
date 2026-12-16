@@ -1,0 +1,15 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+// Where the console lives — separate app/subdomain per ADR-0038. A public
+// env var so this is set per environment without a code change.
+const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/login";
+---
+
+<Layout title="Nodora">
+	<main>
+		<h1>Nodora</h1>
+		<p>Phase 0 skeleton — the real marketing page lands with Phase 0's follow-ups.</p>
+		<a href={consoleUrl}>Sign in to the console</a>
+	</main>
+</Layout>

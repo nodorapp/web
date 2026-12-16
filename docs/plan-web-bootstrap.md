@@ -1,0 +1,94 @@
+# Plan de arranque — Web (bootstrap)
+
+> Para la sesión local de Claude Code, contra un repo nuevo (sugerido: `nodorapp/web`).
+> Leer primero `platform-docs/adr/0038` a `0041` — son la fuente de verdad de las decisiones;
+> esto es solo la secuencia, igual que `plan.md` en `nodorapp/api` y
+> `docs/plan-mobile-bootstrap.md` en `nodorapp/mobile`.
+
+**Decisiones ya tomadas:** monorepo con dos apps (`apps/marketing` Astro, `apps/console`
+Vite+React+React Router); sin soporte offline; auth Firebase **solo Google** + exchange por el
+mismo `/auth/login` del backend; alcance v1 = consola de admin/oficina (orgs, proyectos,
+usuarios/roles, billing, tickets, reportes de solo lectura) — nada de captura de campo.
+
+**Qué se reusa de mobile, como vocabulario, no como código Dart traducido literal:** la
+taxonomía de fallas (`ConnectionFailure/ServerFailure/TimeoutFailure/UnauthorizedFailure/
+CancelledFailure`), los nombres de rutas, y el manejo de los cuerpos de error inconsistentes
+(texto plano vs JSON) que el backend Go ya demostró tener.
+
+---
+
+## Fase 0 — Monorepo y herramientas
+
+- [x] Workspace (pnpm/turborepo o similar) con `apps/marketing`, `apps/console`,
+      `packages/ui` (tokens/tema compartido, sin lógica de negocio).
+- [x] `apps/marketing`: Astro mínimo, landing + entrada a login del console.
+- [x] `apps/console`: Vite + React + React Router, esqueleto de rutas protegidas
+      (`home`, `login`, `organizations`, `projectDetail`, ... — mismos nombres que mobile).
+- [x] CI mínimo (lint + test) desde el día uno.
+
+## Fase 1 — Auth (Firebase Google + exchange con el backend)
+
+- [ ] Firebase Auth web SDK, **solo proveedor Google**, sign-in por redirect.
+- [ ] Cliente HTTP (fetch wrapper o similar) que, tras el ID token de Firebase, llama
+      `POST /auth/login` y guarda: access JWT en memoria (nunca `localStorage`), refresh token
+      en `localStorage` (riesgo XSS aceptado y documentado en ADR-0039, a revisar antes de que
+      el console maneje algo más sensible).
+- [ ] Refresco transparente del access token antes de expirar (TTL 15 min), mismo patrón que
+      `TokenRefreshInterceptor` de mobile.
+- [ ] Logout real (invalida sesión del lado backend).
+- [ ] Rutas protegidas: redirigir a login si no hay sesión válida.
+
+## Fase 2 — Contexto de organización (sin headers, sin "último proyecto")
+
+- [ ] **Prerequisito de backend, no bloqueante:** confirmar que `GET /me`/`PATCH /me` exponen
+      `current_organization_id` (gap abierto desde ADR-0037, todavía no cerrado según la última
+      auditoría). Se puede avanzar mockeando el campo mientras tanto.
+- [ ] Al login, leer `current_organization_id` y aterrizar ahí; selector de organización en la
+      UI que hace `PATCH /me` al cambiar.
+- [ ] Todo el ruteo de proyecto va por URL (`/orgs/:orgId/projects/:projectId/...`) — no hay
+      concepto de "último proyecto" que recordar ni local ni sincronizado (ADR-0041).
+- [ ] Todas las llamadas al API van con los ids en el path, nunca en headers custom.
+
+## Fase 3 — Taxonomía de fallas y cliente de datos compartido
+
+- [ ] Tipo `AppFailure` en TypeScript, espejando la de mobile.
+- [ ] Wrapper de fetch que parsea los cuerpos de error inconsistentes del backend Go (texto
+      plano vs JSON) hacia ese tipo — mismo problema que `RequestMixin` ya resolvió en mobile.
+- [ ] TanStack Query configurado sobre ese wrapper para todo el estado de servidor.
+
+## Fase 4 — Organizaciones y proyectos
+
+- [ ] Listado/creación/settings de organizaciones.
+- [ ] Gestión de miembros y roles, reflejando en la UI la regla de techo de rol (ADR-0030) —
+      no solo dejar que el backend rechace al enviar, sino no ofrecer en el selector un rol que
+      ya se sabe excede el techo.
+- [ ] Listado/creación/settings de proyectos, membresías.
+
+## Fase 5 — Billing
+
+- [ ] Vista de plan/entitlements (solo lectura contra `CheckEntitlement`).
+- [ ] Generación de checkout links (solo rol `owner`, `billing.manage`).
+- [ ] Redención: abrir el link en una pestaña normal del navegador (no hay equivalente de
+      "in-app browser" en web, es simplemente navegar).
+
+## Fase 6 — Tickets
+
+- [ ] Listado + respuesta de tickets de soporte (staff triage desde escritorio).
+
+## Fase 7 — Reportes (solo lectura)
+
+- [ ] Dashboards de observations/checklists/minutes — **solo lectura**, sin crear ni editar.
+- [ ] Confirmar con el usuario el alcance real antes de construir mucho aquí — es la única
+      pieza de ADR-0040 que fue un default razonable, no algo explícitamente pedido.
+
+## Fase 8 — Pulido y verificación
+
+- [ ] Tests de los flujos críticos (auth, cambio de organización, billing).
+- [ ] Smoke test manual end-to-end contra el backend real en modo dev.
+
+## Diferido (fuera de este bootstrap)
+
+- httpOnly cookie para el refresh token (hardening de ADR-0039, cuando el alcance lo amerite)
+- Captura de campo en web (observations/checklists/minutes de escritura) — decisión explícita
+  de mantenerlo fuera, no un olvido
+- Cualquier SSR/Node runtime — ninguna de las dos apps lo necesita hoy
