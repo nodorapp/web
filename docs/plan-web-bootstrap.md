@@ -55,14 +55,25 @@ ya está escrito y probado.
 
 ## Fase 2 — Contexto de organización (sin headers, sin "último proyecto")
 
-- [ ] **Prerequisito de backend, no bloqueante:** confirmar que `GET /me`/`PATCH /me` exponen
-      `current_organization_id` (gap abierto desde ADR-0037, todavía no cerrado según la última
-      auditoría). Se puede avanzar mockeando el campo mientras tanto.
-- [ ] Al login, leer `current_organization_id` y aterrizar ahí; selector de organización en la
-      UI que hace `PATCH /me` al cambiar.
-- [ ] Todo el ruteo de proyecto va por URL (`/orgs/:orgId/projects/:projectId/...`) — no hay
-      concepto de "último proyecto" que recordar ni local ni sincronizado (ADR-0041).
-- [ ] Todas las llamadas al API van con los ids en el path, nunca en headers custom.
+- [x] **Prerequisito de backend:** verificado contra `nodorapp/api` — el gap de ADR-0037 ya
+      estaba cerrado (`GET /me`/`PATCH /me` exponen y persisten `current_organization_id` en la
+      tabla `users`, `ProvisionDefaultOrganization` lo fija en el primer login). No hizo falta
+      mockear nada. De paso se cerró un gap menor que la auditoría no pedía pero quedó a la
+      vista: `UpdateMyProfile` no comprobaba que el caller fuera miembro de la organización que
+      pasaba como `current_organization_id` (no es un hueco de seguridad — ADR-0037 ya dice que
+      este campo nunca se usa para autorizar — pero no hay razón para dejarlo guardar basura).
+      Se añadió el chequeo de membresía (`internal/organizations/service.go`), con sus tests.
+- [x] Al login, leer `current_organization_id` y aterrizar ahí (`/` → `GET /me` → redirect a
+      `/orgs/:orgId` o a `/organizations` si no hay ninguno); selector de organización en
+      `/orgs/:orgId` y en `/organizations` que hace `PATCH /me` al cambiar.
+- [x] Todo el ruteo de proyecto va por URL (`/orgs/:orgId/projects/:projectId`) — no hay
+      concepto de "último proyecto" que recordar ni local ni sincronizado.
+- [x] Todas las llamadas al API van con los ids en el path, nunca en headers custom (ya era así
+      desde la Fase 1 — el cliente HTTP nunca adjunta un header de organización/proyecto).
+
+**Nota:** `current_organization_id` deliberadamente no se cachea en ningún storage del lado web
+(ni `localStorage` ni memoria persistida) — se relee de `GET /me` una vez por sesión, igual que
+`ActiveOrgCubit` en mobile. Es el backend el único lugar que lo recuerda.
 
 ## Fase 3 — Taxonomía de fallas y cliente de datos compartido
 

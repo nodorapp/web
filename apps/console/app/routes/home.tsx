@@ -1,33 +1,21 @@
-import { useNavigate } from "react-router";
-import { logout } from "../core/auth/auth";
+import { redirect } from "react-router";
 import { requireAuth } from "../core/auth/guards";
+import { ensureActiveOrgLoaded } from "../core/organizations/active-org";
 import type { Route } from "./+types/home";
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Nodora Console" }];
 }
 
-export function clientLoader() {
+// "/" never renders anything of its own — it just decides where a signed-in
+// visit lands: the organization GET /me says is current (ADR-0037), or the
+// organizations list if there isn't one yet.
+export async function clientLoader() {
   requireAuth();
+  const organizationId = await ensureActiveOrgLoaded();
+  throw redirect(organizationId !== null ? `/orgs/${organizationId}` : "/organizations");
 }
 
 export default function Home() {
-  const navigate = useNavigate();
-
-  async function handleLogout() {
-    await logout();
-    void navigate("/login", { replace: true });
-  }
-
-  return (
-    <main className="p-8">
-      <h1 className="text-xl font-semibold">Nodora Console</h1>
-      <p className="text-slate-600">
-        Organizations/projects/billing land in later phases.
-      </p>
-      <button type="button" onClick={() => void handleLogout()} className="mt-4 underline">
-        Sign out
-      </button>
-    </main>
-  );
+  return null;
 }

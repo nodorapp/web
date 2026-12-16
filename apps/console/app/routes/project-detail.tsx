@@ -13,9 +13,8 @@ export default function ProjectDetail({ params }: Route.ComponentProps) {
   return (
     <main className="p-8">
       <h1 className="text-xl font-semibold">Project {params.projectId}</h1>
-      <p className="text-slate-600">
-        Org-scoped path (/orgs/:orgId/projects/:projectId) lands in Phase 2.
-      </p>
+      <p className="text-slate-600">Organization: {params.orgId}</p>
+      <p className="text-slate-600">Project data/membership land in Phase 4.</p>
     </main>
   );
 }

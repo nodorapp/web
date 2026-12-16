@@ -4,6 +4,7 @@ import {
   signOutOfFirebase,
 } from "../firebase";
 import * as authApi from "./auth-api";
+import { resetActiveOrg } from "../organizations/active-org";
 import { clearSession, setAuthenticated } from "./session";
 import { getOrCreateDeviceId } from "./token-store";
 
@@ -42,6 +43,9 @@ export async function logout(): Promise<void> {
   await revokeCurrentSessionBestEffort();
   await signOutOfFirebase();
   clearSession();
+  // This browser's next signed-in user must never land on a previous
+  // user's active organization (ADR-0037).
+  resetActiveOrg();
 }
 
 /**

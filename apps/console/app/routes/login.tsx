@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { beginGoogleSignIn, completeSignInAfterRedirect } from "../core/auth/auth";
 import { redirectIfAuthenticated } from "../core/auth/guards";
-import { isAppFailure } from "../core/http/app-failure";
+import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import type { Route } from "./+types/login";
 
 export function meta(_: Route.MetaArgs) {
@@ -54,17 +54,4 @@ export default function Login() {
       </button>
     </main>
   );
-}
-
-function describeFailure(failure: { kind: string; message?: string }): string {
-  switch (failure.kind) {
-    case "connection":
-      return "No connection — check your network and try again.";
-    case "timeout":
-      return "The request timed out — try again.";
-    case "unauthorized":
-      return failure.message ?? "Not authorized.";
-    default:
-      return failure.message ?? "Something went wrong.";
-  }
 }

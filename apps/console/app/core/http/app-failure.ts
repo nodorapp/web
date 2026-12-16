@@ -38,3 +38,19 @@ export function isAppFailure(error: unknown): error is AppFailure {
     typeof (error as { kind: unknown }).kind === "string"
   );
 }
+
+/** A plain-language message for an `AppFailure`, for an error state in the UI. */
+export function describeFailure(failure: AppFailure): string {
+  switch (failure.kind) {
+    case "connection":
+      return "No connection — check your network and try again.";
+    case "timeout":
+      return "The request timed out — try again.";
+    case "unauthorized":
+      return failure.message;
+    case "server":
+      return failure.message;
+    case "cancelled":
+      return "Cancelled.";
+  }
+}
