@@ -1,10 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { logout } from "../core/auth/auth";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { switchOrganization } from "../core/organizations/active-org";
-import { listMyOrganizations, type OrganizationSummary } from "../core/organizations/organizations-api";
+import { organizationsQuery } from "../core/organizations/queries";
+import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/org-dashboard";
 
 export function meta(_: Route.MetaArgs) {
@@ -13,7 +15,7 @@ export function meta(_: Route.MetaArgs) {
 
 export function clientLoader() {
   requireAuth();
-  return listMyOrganizations();
+  return queryClient.ensureQueryData(organizationsQuery());
 }
 
 // The actual landing page after "/" resolves the active organization —
@@ -21,7 +23,7 @@ export function clientLoader() {
 // phases; this is just enough to prove the org switcher round-trips
 // through PATCH /me.
 export default function OrgDashboard({ params, loaderData }: Route.ComponentProps) {
-  const organizations = loaderData as OrganizationSummary[];
+  const { data: organizations } = useQuery({ ...organizationsQuery(), initialData: loaderData });
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [isSwitching, setIsSwitching] = useState(false);

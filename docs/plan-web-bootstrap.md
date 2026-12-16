@@ -77,10 +77,20 @@ ya está escrito y probado.
 
 ## Fase 3 — Taxonomía de fallas y cliente de datos compartido
 
-- [ ] Tipo `AppFailure` en TypeScript, espejando la de mobile.
-- [ ] Wrapper de fetch que parsea los cuerpos de error inconsistentes del backend Go (texto
-      plano vs JSON) hacia ese tipo — mismo problema que `RequestMixin` ya resolvió en mobile.
-- [ ] TanStack Query configurado sobre ese wrapper para todo el estado de servidor.
+- [x] Tipo `AppFailure` en TypeScript, espejando la de mobile. **Ya existía desde la Fase 1**
+      (`core/http/app-failure.ts`), porque el wrapper de fetch lo necesitaba desde el día uno.
+- [x] Wrapper de fetch que parsea los cuerpos de error inconsistentes del backend Go (texto
+      plano vs JSON) hacia ese tipo. **También ya existía desde la Fase 1** (`core/http/client.ts`).
+- [x] TanStack Query (`@tanstack/react-query`) configurado sobre ese wrapper para todo el
+      estado de servidor: `core/query-client.ts` (un `QueryClient` que no reintenta
+      `unauthorized`/`cancelled`, sí el resto), `<QueryClientProvider>` en `root.tsx`. El listado
+      de organizaciones (Fase 2) es el primer consumidor real — `core/organizations/queries.ts`
+      define la query, cada `clientLoader` la precarga con `queryClient.ensureQueryData` y el
+      componente la lee con `useQuery` (con `initialData` del loader, para no perder el tipado
+      no-undefined ni mostrar un parpadeo de carga). `core/organizations/active-org.ts` (Fase 2)
+      queda **fuera** a propósito: espeja el `ActiveOrgCubit` de mobile, que tampoco usa un
+      cache genérico, y sus reglas de "una vez por sesión, nunca persistido" chocarían con las
+      de un cache de stale-while-revalidate en vez de beneficiarse de él.
 
 ## Fase 4 — Organizaciones y proyectos
 

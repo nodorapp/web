@@ -1,9 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
-import { listMyOrganizations, type OrganizationSummary } from "../core/organizations/organizations-api";
 import { switchOrganization } from "../core/organizations/active-org";
+import { organizationsQuery } from "../core/organizations/queries";
+import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/organizations";
 
 export function meta(_: Route.MetaArgs) {
@@ -12,7 +14,7 @@ export function meta(_: Route.MetaArgs) {
 
 export function clientLoader() {
   requireAuth();
-  return listMyOrganizations();
+  return queryClient.ensureQueryData(organizationsQuery());
 }
 
 // Picking one here does the same thing the org switcher on the dashboard
@@ -20,7 +22,7 @@ export function clientLoader() {
 // there's no current organization yet and as the full list (create/settings
 // land in Phase 4).
 export default function Organizations({ loaderData }: Route.ComponentProps) {
-  const organizations = loaderData as OrganizationSummary[];
+  const { data: organizations } = useQuery({ ...organizationsQuery(), initialData: loaderData });
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
