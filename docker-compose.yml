@@ -7,8 +7,15 @@
 # pnpm's store under this setup, and it's also just slower. Each app's
 # own source directory is bind-mounted for live reload; its node_modules
 # (built into the image, holding the pnpm workspace symlinks) is kept as
-# an anonymous volume so the bind mount never shadows it. After changing
-# a dependency, `make up` (which rebuilds) picks it up.
+# an anonymous volume so the bind mount never shadows it.
+#
+# That anonymous volume survives a plain `docker compose up --build` —
+# only the container is recreated, not the volume — so after changing a
+# dependency the OLD node_modules stays mounted over the newly-built
+# image's. `make up` passes `--renew-anon-volumes` (`-V`) for exactly
+# this: it drops and recreates those volumes from the fresh image on
+# every `up`, which costs nothing extra since nothing installs at
+# runtime anyway.
 services:
   console:
     build:
