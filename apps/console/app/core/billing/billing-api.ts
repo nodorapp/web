@@ -1,0 +1,95 @@
+import { apiFetch } from "../http/client";
+
+export interface Plan {
+  id: string;
+  slug: string;
+  name: string;
+  monthlyPriceCents: number;
+  annualPriceCents: number | null;
+  projectsLimit: number | null;
+  usersLimit: number | null;
+  storageLimitGb: number | null;
+  photoLimit: number | null;
+}
+
+interface PlanResponse {
+  id: string;
+  slug: string;
+  name: string;
+  monthly_price_cents: number;
+  annual_price_cents?: number;
+  projects_limit?: number;
+  users_limit?: number;
+  storage_limit_gb?: number;
+  photo_limit?: number;
+}
+
+function toPlan(data: PlanResponse): Plan {
+  return {
+    id: data.id,
+    slug: data.slug,
+    name: data.name,
+    monthlyPriceCents: data.monthly_price_cents,
+    annualPriceCents: data.annual_price_cents ?? null,
+    projectsLimit: data.projects_limit ?? null,
+    usersLimit: data.users_limit ?? null,
+    storageLimitGb: data.storage_limit_gb ?? null,
+    photoLimit: data.photo_limit ?? null,
+  };
+}
+
+/** Public pricing — `GET /plans` needs no auth, but calling it through apiFetch is harmless. */
+export async function listPlans(): Promise<Plan[]> {
+  const data = await apiFetch<PlanResponse[]>("/plans");
+  return data.map(toPlan);
+}
+
+export interface Subscription {
+  id: string;
+  organizationId: string;
+  planId: string;
+  status: string;
+  cancelAtPeriodEnd: boolean;
+}
+
+interface SubscriptionResponse {
+  id: string;
+  organization_id: string;
+  plan_id: string;
+  status: string;
+  cancel_at_period_end: boolean;
+}
+
+function toSubscription(data: SubscriptionResponse): Subscription {
+  return {
+    id: data.id,
+    organizationId: data.organization_id,
+    planId: data.plan_id,
+    status: data.status,
+    cancelAtPeriodEnd: data.cancel_at_period_end,
+  };
+}
+
+export async function getSubscription(organizationId: string): Promise<Subscription> {
+  return toSubscription(await apiFetch<SubscriptionResponse>(`/organizations/${organizationId}/subscription`));
+}
+
+/**
+ * Creates a single-use checkout link (ADR-0021) and returns this
+ * backend's own redeem URL — the real Stripe Checkout Session is only
+ * created when that URL is opened, not here. Requires `billing.manage`
+ * in organizationId (only the owner role has it by the seed data); the
+ * caller is expected to have already gated the "upgrade" action on
+ * being the organization's owner, the same way mobile's BillingScreen
+ * does, since there's no HTTP-exposed "can I manage billing" check.
+ */
+export async function createCheckoutLink(
+  organizationId: string,
+  fields: { planId: string; billingCycle: "monthly" | "annual" },
+): Promise<string> {
+  const data = await apiFetch<{ checkout_url: string }>(
+    `/organizations/${organizationId}/billing/checkout-link`,
+    { method: "POST", body: { plan_id: fields.planId, billing_cycle: fields.billingCycle } },
+  );
+  return data.checkout_url;
+}

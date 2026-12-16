@@ -2,6 +2,13 @@ import { queryOptions } from "@tanstack/react-query";
 import { listAssignableOrgRoles } from "../rbac/roles-api";
 import { listOrgMembers, listPendingInvites } from "./members-api";
 import { getOrganization, listMyOrganizations } from "./organizations-api";
+import { getMyProfile } from "./profile-api";
+
+export const meQuery = () =>
+  queryOptions({
+    queryKey: ["me"] as const,
+    queryFn: getMyProfile,
+  });
 
 /**
  * Shared between a route's `clientLoader` (which warms the cache via

@@ -123,10 +123,19 @@ probarlo en el navegador una vez haya credenciales de Firebase Web configuradas.
 
 ## Fase 5 — Billing
 
-- [ ] Vista de plan/entitlements (solo lectura contra `CheckEntitlement`).
-- [ ] Generación de checkout links (solo rol `owner`, `billing.manage`).
-- [ ] Redención: abrir el link en una pestaña normal del navegador (no hay equivalente de
-      "in-app browser" en web, es simplemente navegar).
+- [x] Vista de plan/entitlements (solo lectura contra `CheckEntitlement`). `CheckEntitlement` en sí
+      no está expuesto por HTTP (ni en mobile se consume directo — confirmado leyendo
+      `BillingScreen`'s propio comentario: "no hay una cifra de uso en vivo que mostrar"); la vista
+      muestra lo que sí está expuesto: `GET /organizations/{id}/subscription` + `GET /plans`
+      (plan actual, status, límites configurados). `routes/billing.tsx`.
+- [ ] Generación de checkout links (solo rol `owner`, `billing.manage`). Implementado
+      (`core/billing/billing-api.ts#createCheckoutLink`) y gateado en la UI igual que mobile:
+      no hay endpoint que exponga "¿puedo administrar billing?", así que se infiere con
+      `GET /organizations/{id}/members`'s `is_owner` del usuario actual — el backend sigue
+      siendo la autoridad real (`billing.manage`, solo en el rol `owner` de la data semilla).
+      **Sin probar contra Stripe real** (no hay claves de prueba configuradas en este entorno).
+- [x] Redención: abrir el link en una pestaña normal del navegador (`window.open(url, "_blank")`
+      tras `createCheckoutLink`) — no hay equivalente de "in-app browser" en web.
 
 ## Fase 6 — Tickets
 
