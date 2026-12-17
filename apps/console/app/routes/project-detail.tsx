@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { orgMembersQuery } from "../core/organizations/queries";
@@ -126,25 +126,10 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   const addableOrgMembers = (orgMembers ?? []).filter((m) => !memberUserIds.has(m.userId));
 
   return (
-    <div className="p-8">
-      <Link to={`/orgs/${orgId}/projects`} className="underline">
-        &larr; {t("common.back")}
-      </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{project.name}</h1>
-      <nav className="mt-2 flex gap-4">
-        <Link to={`/orgs/${orgId}/projects/${projectId}/observations`} className="underline">
-          {t("projectDetail.observations")}
-        </Link>
-        <Link to={`/orgs/${orgId}/projects/${projectId}/checkreports`} className="underline">
-          {t("projectDetail.checkReports")}
-        </Link>
-        <Link to={`/orgs/${orgId}/projects/${projectId}/minutes`} className="underline">
-          {t("projectDetail.minutes")}
-        </Link>
-      </nav>
+    <>
       {error !== null && <p className="text-danger">{error}</p>}
 
-      <h2 className="mt-6 text-lg font-semibold text-fg">{t("projectDetail.settings")}</h2>
+      <h2 className="text-lg font-semibold text-fg">{t("projectDetail.settings")}</h2>
       <form onSubmit={(e) => void handleSaveSettings(e)} className="mt-2 max-w-sm space-y-3">
         <label className="block">
           {t("common.name")}
@@ -241,6 +226,6 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
           </button>
         </form>
       )}
-    </div>
+    </>
   );
 }

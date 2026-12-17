@@ -19,23 +19,28 @@ export default [
     route("orgs/:orgId/settings", "routes/org-settings.tsx"),
     route("orgs/:orgId/members", "routes/org-members.tsx"),
     route("orgs/:orgId/projects", "routes/projects-list.tsx"),
-    route("orgs/:orgId/projects/:projectId", "routes/project-detail.tsx"),
     route("orgs/:orgId/billing", "routes/billing.tsx"),
     route("orgs/:orgId/tickets", "routes/tickets-list.tsx"),
     route("orgs/:orgId/tickets/:ticketId", "routes/ticket-detail.tsx"),
     route("orgs/:orgId/checklists", "routes/checklist-templates-list.tsx"),
     route("orgs/:orgId/checklists/:templateId", "routes/checklist-template-detail.tsx"),
-    route("orgs/:orgId/projects/:projectId/observations", "routes/observations-list.tsx"),
-    route(
-      "orgs/:orgId/projects/:projectId/observations/:observationId",
-      "routes/observation-detail.tsx",
-    ),
-    route("orgs/:orgId/projects/:projectId/checkreports", "routes/checkreports-list.tsx"),
-    route(
-      "orgs/:orgId/projects/:projectId/checkreports/:checkReportId",
-      "routes/checkreport-detail.tsx",
-    ),
-    route("orgs/:orgId/projects/:projectId/minutes", "routes/minutes-list.tsx"),
-    route("orgs/:orgId/projects/:projectId/minutes/:minuteId", "routes/minute-detail.tsx"),
+    // A project's own tab bar (Overview/Observations/Check reports/Minutes),
+    // rendered once by project-layout.tsx instead of each of these routes
+    // wiring its own "back to project" link and nav.
+    layout("routes/project-layout.tsx", [
+      route("orgs/:orgId/projects/:projectId", "routes/project-detail.tsx"),
+      route("orgs/:orgId/projects/:projectId/observations", "routes/observations-list.tsx"),
+      route(
+        "orgs/:orgId/projects/:projectId/observations/:observationId",
+        "routes/observation-detail.tsx",
+      ),
+      route("orgs/:orgId/projects/:projectId/checkreports", "routes/checkreports-list.tsx"),
+      route(
+        "orgs/:orgId/projects/:projectId/checkreports/:checkReportId",
+        "routes/checkreport-detail.tsx",
+      ),
+      route("orgs/:orgId/projects/:projectId/minutes", "routes/minutes-list.tsx"),
+      route("orgs/:orgId/projects/:projectId/minutes/:minuteId", "routes/minute-detail.tsx"),
+    ]),
   ]),
 ] satisfies RouteConfig;

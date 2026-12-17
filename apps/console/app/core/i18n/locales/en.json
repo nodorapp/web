@@ -128,7 +128,8 @@
     "noMembersYet": "No members yet.",
     "addMember": "Add member",
     "selectMember": "Select a member of this organization…",
-    "add": "Add"
+    "add": "Add",
+    "overview": "Overview"
   },
   "billing": {
     "title": "Billing",

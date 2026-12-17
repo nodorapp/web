@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { fillCheckReportItem, finishCheckReport } from "../core/checklists/checkreports-api";
 import { checkReportQuery, checkReportsQuery } from "../core/checklists/queries";
 import { requireAuth } from "../core/auth/guards";
@@ -20,7 +19,7 @@ export function clientLoader({ params }: Route.ClientLoaderArgs) {
 
 export default function CheckReportDetail({ params, loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
-  const { orgId, projectId, checkReportId } = params;
+  const { projectId, checkReportId } = params;
   const { data: report } = useQuery({ ...checkReportQuery(checkReportId), initialData: loaderData });
 
   const [error, setError] = useState<string | null>(null);
@@ -55,11 +54,8 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
   }
 
   return (
-    <div className="p-8">
-      <Link to={`/orgs/${orgId}/projects/${projectId}/checkreports`} className="underline">
-        &larr; {t("common.back")}
-      </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight text-fg">
         {report.location !== "" ? report.location : t("checkReports.untitled")}
       </h1>
       <p className="text-sm text-muted">{report.isFinished ? t("checkReports.finished") : t("checkReports.inProgress")}</p>
@@ -115,6 +111,6 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
           {t("checkReports.finishCheckReport")}
         </button>
       )}
-    </div>
+    </>
   );
 }

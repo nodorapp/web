@@ -45,14 +45,10 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   const visible = observations.filter((o) => !o.isHidden);
 
   return (
-    <div className="p-8">
-      <Link to={`/orgs/${orgId}/projects/${projectId}`} className="underline">
-        &larr; {t("common.back")}
-      </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("observations.title")}</h1>
+    <>
       {error !== null && <p className="text-danger">{error}</p>}
 
-      <ul className="mt-4 max-w-lg space-y-2">
+      <ul className="max-w-lg space-y-2">
         {visible.map((observation) => (
           <li key={observation.id} className="rounded-lg border border-border bg-surface px-3 py-2">
             <Link to={`/orgs/${orgId}/projects/${projectId}/observations/${observation.id}`} className="underline">
@@ -64,7 +60,7 @@ export default function ObservationsList({ params, loaderData }: Route.Component
         {visible.length === 0 && <p className="text-muted">{t("observations.noObservationsYet")}</p>}
       </ul>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">{t("observations.newFieldNote")}</h2>
+      <h2 className="mt-6 text-lg font-semibold text-fg">{t("observations.newFieldNote")}</h2>
       <form onSubmit={(e) => void handleCreate(e)} className="mt-2 flex max-w-lg items-end gap-2">
         <label className="flex-1">
           {t("observations.comment")}
@@ -79,6 +75,6 @@ export default function ObservationsList({ params, loaderData }: Route.Component
           {t("common.create")}
         </button>
       </form>
-    </div>
+    </>
   );
 }

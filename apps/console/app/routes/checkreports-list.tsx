@@ -54,11 +54,7 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
   }
 
   return (
-    <div className="p-8">
-      <Link to={`/orgs/${orgId}/projects/${projectId}`} className="underline">
-        &larr; {t("common.back")}
-      </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("checkReports.title")}</h1>
+    <>
       <p className="text-muted">{t("checkReports.description")}</p>
       {error !== null && <p className="text-danger">{error}</p>}
 
@@ -115,6 +111,6 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
           </form>
         </>
       )}
-    </div>
+    </>
   );
 }

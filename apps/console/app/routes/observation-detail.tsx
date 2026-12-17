@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { hideObservation, updateObservation } from "../core/observations/observations-api";
@@ -57,11 +57,8 @@ export default function ObservationDetail({ params, loaderData }: Route.Componen
   }
 
   return (
-    <div className="p-8">
-      <Link to={`/orgs/${orgId}/projects/${projectId}/observations`} className="underline">
-        &larr; {t("common.back")}
-      </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight text-fg">
         {t("observations.observationNumber", { number: observation.sequenceNumber })}
       </h1>
       <p className="text-sm text-muted">
@@ -87,6 +84,6 @@ export default function ObservationDetail({ params, loaderData }: Route.Componen
       <button type="button" onClick={() => void handleHide()} disabled={isHiding} className="mt-4 text-danger underline disabled:opacity-50">
         {t("observations.hideObservation")}
       </button>
-    </div>
+    </>
   );
 }

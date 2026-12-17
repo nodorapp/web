@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { finishMinute, signMinute } from "../core/minutes/minutes-api";
@@ -20,7 +19,7 @@ export function clientLoader({ params }: Route.ClientLoaderArgs) {
 
 export default function MinuteDetail({ params, loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
-  const { orgId, projectId, minuteId } = params;
+  const { minuteId } = params;
   const { data: minute } = useQuery({ ...minuteQuery(minuteId), initialData: loaderData });
 
   const [error, setError] = useState<string | null>(null);
@@ -58,11 +57,8 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
   }
 
   return (
-    <div className="p-8">
-      <Link to={`/orgs/${orgId}/projects/${projectId}/minutes`} className="underline">
-        &larr; {t("common.back")}
-      </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{minute.topic}</h1>
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight text-fg">{minute.topic}</h1>
       <p className="text-sm text-muted">{minute.isFinished ? t("minutes.finished") : t("minutes.draft")}</p>
       {error !== null && <p className="text-danger">{error}</p>}
 
@@ -100,6 +96,6 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
           {t("minutes.signAsMyself")}
         </button>
       </div>
-    </div>
+    </>
   );
 }

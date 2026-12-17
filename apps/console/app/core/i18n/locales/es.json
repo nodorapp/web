@@ -128,7 +128,8 @@
     "noMembersYet": "Aún no hay miembros.",
     "addMember": "Añadir miembro",
     "selectMember": "Selecciona un miembro de esta organización…",
-    "add": "Añadir"
+    "add": "Añadir",
+    "overview": "Resumen"
   },
   "billing": {
     "title": "Facturación",

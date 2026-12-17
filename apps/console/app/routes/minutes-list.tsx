@@ -65,14 +65,10 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
   }
 
   return (
-    <div className="p-8">
-      <Link to={`/orgs/${orgId}/projects/${projectId}`} className="underline">
-        &larr; {t("common.back")}
-      </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("minutes.title")}</h1>
+    <>
       {error !== null && <p className="text-danger">{error}</p>}
 
-      <ul className="mt-4 max-w-lg space-y-2">
+      <ul className="max-w-lg space-y-2">
         {minutes.map((minute) => (
           <li key={minute.id} className="rounded-lg border border-border bg-surface px-3 py-2">
             <Link to={`/orgs/${orgId}/projects/${projectId}/minutes/${minute.id}`} className="underline">
@@ -84,7 +80,7 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
         {minutes.length === 0 && <p className="text-muted">{t("minutes.noMinutesYet")}</p>}
       </ul>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">{t("minutes.newMinute")}</h2>
+      <h2 className="mt-6 text-lg font-semibold text-fg">{t("minutes.newMinute")}</h2>
       <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
         <label className="block">
           {t("minutes.topic")}
@@ -121,6 +117,6 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
           {t("common.create")}
         </button>
       </form>
-    </div>
+    </>
   );
 }
