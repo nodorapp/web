@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Building2, MapPin, Ruler, TrendingUp, Users } from "lucide-react";
+import { Building2, MapPin, Ruler, Settings, Trash2, TrendingUp, UserMinus, Users } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -277,125 +277,184 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
         </div>
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">{t("projectDetail.settings")}</h2>
-      <form onSubmit={(e) => void handleSaveSettings(e)} className="mt-2 max-w-md space-y-3">
-        <label className="block text-sm">
-          <span className="font-medium text-fg">{t("common.name")}</span>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={isFinished} onChange={(e) => setIsFinished(e.target.checked)} />
-          {t("projectDetail.finished")}
-        </label>
-
-        <div>
-          <span className="text-sm font-medium text-fg">{t("projectDetail.address")}</span>
-          <div className="mt-1 grid grid-cols-2 gap-2">
-            <input
-              value={address.street}
-              onChange={(e) => setAddress({ ...address, street: e.target.value })}
-              placeholder={t("projectDetail.street")}
-              className="col-span-2 rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-            <input
-              value={address.city}
-              onChange={(e) => setAddress({ ...address, city: e.target.value })}
-              placeholder={t("projectDetail.city")}
-              className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-            <input
-              value={address.state}
-              onChange={(e) => setAddress({ ...address, state: e.target.value })}
-              placeholder={t("projectDetail.state")}
-              className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-            <input
-              value={address.postalCode}
-              onChange={(e) => setAddress({ ...address, postalCode: e.target.value })}
-              placeholder={t("projectDetail.postalCode")}
-              className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-            <input
-              value={address.country}
-              onChange={(e) => setAddress({ ...address, country: e.target.value })}
-              placeholder={t("projectDetail.country")}
-              className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
+      <div className="mt-6 rounded-xl border border-border bg-surface p-4 shadow-sm">
+        <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+          <Settings className="h-4 w-4" strokeWidth={2} />
+          {t("projectDetail.settings")}
+        </h2>
+        <form onSubmit={(e) => void handleSaveSettings(e)} className="mt-4 max-w-xl space-y-4">
+          <div className="space-y-3">
+            <label className="block text-sm">
+              <span className="font-medium text-fg">{t("common.name")}</span>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={isFinished} onChange={(e) => setIsFinished(e.target.checked)} />
+              {t("projectDetail.finished")}
+            </label>
           </div>
-        </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <label className="block text-sm">
-            <span className="font-medium text-fg">{t("projectDetail.investmentAmount")}</span>
-            <input
-              type="number"
-              step="0.01"
-              value={investmentAmount}
-              onChange={(e) => setInvestmentAmount(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="font-medium text-fg">{t("projectDetail.surfaceArea")}</span>
-            <input
-              type="number"
-              step="0.01"
-              value={surfaceArea}
-              onChange={(e) => setSurfaceArea(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="font-medium text-fg">{t("projectDetail.startedAt")}</span>
-            <input
-              type="date"
-              value={startedAt}
-              onChange={(e) => setStartedAt(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="font-medium text-fg">{t("projectDetail.finishedAt")}</span>
-            <input
-              type="date"
-              value={finishedAt}
-              onChange={(e) => setFinishedAt(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
-        </div>
-
-        <button type="submit" disabled={isSaving} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-          {t("common.save")}
-        </button>
-      </form>
-      <button
-        type="button"
-        onClick={() => void handleDelete()}
-        disabled={isDeleting}
-        className="mt-3 text-danger underline disabled:opacity-50"
-      >
-        {t("projectDetail.deleteProject")}
-      </button>
-
-      <h2 className="mt-8 text-lg font-semibold text-fg">{t("projectDetail.members")}</h2>
-      <ul className="mt-2 max-w-lg space-y-2">
-        {members.map((member) => (
-          <li key={member.userId} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2">
-            <div>
-              <p>{member.name}</p>
-              <p className="text-sm text-muted">{member.email}</p>
+          <div className="border-t border-border pt-4">
+            <p className="text-sm font-medium text-fg">{t("projectDetail.address")}</p>
+            <div className="mt-2 grid grid-cols-2 gap-3">
+              <label className="col-span-2 block text-sm">
+                <span className="text-xs font-medium text-muted">{t("projectDetail.street")}</span>
+                <input
+                  value={address.street}
+                  onChange={(e) => setAddress({ ...address, street: e.target.value })}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="text-xs font-medium text-muted">{t("projectDetail.city")}</span>
+                <input
+                  value={address.city}
+                  onChange={(e) => setAddress({ ...address, city: e.target.value })}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="text-xs font-medium text-muted">{t("projectDetail.state")}</span>
+                <input
+                  value={address.state}
+                  onChange={(e) => setAddress({ ...address, state: e.target.value })}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="text-xs font-medium text-muted">{t("projectDetail.postalCode")}</span>
+                <input
+                  value={address.postalCode}
+                  onChange={(e) => setAddress({ ...address, postalCode: e.target.value })}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="text-xs font-medium text-muted">{t("projectDetail.country")}</span>
+                <input
+                  value={address.country}
+                  onChange={(e) => setAddress({ ...address, country: e.target.value })}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
             </div>
-            <div className="flex items-center gap-2">
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 border-t border-border pt-4">
+            <label className="block text-sm">
+              <span className="font-medium text-fg">{t("projectDetail.investmentAmount")}</span>
+              <input
+                type="number"
+                step="0.01"
+                value={investmentAmount}
+                onChange={(e) => setInvestmentAmount(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="font-medium text-fg">{t("projectDetail.surfaceArea")}</span>
+              <input
+                type="number"
+                step="0.01"
+                value={surfaceArea}
+                onChange={(e) => setSurfaceArea(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="font-medium text-fg">{t("projectDetail.startedAt")}</span>
+              <input
+                type="date"
+                value={startedAt}
+                onChange={(e) => setStartedAt(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="font-medium text-fg">{t("projectDetail.finishedAt")}</span>
+              <input
+                type="date"
+                value={finishedAt}
+                onChange={(e) => setFinishedAt(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+          </div>
+
+          <div className="flex items-center justify-between border-t border-border pt-4">
+            <Button type="submit" disabled={isSaving}>
+              {t("common.save")}
+            </Button>
+            <Button type="button" variant="danger" onClick={() => void handleDelete()} disabled={isDeleting}>
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+              {t("projectDetail.deleteProject")}
+            </Button>
+          </div>
+        </form>
+      </div>
+
+      <div className="mt-6 rounded-xl border border-border bg-surface p-4 shadow-sm">
+        <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+          <Users className="h-4 w-4" strokeWidth={2} />
+          {t("projectDetail.members")}
+        </h2>
+        <ul className="mt-3 space-y-2">
+          {members.map((member) => (
+            <li key={member.userId} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-bg px-3 py-2">
+              <div>
+                <p className="text-sm font-medium text-fg">{member.name}</p>
+                <p className="text-sm text-muted">{member.email}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={member.roleId}
+                  onChange={(e) => void handleRoleChange(member.userId, e.target.value)}
+                  className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                >
+                  {roles.map((role) => (
+                    <option key={role.id} value={role.id}>
+                      {role.name}
+                    </option>
+                  ))}
+                </select>
+                <Button type="button" variant="danger" onClick={() => void handleRemoveMember(member.userId)}>
+                  <UserMinus className="h-3.5 w-3.5" strokeWidth={2} />
+                  {t("common.remove")}
+                </Button>
+              </div>
+            </li>
+          ))}
+          {members.length === 0 && <p className="text-sm text-muted">{t("projectDetail.noMembersYet")}</p>}
+        </ul>
+
+        {addableOrgMembers.length > 0 && (
+          <form onSubmit={(e) => void handleAddMember(e)} className="mt-4 flex items-end gap-2 border-t border-border pt-4">
+            <label className="flex-1 text-sm">
+              <span className="font-medium text-fg">{t("projectDetail.addMember")}</span>
               <select
-                value={member.roleId}
-                onChange={(e) => void handleRoleChange(member.userId, e.target.value)}
-                className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                value={newMemberUserId}
+                onChange={(e) => setNewMemberUserId(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              >
+                <option value="">{t("projectDetail.selectMember")}</option>
+                {addableOrgMembers.map((m) => (
+                  <option key={m.userId} value={m.userId}>
+                    {m.name} ({m.email})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm">
+              <span className="font-medium text-fg">{t("common.role")}</span>
+              <select
+                value={newMemberRoleId}
+                onChange={(e) => setNewMemberRoleId(e.target.value)}
+                className="mt-1 block rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
                 {roles.map((role) => (
                   <option key={role.id} value={role.id}>
@@ -403,55 +462,13 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
                   </option>
                 ))}
               </select>
-              <button type="button" onClick={() => void handleRemoveMember(member.userId)} className="text-danger underline">
-                {t("common.remove")}
-              </button>
-            </div>
-          </li>
-        ))}
-        {members.length === 0 && <p className="text-muted">{t("projectDetail.noMembersYet")}</p>}
-      </ul>
-
-      {addableOrgMembers.length > 0 && (
-        <form onSubmit={(e) => void handleAddMember(e)} className="mt-4 flex max-w-lg items-end gap-2">
-          <label className="flex-1">
-            {t("projectDetail.addMember")}
-            <select
-              value={newMemberUserId}
-              onChange={(e) => setNewMemberUserId(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="">{t("projectDetail.selectMember")}</option>
-              {addableOrgMembers.map((m) => (
-                <option key={m.userId} value={m.userId}>
-                  {m.name} ({m.email})
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t("common.role")}
-            <select
-              value={newMemberRoleId}
-              onChange={(e) => setNewMemberRoleId(e.target.value)}
-              className="mt-1 block rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            >
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="submit"
-            disabled={isAddingMember || newMemberUserId === ""}
-            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none"
-          >
-            {t("projectDetail.add")}
-          </button>
-        </form>
-      )}
+            </label>
+            <Button type="submit" disabled={isAddingMember || newMemberUserId === ""}>
+              {t("projectDetail.add")}
+            </Button>
+          </form>
+        )}
+      </div>
     </>
   );
 }
