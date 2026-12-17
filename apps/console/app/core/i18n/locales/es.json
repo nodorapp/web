@@ -50,7 +50,7 @@
     "onMap": "En el mapa",
     "projectLocations": "Ubicaciones de proyectos",
     "projects": "Proyectos",
-    "noProjectsYet": "Todavía no hay proyectos — crea el primero arriba.",
+    "noProjectsYet": "Todavía no hay proyectos crea el primero arriba.",
     "noLocationsYet": "Aún no se ha confirmado ninguna ubicación de proyecto.",
     "noLocationsHint": "Las ubicaciones se confirman desde la app móvil en campo.",
     "columns": {
@@ -75,12 +75,12 @@
   },
   "checklists": {
     "title": "Listas de verificación",
-    "description": "Plantillas base a partir de las cuales se crea un informe de verificación — un informe de verificación es una entidad clonada una vez creado, no vinculada a ediciones posteriores realizadas aquí.",
+    "description": "Plantillas base a partir de las cuales se crea un informe de verificación un informe de verificación es una entidad clonada una vez creado, no vinculada a ediciones posteriores realizadas aquí.",
     "yourTemplates": "Tus plantillas",
     "noTemplatesYet": "Aún no hay plantillas.",
     "platformTemplates": "Plantillas de la plataforma",
-    "platformTemplatesHint": "Solo lectura — gestionadas por Nodora, no editables aquí.",
-    "platformTemplateReadOnly": "Plantilla de la plataforma — solo lectura.",
+    "platformTemplatesHint": "Solo lectura gestionadas por Nodora, no editables aquí.",
+    "platformTemplateReadOnly": "Plantilla de la plataforma solo lectura.",
     "newTemplate": "Nueva plantilla",
     "norm": "Norma",
     "normOptional": "Norma (opcional)",
@@ -92,16 +92,16 @@
     "moveItemUp": "Subir",
     "moveItemDown": "Bajar",
     "removeItem": "Eliminar elemento",
-    "noItemsYet": "Todavía no hay elementos — añade al menos uno abajo.",
+    "noItemsYet": "Todavía no hay elementos añade al menos uno abajo.",
     "platformBadge": "Plataforma",
     "itemCount_one": "{{count}} elemento",
     "itemCount_other": "{{count}} elementos"
   },
   "checkReports": {
     "title": "Informes de verificación",
-    "description": "Cada uno se clona de una plantilla de lista de verificación en el momento de su creación — las ediciones posteriores a esa plantilla no lo afectan.",
+    "description": "Cada uno se clona de una plantilla de lista de verificación en el momento de su creación las ediciones posteriores a esa plantilla no lo afectan.",
     "noReportsYet": "Aún no hay informes de verificación.",
-    "noTemplatesAvailable": "Aún no hay plantillas de lista de verificación disponibles —",
+    "noTemplatesAvailable": "Aún no hay plantillas de lista de verificación disponibles ",
     "createOneFirst": "crea una primero",
     "newCheckReport": "Nuevo informe de verificación",
     "template": "Plantilla",
@@ -114,7 +114,11 @@
     "finishCheckReport": "Finalizar informe de verificación",
     "noItems": "Sin elementos.",
     "untitled": "Informe de verificación",
-    "itemsChecked": "{{checked}} de {{total}} elementos revisados"
+    "itemsChecked": "{{checked}} de {{total}} elementos revisados",
+    "progress": "{{checked}}/{{total}} revisados",
+    "issuesCount_one": "{{count}} incidencia",
+    "issuesCount_other": "{{count}} incidencias",
+    "passedCount": "{{passed}}/{{total}} aprobados"
   },
   "members": {
     "title": "Miembros",

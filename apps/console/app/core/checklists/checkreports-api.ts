@@ -19,6 +19,15 @@ export interface CheckReport {
   location: string;
   isFinished: boolean;
   items: CheckReportItem[];
+  /** Always accurate, even from listCheckReports (which omits `items` to
+   * stay light, so `items.length` is always 0 there — use these instead).
+   * checkedCount (pass or fail chosen) is completion progress;
+   * passedCount is compliance — a finished report can have
+   * checkedCount === itemCount with passedCount lower, so showing one
+   * number for both would read as "fully compliant" when it isn't. */
+  itemCount: number;
+  checkedCount: number;
+  passedCount: number;
 }
 
 interface CheckReportItemResponse {
@@ -37,6 +46,9 @@ interface CheckReportResponse {
   location?: string;
   is_finished: boolean;
   items?: CheckReportItemResponse[];
+  item_count: number;
+  checked_count: number;
+  passed_count: number;
 }
 
 function toCheckReport(data: CheckReportResponse): CheckReport {
@@ -49,6 +61,9 @@ function toCheckReport(data: CheckReportResponse): CheckReport {
     location: data.location ?? "",
     isFinished: data.is_finished,
     items: (data.items ?? []).map((i) => ({ id: i.id, concept: i.concept, passes: i.passes, comment: i.comment ?? "" })),
+    itemCount: data.item_count,
+    checkedCount: data.checked_count,
+    passedCount: data.passed_count,
   };
 }
 

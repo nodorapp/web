@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ChecklistItemCard } from "../components/checklists/ChecklistItemCard";
@@ -23,7 +24,7 @@ export function clientLoader({ params }: Route.ClientLoaderArgs) {
 
 export default function CheckReportDetail({ params, loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
-  const { projectId, checkReportId } = params;
+  const { orgId, projectId, checkReportId } = params;
   const { data: report } = useQuery({ ...checkReportQuery(checkReportId), initialData: loaderData });
 
   const [error, setError] = useState<string | null>(null);
@@ -57,21 +58,39 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
     }
   }
 
-  const checkedCount = report.items.filter((item) => item.passes !== null).length;
-
   return (
     <>
-      <div className="flex items-center gap-3">
+      <Link
+        to={`/orgs/${orgId}/projects/${projectId}/checkreports`}
+        className="text-sm text-muted underline hover:text-fg"
+      >
+        &larr; {t("projectDetail.checkReports")}
+      </Link>
+
+      <div className="mt-2 flex items-center gap-3">
         <h1 className="text-2xl font-semibold tracking-tight text-fg">
           {report.location !== "" ? report.location : t("checkReports.untitled")}
         </h1>
-        <Badge variant={report.isFinished ? "success" : "primary"}>
-          {report.isFinished ? t("checkReports.finished") : t("checkReports.inProgress")}
+        <Badge variant="neutral">v{report.version}</Badge>
+        {/* Finished shows compliance (passed/total) — "Finished" alone
+            would read as "everything's fine," which isn't true when an
+            item failed. In progress shows status only; the line below
+            already covers how much has been reviewed, and an issues
+            badge covers any failure already recorded. */}
+        <Badge variant={report.isFinished ? (report.passedCount < report.itemCount ? "danger" : "success") : "primary"}>
+          {report.isFinished
+            ? t("checkReports.passedCount", { passed: report.passedCount, total: report.itemCount })
+            : t("checkReports.inProgress")}
         </Badge>
+        {!report.isFinished && report.checkedCount - report.passedCount > 0 && (
+          <Badge variant="danger">
+            {t("checkReports.issuesCount", { count: report.checkedCount - report.passedCount })}
+          </Badge>
+        )}
       </div>
-      {report.items.length > 0 && (
+      {report.itemCount > 0 && (
         <p className="mt-1 text-sm text-muted">
-          {t("checkReports.itemsChecked", { checked: checkedCount, total: report.items.length })}
+          {t("checkReports.itemsChecked", { checked: report.checkedCount, total: report.itemCount })}
         </p>
       )}
       {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}

@@ -50,7 +50,7 @@
     "onMap": "On map",
     "projectLocations": "Project locations",
     "projects": "Projects",
-    "noProjectsYet": "No projects yet — create the first one above.",
+    "noProjectsYet": "No projects yet, create the first one above.",
     "noLocationsYet": "No project locations confirmed yet.",
     "noLocationsHint": "Locations are confirmed from the mobile app in the field.",
     "columns": {
@@ -75,12 +75,12 @@
   },
   "checklists": {
     "title": "Checklists",
-    "description": "Base templates a check report gets created from — a check report is its own cloned entity once created, not tied back to edits made here afterward.",
+    "description": "Base templates a check report gets created from a check report is its own cloned entity once created, not tied back to edits made here afterward.",
     "yourTemplates": "Your templates",
     "noTemplatesYet": "No templates yet.",
     "platformTemplates": "Platform templates",
-    "platformTemplatesHint": "Read-only — managed by Nodora, not editable here.",
-    "platformTemplateReadOnly": "Platform template — read-only.",
+    "platformTemplatesHint": "Read-only managed by Nodora, not editable here.",
+    "platformTemplateReadOnly": "Platform template read-only.",
     "newTemplate": "New template",
     "norm": "Norm",
     "normOptional": "Norm (optional)",
@@ -92,16 +92,16 @@
     "moveItemUp": "Move up",
     "moveItemDown": "Move down",
     "removeItem": "Remove item",
-    "noItemsYet": "No items yet — add at least one below.",
+    "noItemsYet": "No items yet add at least one below.",
     "platformBadge": "Platform",
     "itemCount_one": "{{count}} item",
     "itemCount_other": "{{count}} items"
   },
   "checkReports": {
     "title": "Check reports",
-    "description": "Each one is cloned from a checklist template at creation time — later edits to that template don't affect it.",
+    "description": "Each one is cloned from a checklist template at creation time later edits to that template don't affect it.",
     "noReportsYet": "No check reports yet.",
-    "noTemplatesAvailable": "No checklist templates available yet —",
+    "noTemplatesAvailable": "No checklist templates available yet ",
     "createOneFirst": "create one first",
     "newCheckReport": "New check report",
     "template": "Template",
@@ -114,7 +114,11 @@
     "finishCheckReport": "Finish check report",
     "noItems": "No items.",
     "untitled": "Check report",
-    "itemsChecked": "{{checked}} of {{total}} items checked"
+    "itemsChecked": "{{checked}} of {{total}} items reviewed",
+    "progress": "{{checked}}/{{total}} reviewed",
+    "issuesCount_one": "{{count}} issue",
+    "issuesCount_other": "{{count}} issues",
+    "passedCount": "{{passed}}/{{total}} passed"
   },
   "members": {
     "title": "Members",

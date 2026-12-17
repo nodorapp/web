@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, ChevronRight, ClipboardCheck, MapPin, Plus } from "lucide-react";
+import { ChevronRight, ClipboardCheck, MapPin, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -124,7 +124,10 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
               >
                 <ClipboardCheck className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-fg">{templateName(report.checklistTemplateId)}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-medium text-fg">{templateName(report.checklistTemplateId)}</span>
+                    <Badge variant="neutral">v{report.version}</Badge>
+                  </span>
                   {report.location !== "" && (
                     <span className="mt-0.5 flex items-center gap-1 text-xs text-muted">
                       <MapPin className="h-3 w-3" strokeWidth={2} />
@@ -132,12 +135,26 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
                     </span>
                   )}
                 </span>
-                {report.isFinished && (
-                  <Badge variant="success">
-                    <CheckCircle2 className="h-3 w-3" strokeWidth={2} />
-                    {t("checkReports.finished")}
+                <div className="flex shrink-0 items-center gap-2">
+                  {/* Finished shows compliance (passed/total) — the question a
+                      finished report answers. In progress shows how much has
+                      been reviewed, not compliance, since not everything has
+                      a pass/fail yet; any failure already recorded still
+                      gets its own "issues" badge so it isn't hidden until
+                      the report is finished. */}
+                  <Badge variant={report.isFinished ? (report.passedCount < report.itemCount ? "danger" : "success") : "primary"}>
+                    {report.isFinished ? (
+                      t("checkReports.passedCount", { passed: report.passedCount, total: report.itemCount })
+                    ) : (
+                      t("checkReports.progress", { checked: report.checkedCount, total: report.itemCount })
+                    )}
                   </Badge>
-                )}
+                  {!report.isFinished && report.checkedCount - report.passedCount > 0 && (
+                    <Badge variant="danger">
+                      {t("checkReports.issuesCount", { count: report.checkedCount - report.passedCount })}
+                    </Badge>
+                  )}
+                </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
               </Link>
             </li>

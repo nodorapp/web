@@ -50,7 +50,7 @@
     "onMap": "No mapa",
     "projectLocations": "Localizações dos projetos",
     "projects": "Projetos",
-    "noProjectsYet": "Ainda não há projetos — crie o primeiro acima.",
+    "noProjectsYet": "Ainda não há projetos crie o primeiro acima.",
     "noLocationsYet": "Nenhuma localização de projeto confirmada ainda.",
     "noLocationsHint": "As localizações são confirmadas pelo app móvel em campo.",
     "columns": {
@@ -75,12 +75,12 @@
   },
   "checklists": {
     "title": "Listas de verificação",
-    "description": "Modelos base a partir dos quais um relatório de verificação é criado — um relatório de verificação é sua própria entidade clonada depois de criado, sem vínculo com edições feitas aqui posteriormente.",
+    "description": "Modelos base a partir dos quais um relatório de verificação é criado um relatório de verificação é sua própria entidade clonada depois de criado, sem vínculo com edições feitas aqui posteriormente.",
     "yourTemplates": "Seus modelos",
     "noTemplatesYet": "Ainda não há modelos.",
     "platformTemplates": "Modelos da plataforma",
-    "platformTemplatesHint": "Somente leitura — gerenciados pela Nodora, não editáveis aqui.",
-    "platformTemplateReadOnly": "Modelo da plataforma — somente leitura.",
+    "platformTemplatesHint": "Somente leitura gerenciados pela Nodora, não editáveis aqui.",
+    "platformTemplateReadOnly": "Modelo da plataforma somente leitura.",
     "newTemplate": "Novo modelo",
     "norm": "Norma",
     "normOptional": "Norma (opcional)",
@@ -92,16 +92,16 @@
     "moveItemUp": "Mover para cima",
     "moveItemDown": "Mover para baixo",
     "removeItem": "Remover item",
-    "noItemsYet": "Ainda não há itens — adicione pelo menos um abaixo.",
+    "noItemsYet": "Ainda não há itens adicione pelo menos um abaixo.",
     "platformBadge": "Plataforma",
     "itemCount_one": "{{count}} item",
     "itemCount_other": "{{count}} itens"
   },
   "checkReports": {
     "title": "Relatórios de verificação",
-    "description": "Cada um é clonado de um modelo de checklist no momento da criação — edições posteriores nesse modelo não o afetam.",
+    "description": "Cada um é clonado de um modelo de checklist no momento da criação edições posteriores nesse modelo não o afetam.",
     "noReportsYet": "Ainda não há relatórios de verificação.",
-    "noTemplatesAvailable": "Ainda não há modelos de checklist disponíveis —",
+    "noTemplatesAvailable": "Ainda não há modelos de checklist disponíveis ",
     "createOneFirst": "crie um primeiro",
     "newCheckReport": "Novo relatório de verificação",
     "template": "Modelo",
@@ -114,7 +114,11 @@
     "finishCheckReport": "Concluir relatório de verificação",
     "noItems": "Sem itens.",
     "untitled": "Relatório de verificação",
-    "itemsChecked": "{{checked}} de {{total}} itens verificados"
+    "itemsChecked": "{{checked}} de {{total}} itens revisados",
+    "progress": "{{checked}}/{{total}} revisados",
+    "issuesCount_one": "{{count}} problema",
+    "issuesCount_other": "{{count}} problemas",
+    "passedCount": "{{passed}}/{{total}} aprovados"
   },
   "members": {
     "title": "Membros",
