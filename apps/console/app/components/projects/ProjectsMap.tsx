@@ -3,7 +3,6 @@ import "leaflet/dist/leaflet.css";
 import { useTranslation } from "react-i18next";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import { Link } from "react-router";
-import { useTheme } from "../../core/theme/use-theme";
 import type { ProjectSummary } from "../../core/projects/projects-api";
 
 // A plain inline-SVG pin via DivIcon, not Leaflet's default raster marker
@@ -28,19 +27,19 @@ function pinIcon(color: string) {
 const activeIcon = pinIcon("#2a5fd9");
 const finishedIcon = pinIcon("#2e9e63");
 
-// Free CARTO basemaps, no API key — "light_all"/"dark_all" match the
-// app's own light/dark theme instead of always showing a bright map
-// inside an otherwise dark UI.
-const tileUrls = {
-  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-};
+// OpenStreetMap's own tile servers — free, no API key, no account. Their
+// usage policy (operations.osmfoundation.org/policies/tiles) asks that
+// heavy or commercial traffic self-host instead; fine for this console's
+// volume, but worth revisiting if map traffic grows a lot. There's no
+// official dark tile set, so dark mode comes from inverting these same
+// tiles with a CSS filter (app.css's `.dark .leaflet-tile-pane` rule)
+// rather than a second tile source.
+const OSM_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 type LocatedProject = ProjectSummary & { latitude: number; longitude: number };
 
 export function ProjectsMap({ orgId, projects }: { orgId: string; projects: ProjectSummary[] }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const located = projects.filter(
     (project): project is LocatedProject => project.latitude !== null && project.longitude !== null,
   );
@@ -65,8 +64,8 @@ export function ProjectsMap({ orgId, projects }: { orgId: string; projects: Proj
         className="h-full w-full"
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url={tileUrls[theme]}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url={OSM_TILE_URL}
         />
         {located.map((project) => (
           <Marker

@@ -43,3 +43,12 @@ body {
 .dark .leaflet-control-attribution a {
   color: var(--color-primary);
 }
+
+/* There's no official OSM dark tile set to switch to (unlike the CARTO
+   pair this replaced), so dark mode inverts the same light tiles instead
+   — the standard trick for getting a dark basemap from a single raster
+   source. Scoped to the tile pane only, so markers/popups (painted above
+   it) keep their real colors. */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}

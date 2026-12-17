@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
           // Sentry gets them over this upload; the build output doesn't
           // need to also keep serving readable source to anyone with
           // devtools open.
-          delete: ["./build/client/assets/**/*.map"],
+          delete: true,
         },
       }),
     ],
