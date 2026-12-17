@@ -19,6 +19,7 @@ function profile(overrides: Partial<Profile> = {}): Profile {
     phone: "",
     avatarUrl: "",
     currentOrganizationId: "org-1",
+    timezone: "",
     ...overrides,
   };
 }

@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { listAssignableProjectRoles } from "../rbac/roles-api";
 import { listProjectMembers } from "./members-api";
+import { listProgressSnapshots } from "./progress-api";
 import { getProject, listProjects } from "./projects-api";
 
 export const projectsQuery = (organizationId: string) =>
@@ -25,4 +26,10 @@ export const assignableProjectRolesQuery = (projectId: string) =>
   queryOptions({
     queryKey: ["projects", projectId, "roles", "assignable"] as const,
     queryFn: () => listAssignableProjectRoles(projectId),
+  });
+
+export const projectProgressQuery = (projectId: string) =>
+  queryOptions({
+    queryKey: ["projects", projectId, "progress"] as const,
+    queryFn: () => listProgressSnapshots(projectId),
   });

@@ -8,6 +8,8 @@ export interface Profile {
   avatarUrl: string;
   /** Session-landing convenience only (ADR-0037) — never used to authorize anything. */
   currentOrganizationId: string | null;
+  /** IANA zone name (ADR-0041), or "" when unset — callers fall back to the browser's own zone. */
+  timezone: string;
 }
 
 interface ProfileResponse {
@@ -17,6 +19,7 @@ interface ProfileResponse {
   phone: string;
   avatar_url: string;
   current_organization_id: string;
+  timezone: string;
 }
 
 function toProfile(data: ProfileResponse): Profile {
@@ -27,6 +30,7 @@ function toProfile(data: ProfileResponse): Profile {
     phone: data.phone,
     avatarUrl: data.avatar_url,
     currentOrganizationId: data.current_organization_id === "" ? null : data.current_organization_id,
+    timezone: data.timezone,
   };
 }
 
@@ -46,6 +50,7 @@ export async function updateMyProfile(fields: {
   phone: string;
   avatarUrl: string;
   currentOrganizationId: string;
+  timezone: string;
 }): Promise<Profile> {
   return toProfile(
     await apiFetch<ProfileResponse>("/me", {
@@ -55,6 +60,7 @@ export async function updateMyProfile(fields: {
         phone: fields.phone,
         avatar_url: fields.avatarUrl,
         current_organization_id: fields.currentOrganizationId,
+        timezone: fields.timezone,
       },
     }),
   );

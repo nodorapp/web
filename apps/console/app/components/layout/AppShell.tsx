@@ -1,6 +1,8 @@
 import {
+  ArrowLeft,
   ClipboardList,
   CreditCard,
+  FolderKanban,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -11,13 +13,15 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { logout } from "../../core/auth/auth";
 import { switchOrganization } from "../../core/organizations/active-org";
 import { meQuery, organizationsQuery } from "../../core/organizations/queries";
+import { projectQuery } from "../../core/projects/queries";
 import { LanguageSwitcher } from "../ui/LanguageSwitcher";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { TimezoneSwitcher } from "../ui/TimezoneSwitcher";
 
 function navItems(orgId: string, t: (key: string) => string) {
   return [
@@ -27,6 +31,15 @@ function navItems(orgId: string, t: (key: string) => string) {
     { to: `/orgs/${orgId}/members`, label: t("nav.members"), icon: Users, end: false },
     { to: `/orgs/${orgId}/billing`, label: t("nav.billing"), icon: CreditCard, end: false },
     { to: `/orgs/${orgId}/settings`, label: t("nav.settings"), icon: Settings, end: false },
+  ];
+}
+
+function projectNavItems(orgId: string, projectId: string, t: (key: string) => string) {
+  return [
+    { to: `/orgs/${orgId}/projects/${projectId}`, label: t("projectDetail.overview"), end: true },
+    { to: `/orgs/${orgId}/projects/${projectId}/observations`, label: t("projectDetail.observations"), end: false },
+    { to: `/orgs/${orgId}/projects/${projectId}/checkreports`, label: t("projectDetail.checkReports"), end: false },
+    { to: `/orgs/${orgId}/projects/${projectId}/minutes`, label: t("projectDetail.minutes"), end: false },
   ];
 }
 
@@ -46,6 +59,18 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
   const [isSwitching, setIsSwitching] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  // `useParams` reads the full matched route tree for the current URL,
+  // not just this component's own route — so this picks up `projectId`
+  // whenever a descendant like project-layout.tsx matched it, letting
+  // the sidebar show fast access to a project's own sections without
+  // project-layout.tsx (an inner route) needing to reach up into this
+  // outer layout's shell.
+  const { projectId } = useParams<{ projectId?: string }>();
+  const { data: currentProject } = useQuery({
+    ...projectQuery(projectId ?? "__none__"),
+    enabled: projectId !== undefined,
+  });
 
   const currentOrg = organizations?.find((org) => org.id === orgId);
 
@@ -118,6 +143,39 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
           )}
         </div>
 
+        {projectId !== undefined && currentProject !== undefined && (
+          <div className="mt-4 px-3">
+            <Link
+              to={`/orgs/${orgId}`}
+              className="flex items-center gap-1 px-2.5 text-xs text-muted hover:text-fg"
+            >
+              <ArrowLeft className="h-3 w-3" strokeWidth={2} />
+              {t("nav.dashboard")}
+            </Link>
+            <p className="mt-1.5 flex items-center gap-1.5 truncate px-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
+              <FolderKanban className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+              {currentProject.name}
+            </p>
+            <div className="mt-1 space-y-0.5">
+              {projectNavItems(orgId, projectId, t).map(({ to, label, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  onClick={() => setIsSidebarOpen(false)}
+                  className={({ isActive }) =>
+                    `block rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors ${
+                      isActive ? "bg-primary/10 text-primary" : "text-muted hover:bg-bg hover:text-fg"
+                    }`
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        )}
+
         <nav className="mt-4 flex-1 space-y-0.5 px-3">
           {navItems(orgId, t).map(({ to, label, icon: Icon, end }) => (
             <NavLink
@@ -137,9 +195,12 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
           ))}
         </nav>
 
-        <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
-          <LanguageSwitcher />
-          <ThemeToggle />
+        <div className="border-t border-border px-3 py-2">
+          <TimezoneSwitcher className="w-full" />
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="relative border-t border-border p-3">

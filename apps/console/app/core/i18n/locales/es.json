@@ -158,7 +158,13 @@
     "location": "Ubicación",
     "locationConfirmedAt": "Confirmada en sitio el {{date}}",
     "locationNotConfirmed": "Aún no confirmada.",
-    "locationReadOnlyHint": "Solo se establece desde la app móvil cuando alguien está físicamente en el sitio del proyecto — no editable aquí."
+    "locationReadOnlyHint": "Solo se establece desde la app móvil cuando alguien está físicamente en el sitio del proyecto — no editable aquí.",
+    "progress": "Avance",
+    "noProgressYet": "Aún no se ha registrado avance.",
+    "recordedOn": "Fecha",
+    "percentComplete": "% completado",
+    "logProgress": "Registrar",
+    "latestProgress": "Avance"
   },
   "billing": {
     "title": "Facturación",

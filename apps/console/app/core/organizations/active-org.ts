@@ -65,6 +65,7 @@ export async function switchOrganization(organizationId: string): Promise<void> 
     phone: current.phone,
     avatarUrl: current.avatarUrl,
     currentOrganizationId: organizationId,
+    timezone: current.timezone,
   });
   set({ status: "ready", organizationId: updated.currentOrganizationId });
 }

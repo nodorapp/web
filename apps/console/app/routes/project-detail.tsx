@@ -1,9 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { MapPin } from "lucide-react";
+import { Building2, MapPin, Ruler, TrendingUp, Users } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { ProjectProgressChart } from "../components/projects/ProjectProgressChart";
+import { ProjectsMap } from "../components/projects/ProjectsMap";
+import { Button } from "../components/ui/Button";
+import { StatCard } from "../components/ui/StatCard";
 import { requireAuth } from "../core/auth/guards";
+import { formatDateTime } from "../core/datetime/format";
+import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { orgMembersQuery } from "../core/organizations/queries";
 import {
@@ -12,11 +18,23 @@ import {
   updateProjectMemberRole,
 } from "../core/projects/members-api";
 import { deleteProject, type ProjectAddress, updateProject } from "../core/projects/projects-api";
-import { assignableProjectRolesQuery, projectMembersQuery, projectQuery, projectsQuery } from "../core/projects/queries";
+import { addProgressSnapshot } from "../core/projects/progress-api";
+import {
+  assignableProjectRolesQuery,
+  projectMembersQuery,
+  projectProgressQuery,
+  projectQuery,
+  projectsQuery,
+} from "../core/projects/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/project-detail";
 
 const emptyAddress: ProjectAddress = { street: "", city: "", state: "", postalCode: "", country: "" };
+const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+
+function todayAsDateInput(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Project — Nodora Console" }];
@@ -24,20 +42,23 @@ export function meta(_: Route.MetaArgs) {
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  const [project, members, roles] = await Promise.all([
+  const [project, members, roles, progress] = await Promise.all([
     queryClient.ensureQueryData(projectQuery(params.projectId)),
     queryClient.ensureQueryData(projectMembersQuery(params.projectId)),
     queryClient.ensureQueryData(assignableProjectRolesQuery(params.projectId)),
+    queryClient.ensureQueryData(projectProgressQuery(params.projectId)),
   ]);
-  return { project, members, roles };
+  return { project, members, roles, progress };
 }
 
 export default function ProjectDetail({ params, loaderData }: Route.ComponentProps) {
   const { t, i18n } = useTranslation();
+  const timezone = useTimezone();
   const { orgId, projectId } = params;
   const { data: project } = useQuery({ ...projectQuery(projectId), initialData: loaderData.project });
   const { data: members } = useQuery({ ...projectMembersQuery(projectId), initialData: loaderData.members });
   const { data: roles } = useQuery({ ...assignableProjectRolesQuery(projectId), initialData: loaderData.roles });
+  const { data: progress } = useQuery({ ...projectProgressQuery(projectId), initialData: loaderData.progress });
   // The org's own members are the only pool this console can pick a new
   // project member from — there's no user directory/search endpoint, and
   // linking an external organization (ADR-0030) isn't built in this phase.
@@ -57,6 +78,9 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isAddingMember, setIsAddingMember] = useState(false);
+  const [progressDate, setProgressDate] = useState(todayAsDateInput());
+  const [progressPercent, setProgressPercent] = useState("");
+  const [isLoggingProgress, setIsLoggingProgress] = useState(false);
 
   function refreshMembers() {
     return queryClient.invalidateQueries({ queryKey: projectMembersQuery(projectId).queryKey });
@@ -82,6 +106,22 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
       setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsSaving(false);
+    }
+  }
+
+  async function handleLogProgress(e: React.FormEvent) {
+    e.preventDefault();
+    if (progressPercent.trim() === "") return;
+    setIsLoggingProgress(true);
+    setError(null);
+    try {
+      await addProgressSnapshot(projectId, { recordedOn: progressDate, percent: Number(progressPercent) });
+      setProgressPercent("");
+      await queryClient.invalidateQueries({ queryKey: projectProgressQuery(projectId).queryKey });
+    } catch (err: unknown) {
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+    } finally {
+      setIsLoggingProgress(false);
     }
   }
 
@@ -140,12 +180,104 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
 
   const memberUserIds = new Set(members.map((m) => m.userId));
   const addableOrgMembers = (orgMembers ?? []).filter((m) => !memberUserIds.has(m.userId));
+  const latestProgress = progress.length > 0 ? progress[progress.length - 1].percent : null;
+  const isLocated = project.latitude !== null && project.longitude !== null;
 
   return (
     <>
       {error !== null && <p className="text-danger">{error}</p>}
 
-      <h2 className="text-lg font-semibold text-fg">{t("projectDetail.settings")}</h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label={t("projectDetail.members")} value={String(members.length)} icon={Users} tone="neutral" />
+        <StatCard
+          label={t("projectDetail.investmentAmount")}
+          value={project.investmentAmount === null ? "—" : numberFormat.format(project.investmentAmount)}
+          icon={Building2}
+          tone="primary"
+        />
+        <StatCard
+          label={t("projectDetail.surfaceArea")}
+          value={project.surfaceArea === null ? "—" : `${numberFormat.format(project.surfaceArea)} m²`}
+          icon={Ruler}
+          tone="warning"
+        />
+        <StatCard
+          label={t("projectDetail.latestProgress")}
+          value={latestProgress === null ? "—" : `${latestProgress}%`}
+          icon={TrendingUp}
+          tone="success"
+        />
+      </div>
+
+      {/* Progress first and wider — the primary KPI a reviewer opens this
+          page to check; the map is a supporting visualization, the same
+          2fr/1fr split and reasoning the dashboard's table/map row uses. */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2 rounded-xl border border-border bg-surface p-4 shadow-sm">
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+            <TrendingUp className="h-4 w-4" strokeWidth={2} />
+            {t("projectDetail.progress")}
+          </h2>
+          {progress.length > 0 ? (
+            <div className="mt-3">
+              <ProjectProgressChart snapshots={progress} />
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-muted">{t("projectDetail.noProgressYet")}</p>
+          )}
+          <form onSubmit={(e) => void handleLogProgress(e)} className="mt-4 flex items-end gap-2">
+            <label className="text-sm">
+              <span className="font-medium text-fg">{t("projectDetail.recordedOn")}</span>
+              <input
+                type="date"
+                value={progressDate}
+                onChange={(e) => setProgressDate(e.target.value)}
+                className="mt-1 block rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <label className="text-sm">
+              <span className="font-medium text-fg">{t("projectDetail.percentComplete")}</span>
+              <input
+                type="number"
+                min={0}
+                max={100}
+                value={progressPercent}
+                onChange={(e) => setProgressPercent(e.target.value)}
+                className="mt-1 block w-24 rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <Button type="submit" disabled={isLoggingProgress || progressPercent.trim() === ""}>
+              {t("projectDetail.logProgress")}
+            </Button>
+          </form>
+        </div>
+
+        <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+            <MapPin className="h-4 w-4" strokeWidth={2} />
+            {t("projectDetail.location")}
+          </h2>
+          {isLocated ? (
+            <>
+              <div className="mt-3">
+                <ProjectsMap orgId={orgId} projects={[project]} />
+              </div>
+              {project.locationRecordedAt !== null && (
+                <p className="mt-2 text-xs text-muted">
+                  {t("projectDetail.locationConfirmedAt", {
+                    date: formatDateTime(project.locationRecordedAt, timezone, i18n.language),
+                  })}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="mt-3 text-sm text-muted">{t("projectDetail.locationNotConfirmed")}</p>
+          )}
+          <p className="mt-2 text-xs text-muted">{t("projectDetail.locationReadOnlyHint")}</p>
+        </div>
+      </div>
+
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("projectDetail.settings")}</h2>
       <form onSubmit={(e) => void handleSaveSettings(e)} className="mt-2 max-w-md space-y-3">
         <label className="block text-sm">
           <span className="font-medium text-fg">{t("common.name")}</span>
@@ -250,33 +382,6 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
       >
         {t("projectDetail.deleteProject")}
       </button>
-
-      <div className="mt-6 max-w-md rounded-lg border border-border bg-surface p-3 text-sm">
-        <span className="flex items-center gap-1.5 font-medium text-fg">
-          <MapPin className="h-4 w-4" strokeWidth={2} />
-          {t("projectDetail.location")}
-        </span>
-        {project.latitude !== null && project.longitude !== null ? (
-          <>
-            <p className="mt-1 text-muted">
-              {project.latitude.toFixed(5)}, {project.longitude.toFixed(5)}
-            </p>
-            {project.locationRecordedAt !== null && (
-              <p className="mt-0.5 text-xs text-muted">
-                {t("projectDetail.locationConfirmedAt", {
-                  date: new Date(project.locationRecordedAt).toLocaleString(i18n.language, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }),
-                })}
-              </p>
-            )}
-          </>
-        ) : (
-          <p className="mt-1 text-muted">{t("projectDetail.locationNotConfirmed")}</p>
-        )}
-        <p className="mt-1 text-xs text-muted">{t("projectDetail.locationReadOnlyHint")}</p>
-      </div>
 
       <h2 className="mt-8 text-lg font-semibold text-fg">{t("projectDetail.members")}</h2>
       <ul className="mt-2 max-w-lg space-y-2">

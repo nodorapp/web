@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { ListRowCard } from "../ui/ListRowCard";
+import { formatDateTime } from "../../core/datetime/format";
+import { useTimezone } from "../../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../../core/http/app-failure";
 import { uploadObservationPhoto } from "../../core/observations/media-api";
 import { hideObservation, updateObservation, type Observation } from "../../core/observations/observations-api";
@@ -32,6 +34,7 @@ export function ObservationRow({
   creatorName: string;
 }) {
   const { t, i18n } = useTranslation();
+  const timezone = useTimezone();
   const [isEditing, setIsEditing] = useState(false);
   const { data: media } = useQuery(observationMediaQuery(observation.id));
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,10 +48,7 @@ export function ObservationRow({
 
   const availablePhotos = (media ?? []).filter((asset) => asset.status === "available");
   const classificationLabel = classifications.find((c) => c.id === observation.classificationId)?.label ?? null;
-  const createdAt = new Date(observation.createdAt).toLocaleString(i18n.language, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const createdAt = formatDateTime(observation.createdAt, timezone, i18n.language);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();

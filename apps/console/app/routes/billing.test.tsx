@@ -28,6 +28,7 @@ let currentProfile: Profile = {
   phone: "",
   avatarUrl: "",
   currentOrganizationId: null,
+  timezone: "",
 };
 vi.mock("../core/organizations/members-api", () => ({
   listOrgMembers: () => Promise.resolve(currentMembers),
@@ -82,6 +83,7 @@ function profile(overrides: Partial<Profile> = {}): Profile {
     phone: "",
     avatarUrl: "",
     currentOrganizationId: "org-1",
+    timezone: "",
     ...overrides,
   };
 }
