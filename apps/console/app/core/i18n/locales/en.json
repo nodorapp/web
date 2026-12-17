@@ -10,7 +10,9 @@
     "name": "Name",
     "email": "Email",
     "role": "Role",
-    "revoke": "Revoke"
+    "revoke": "Revoke",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "nav": {
     "dashboard": "Dashboard",

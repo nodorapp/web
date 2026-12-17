@@ -84,83 +84,96 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
         <StatCard label={t("dashboard.onMap")} value={`${located} / ${total}`} icon={MapPin} tone="warning" />
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">{t("dashboard.projectLocations")}</h2>
-      <div className="mt-3">
-        <ProjectsMap orgId={orgId} projects={projects} />
-      </div>
+      {/* Table first in markup so it stacks above the map on narrow
+          screens too — it's the primary, actionable content, the map is
+          a supporting visualization. From `lg` up they sit side by side
+          (table 2fr / map 1fr) so KPIs, the table's top rows, and the
+          map are all visible without scrolling the page; each panel
+          scrolls internally past a capped height instead. */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <h2 className="text-lg font-semibold text-fg">{t("dashboard.projects")}</h2>
 
-      {isFormOpen && (
-        <form
-          onSubmit={(e) => void handleCreate(e)}
-          className="mt-6 flex items-end gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
-        >
-          <label className="flex-1 text-sm">
-            <span className="font-medium text-fg">{t("dashboard.projectName")}</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              autoFocus
-              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
-          <Button type="submit" disabled={isCreating}>
-            {t("common.create")}
-          </Button>
-          <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
-            {t("common.cancel")}
-          </Button>
-        </form>
-      )}
-      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
+          {isFormOpen && (
+            <form
+              onSubmit={(e) => void handleCreate(e)}
+              className="mt-3 flex items-end gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
+            >
+              <label className="flex-1 text-sm">
+                <span className="font-medium text-fg">{t("dashboard.projectName")}</span>
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  autoFocus
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <Button type="submit" disabled={isCreating}>
+                {t("common.create")}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
+                {t("common.cancel")}
+              </Button>
+            </form>
+          )}
+          {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">{t("dashboard.projects")}</h2>
-      <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
-        {projects.length === 0 ? (
-          <p className="p-6 text-center text-sm text-muted">{t("dashboard.noProjectsYet")}</p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
-                <th className="px-4 py-3 font-medium">{t("dashboard.columns.name")}</th>
-                <th className="px-4 py-3 font-medium">{t("dashboard.columns.status")}</th>
-                <th className="px-4 py-3 font-medium">{t("dashboard.columns.investment")}</th>
-                <th className="px-4 py-3 font-medium">{t("dashboard.columns.surfaceArea")}</th>
-                <th className="px-4 py-3 font-medium">{t("dashboard.columns.location")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {projects.map((project) => (
-                <tr key={project.id} className="border-b border-border last:border-0 hover:bg-bg">
-                  <td className="px-4 py-3">
-                    <Link
-                      to={`/orgs/${orgId}/projects/${project.id}`}
-                      className="font-medium text-fg hover:text-primary"
-                    >
-                      {project.name}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3">
-                    {project.isFinished ? (
-                      <Badge variant="success">{t("dashboard.finished")}</Badge>
-                    ) : (
-                      <Badge variant="primary">{t("dashboard.active")}</Badge>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-muted">{formatAmount(project.investmentAmount)}</td>
-                  <td className="px-4 py-3 text-muted">{formatArea(project.surfaceArea)}</td>
-                  <td className="px-4 py-3">
-                    {project.latitude !== null && project.longitude !== null ? (
-                      <MapPin className="h-4 w-4 text-success" strokeWidth={2} />
-                    ) : (
-                      <span className="text-muted">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+          <div className="mt-3 max-h-[24rem] overflow-y-auto rounded-xl border border-border bg-surface shadow-sm">
+            {projects.length === 0 ? (
+              <p className="p-6 text-center text-sm text-muted">{t("dashboard.noProjectsYet")}</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="sticky top-0 bg-surface">
+                  <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+                    <th className="px-4 py-3 font-medium">{t("dashboard.columns.name")}</th>
+                    <th className="px-4 py-3 font-medium">{t("dashboard.columns.status")}</th>
+                    <th className="px-4 py-3 font-medium">{t("dashboard.columns.investment")}</th>
+                    <th className="px-4 py-3 font-medium">{t("dashboard.columns.surfaceArea")}</th>
+                    <th className="px-4 py-3 font-medium">{t("dashboard.columns.location")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {projects.map((project) => (
+                    <tr key={project.id} className="border-b border-border last:border-0 hover:bg-bg">
+                      <td className="px-4 py-3">
+                        <Link
+                          to={`/orgs/${orgId}/projects/${project.id}`}
+                          className="font-medium text-fg hover:text-primary"
+                        >
+                          {project.name}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3">
+                        {project.isFinished ? (
+                          <Badge variant="success">{t("dashboard.finished")}</Badge>
+                        ) : (
+                          <Badge variant="primary">{t("dashboard.active")}</Badge>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-muted">{formatAmount(project.investmentAmount)}</td>
+                      <td className="px-4 py-3 text-muted">{formatArea(project.surfaceArea)}</td>
+                      <td className="px-4 py-3">
+                        {project.latitude !== null && project.longitude !== null ? (
+                          <MapPin className="h-4 w-4 text-success" strokeWidth={2} />
+                        ) : (
+                          <span className="text-muted">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-lg font-semibold text-fg">{t("dashboard.projectLocations")}</h2>
+          <div className="mt-3">
+            <ProjectsMap orgId={orgId} projects={projects} />
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -3,9 +3,11 @@ import {
   CreditCard,
   LayoutDashboard,
   LogOut,
+  Menu,
   Settings,
   Ticket,
   Users,
+  X,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -43,6 +45,7 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
   const { data: me } = useQuery(meQuery());
   const [isSwitching, setIsSwitching] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const currentOrg = organizations?.find((org) => org.id === orgId);
 
@@ -64,12 +67,34 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
 
   return (
     <div className="flex min-h-screen bg-bg">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-surface">
-        <div className="flex h-16 items-center gap-2 px-5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-sm font-bold text-white">
-            N
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface transition-transform duration-200 lg:static lg:translate-x-0 ${
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex h-16 items-center justify-between gap-2 px-5">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-sm font-bold text-white">
+              N
+            </div>
+            <span className="text-base font-semibold tracking-tight text-fg">Nodora</span>
           </div>
-          <span className="text-base font-semibold tracking-tight text-fg">Nodora</span>
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label={t("common.closeMenu")}
+            className="rounded-md p-1 text-muted hover:bg-bg hover:text-fg lg:hidden"
+          >
+            <X className="h-5 w-5" strokeWidth={2} />
+          </button>
         </div>
 
         <div className="px-3">
@@ -99,6 +124,7 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
               key={to}
               to={to}
               end={end}
+              onClick={() => setIsSidebarOpen(false)}
               className={({ isActive }) =>
                 `flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors ${
                   isActive ? "bg-primary/10 text-primary" : "text-muted hover:bg-bg hover:text-fg"
@@ -151,7 +177,24 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(true)}
+            aria-label={t("common.openMenu")}
+            className="rounded-md p-1.5 text-muted hover:bg-bg hover:text-fg"
+          >
+            <Menu className="h-5 w-5" strokeWidth={2} />
+          </button>
+          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-xs font-bold text-white">
+            N
+          </div>
+          <span className="text-sm font-semibold tracking-tight text-fg">Nodora</span>
+        </header>
+
+        <main className="min-w-0 flex-1">{children}</main>
+      </div>
     </div>
   );
 }
