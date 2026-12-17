@@ -13,8 +13,10 @@ export interface Observation {
   isHidden: boolean;
   /** "web" or "mobile" — which client created it, the signal an org/project
    * admin uses to tell a desk entry from real field work (mobile ones also
-   * carry latitude/longitude; see ObservationDetail). */
+   * carry latitude/longitude). */
   createdFrom: string;
+  createdBy: string;
+  createdAt: string;
 }
 
 interface ObservationResponse {
@@ -29,6 +31,8 @@ interface ObservationResponse {
   status: string;
   is_hidden: boolean;
   created_from: string;
+  created_by: string;
+  created_at: string;
 }
 
 function toObservation(data: ObservationResponse): Observation {
@@ -44,16 +48,14 @@ function toObservation(data: ObservationResponse): Observation {
     status: data.status,
     isHidden: data.is_hidden,
     createdFrom: data.created_from,
+    createdBy: data.created_by,
+    createdAt: data.created_at,
   };
 }
 
 export async function listObservations(projectId: string): Promise<Observation[]> {
   const data = await apiFetch<ObservationResponse[]>(`/projects/${projectId}/observations`);
   return data.map(toObservation);
-}
-
-export async function getObservation(observationId: string): Promise<Observation> {
-  return toObservation(await apiFetch<ObservationResponse>(`/observations/${observationId}`));
 }
 
 export async function createObservation(
@@ -64,9 +66,9 @@ export async function createObservation(
     await apiFetch<ObservationResponse>(`/projects/${projectId}/observations`, {
       method: "POST",
       // created_from is always "web" here — an observation created through
-      // this console was, by definition, not created on mobile (ADR for
-      // observation classifications/created_from: it's the "proof of real
-      // field work" signal for org/project admins, never caller-chosen).
+      // this console was, by definition, not created on mobile; it's the
+      // "proof of real field work" signal for org/project admins, never
+      // caller-chosen.
       body: {
         kind: fields.kind,
         comment: fields.comment,

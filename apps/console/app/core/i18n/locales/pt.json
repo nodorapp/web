@@ -12,7 +12,8 @@
     "role": "Função",
     "revoke": "Revogar",
     "openMenu": "Abrir menu",
-    "closeMenu": "Fechar menu"
+    "closeMenu": "Fechar menu",
+    "edit": "Editar"
   },
   "nav": {
     "dashboard": "Painel",
@@ -129,11 +130,7 @@
   "orgSettings": {
     "title": "Configurações da organização",
     "taxId": "CNPJ/CPF",
-    "deleteOrganization": "Excluir organização",
-    "classifications": "Classificações de observação",
-    "classificationsPlatformHint": "Está em uso a lista padrão da plataforma. Adicione a sua abaixo para substituí-la por uma própria da sua organização.",
-    "classificationsOwnHint": "A lista própria da sua organização — substitui por completo a da plataforma.",
-    "newClassificationLabel": "Nova classificação"
+    "deleteOrganization": "Excluir organização"
   },
   "projectDetail": {
     "observations": "Observações",
@@ -205,6 +202,15 @@
     "observationNumber": "Observação nº {{number}}",
     "photos": "Fotos",
     "addPhoto": "Adicionar foto",
-    "uploading": "Enviando…"
+    "uploading": "Enviando…",
+    "manageClassifications": "Gerenciar classificações",
+    "createdBy": "Por {{creator}} · {{date}}",
+    "newObservation": "Nova observação"
+  },
+  "observationClassifications": {
+    "title": "Classificações de observação",
+    "platformHint": "Está em uso a lista padrão da plataforma. Adicione a sua abaixo para substituí-la por uma própria da sua organização.",
+    "ownHint": "A lista própria da sua organização — substitui por completo a da plataforma.",
+    "newLabel": "Nova classificação"
   }
 }

@@ -24,16 +24,21 @@ export default [
     route("orgs/:orgId/tickets/:ticketId", "routes/ticket-detail.tsx"),
     route("orgs/:orgId/checklists", "routes/checklist-templates-list.tsx"),
     route("orgs/:orgId/checklists/:templateId", "routes/checklist-template-detail.tsx"),
+    // A reference list a project-level feature (Observations) consumes,
+    // not an account-level setting — its own org-scoped page, the same
+    // reason checklist_templates gets one instead of living in org
+    // settings, reached by a link from the Observations screen.
+    route("orgs/:orgId/observation-classifications", "routes/observation-classifications-list.tsx"),
     // A project's own tab bar (Overview/Observations/Check reports/Minutes),
     // rendered once by project-layout.tsx instead of each of these routes
     // wiring its own "back to project" link and nav.
     layout("routes/project-layout.tsx", [
       route("orgs/:orgId/projects/:projectId", "routes/project-detail.tsx"),
+      // Observations has no separate detail route: each row expands in
+      // place (ObservationRow) instead of navigating away, since a
+      // project's observation list is usually short enough that a
+      // click-through page was adding a step, not removing clutter.
       route("orgs/:orgId/projects/:projectId/observations", "routes/observations-list.tsx"),
-      route(
-        "orgs/:orgId/projects/:projectId/observations/:observationId",
-        "routes/observation-detail.tsx",
-      ),
       route("orgs/:orgId/projects/:projectId/checkreports", "routes/checkreports-list.tsx"),
       route(
         "orgs/:orgId/projects/:projectId/checkreports/:checkReportId",

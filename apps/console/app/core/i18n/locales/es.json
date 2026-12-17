@@ -12,7 +12,8 @@
     "role": "Rol",
     "revoke": "Revocar",
     "openMenu": "Abrir menú",
-    "closeMenu": "Cerrar menú"
+    "closeMenu": "Cerrar menú",
+    "edit": "Editar"
   },
   "nav": {
     "dashboard": "Panel",
@@ -129,11 +130,7 @@
   "orgSettings": {
     "title": "Configuración de la organización",
     "taxId": "NIF/CIF",
-    "deleteOrganization": "Eliminar organización",
-    "classifications": "Clasificaciones de observación",
-    "classificationsPlatformHint": "Se está usando la lista predeterminada de la plataforma. Agrega la tuya abajo para reemplazarla por una propia de tu organización.",
-    "classificationsOwnHint": "La lista propia de tu organización: reemplaza por completo a la de la plataforma.",
-    "newClassificationLabel": "Nueva clasificación"
+    "deleteOrganization": "Eliminar organización"
   },
   "projectDetail": {
     "observations": "Observaciones",
@@ -205,6 +202,15 @@
     "observationNumber": "Observación n.º {{number}}",
     "photos": "Fotos",
     "addPhoto": "Agregar foto",
-    "uploading": "Subiendo…"
+    "uploading": "Subiendo…",
+    "manageClassifications": "Gestionar clasificaciones",
+    "createdBy": "Por {{creator}} · {{date}}",
+    "newObservation": "Nueva observación"
+  },
+  "observationClassifications": {
+    "title": "Clasificaciones de observación",
+    "platformHint": "Se está usando la lista predeterminada de la plataforma. Agrega la tuya abajo para reemplazarla por una propia de tu organización.",
+    "ownHint": "La lista propia de tu organización: reemplaza por completo a la de la plataforma.",
+    "newLabel": "Nueva clasificación"
   }
 }

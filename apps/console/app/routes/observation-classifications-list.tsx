@@ -1,0 +1,124 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { requireAuth } from "../core/auth/guards";
+import { createClassification, deleteClassification } from "../core/observations/classifications-api";
+import { observationClassificationsQuery } from "../core/observations/queries";
+import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { queryClient } from "../core/query-client";
+import type { Route } from "./+types/observation-classifications-list";
+
+export function meta(_: Route.MetaArgs) {
+  return [{ title: "Observation classifications — Nodora Console" }];
+}
+
+export function clientLoader({ params }: Route.ClientLoaderArgs) {
+  requireAuth();
+  return queryClient.ensureQueryData(observationClassificationsQuery(params.orgId));
+}
+
+// Its own page, reached from the Observations screen rather than tucked
+// into org settings: it's a reference list a project-level feature
+// consumes (like checklist_templates, which also gets its own page
+// instead of living in settings), not an account-level setting.
+export default function ObservationClassificationsList({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
+  const { orgId } = params;
+  const navigate = useNavigate();
+  const { data: classifications } = useQuery({ ...observationClassificationsQuery(orgId), initialData: loaderData });
+
+  const isOwnList = classifications.some((c) => c.organizationId === orgId);
+  const [newLabel, setNewLabel] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  async function handleAdd(e: React.FormEvent) {
+    e.preventDefault();
+    setIsAdding(true);
+    setError(null);
+    try {
+      await createClassification(orgId, { label: newLabel, sortOrder: classifications.length + 1 });
+      setNewLabel("");
+      await queryClient.invalidateQueries({ queryKey: observationClassificationsQuery(orgId).queryKey });
+    } catch (err: unknown) {
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+    } finally {
+      setIsAdding(false);
+    }
+  }
+
+  async function handleDelete(classificationId: string) {
+    setDeletingId(classificationId);
+    setError(null);
+    try {
+      await deleteClassification(classificationId);
+      await queryClient.invalidateQueries({ queryKey: observationClassificationsQuery(orgId).queryKey });
+    } catch (err: unknown) {
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  return (
+    <div className="p-8">
+      <button
+        type="button"
+        onClick={() => void navigate(-1)}
+        className="text-sm text-muted underline hover:text-fg"
+      >
+        &larr; {t("common.back")}
+      </button>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("observationClassifications.title")}</h1>
+      <p className="mt-1 max-w-lg text-sm text-muted">
+        {isOwnList
+          ? t("observationClassifications.ownHint")
+          : t("observationClassifications.platformHint")}
+      </p>
+      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
+
+      <ul className="mt-4 max-w-sm space-y-2">
+        {classifications.map((c) => (
+          <li
+            key={c.id}
+            className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2"
+          >
+            <span className="flex items-center gap-2 text-sm text-fg">
+              {c.label}
+              {c.organizationId === null && <Badge variant="neutral">{t("checklists.platformBadge")}</Badge>}
+            </span>
+            {c.organizationId === orgId && (
+              <button
+                type="button"
+                onClick={() => void handleDelete(c.id)}
+                disabled={deletingId === c.id}
+                className="text-xs text-danger underline disabled:opacity-50"
+              >
+                {t("common.remove")}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <form onSubmit={(e) => void handleAdd(e)} className="mt-4 flex max-w-sm items-end gap-2">
+        <label className="flex-1 text-sm">
+          <span className="font-medium text-fg">{t("observationClassifications.newLabel")}</span>
+          <input
+            value={newLabel}
+            onChange={(e) => setNewLabel(e.target.value)}
+            required
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+        </label>
+        <Button type="submit" disabled={isAdding}>
+          {t("common.create")}
+        </Button>
+      </form>
+    </div>
+  );
+}

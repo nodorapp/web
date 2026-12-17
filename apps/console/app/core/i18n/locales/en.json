@@ -12,7 +12,8 @@
     "role": "Role",
     "revoke": "Revoke",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "edit": "Edit"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -129,11 +130,7 @@
   "orgSettings": {
     "title": "Organization Settings",
     "taxId": "Tax ID",
-    "deleteOrganization": "Delete organization",
-    "classifications": "Observation classifications",
-    "classificationsPlatformHint": "Using the platform's default list. Add your own below to replace it with one tailored to your organization.",
-    "classificationsOwnHint": "Your organization's own list — it fully replaces the platform defaults.",
-    "newClassificationLabel": "New classification"
+    "deleteOrganization": "Delete organization"
   },
   "projectDetail": {
     "observations": "Observations",
@@ -205,6 +202,15 @@
     "observationNumber": "Observation #{{number}}",
     "photos": "Photos",
     "addPhoto": "Add photo",
-    "uploading": "Uploading…"
+    "uploading": "Uploading…",
+    "manageClassifications": "Manage classifications",
+    "createdBy": "By {{creator}} · {{date}}",
+    "newObservation": "New observation"
+  },
+  "observationClassifications": {
+    "title": "Observation classifications",
+    "platformHint": "Using the platform's default list. Add your own below to replace it with one tailored to your organization.",
+    "ownHint": "Your organization's own list — it fully replaces the platform defaults.",
+    "newLabel": "New classification"
   }
 }

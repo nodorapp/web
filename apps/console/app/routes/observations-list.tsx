@@ -1,14 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Globe, MessageSquare, Smartphone } from "lucide-react";
-import { useState } from "react";
+import { FileText, Plus, Settings2, Upload, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { ObservationRow } from "../components/observations/ObservationRow";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { uploadObservationPhoto } from "../core/observations/media-api";
 import { createObservation } from "../core/observations/observations-api";
 import { observationClassificationsQuery, observationsQuery } from "../core/observations/queries";
+import { orgMembersQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/observations-list";
 
@@ -18,11 +20,12 @@ export function meta(_: Route.MetaArgs) {
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  const [observations, classifications] = await Promise.all([
+  const [observations, classifications, members] = await Promise.all([
     queryClient.ensureQueryData(observationsQuery(params.projectId)),
     queryClient.ensureQueryData(observationClassificationsQuery(params.orgId)),
+    queryClient.ensureQueryData(orgMembersQuery(params.orgId)),
   ]);
-  return { observations, classifications };
+  return { observations, classifications, members };
 }
 
 export default function ObservationsList({ params, loaderData }: Route.ComponentProps) {
@@ -33,24 +36,47 @@ export default function ObservationsList({ params, loaderData }: Route.Component
     ...observationClassificationsQuery(orgId),
     initialData: loaderData.classifications,
   });
+  const { data: members } = useQuery({ ...orgMembersQuery(orgId), initialData: loaderData.members });
+  const creatorNames = new Map(members.map((m) => [m.userId, m.name !== "" ? m.name : m.email]));
 
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [comment, setComment] = useState("");
   const [classificationId, setClassificationId] = useState("");
+  const [photos, setPhotos] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  function handlePickPhotos(e: React.ChangeEvent<HTMLInputElement>) {
+    setPhotos((current) => [...current, ...Array.from(e.target.files ?? [])]);
+    e.target.value = "";
+  }
+
+  function removePhoto(index: number) {
+    setPhotos((current) => current.filter((_, i) => i !== index));
+  }
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setIsCreating(true);
     setError(null);
     try {
-      await createObservation(projectId, {
+      const created = await createObservation(projectId, {
         kind: "field_note",
         comment,
         classificationId: classificationId !== "" ? classificationId : null,
       });
+      // Photos can only attach to an observation that already exists
+      // (its id is the media's owner), so from here, right after
+      // creation, is the earliest a photo picked on this form can
+      // actually upload — still one action from the user's side.
+      for (const file of photos) {
+        await uploadObservationPhoto(created.id, file);
+      }
       setComment("");
       setClassificationId("");
+      setPhotos([]);
+      setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: observationsQuery(projectId).queryKey });
     } catch (err: unknown) {
       setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
@@ -59,96 +85,125 @@ export default function ObservationsList({ params, loaderData }: Route.Component
     }
   }
 
-  function classificationLabel(id: string | null) {
-    return classifications.find((c) => c.id === id)?.label ?? null;
-  }
-
   const visible = observations.filter((o) => !o.isHidden);
 
   return (
     <>
-      <p className="text-sm text-muted">{t("observations.description")}</p>
-      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
-
-      <form
-        onSubmit={(e) => void handleCreate(e)}
-        className="mt-4 max-w-lg space-y-3 rounded-xl border border-border bg-surface p-5 shadow-sm"
-      >
-        <label className="block text-sm">
-          <span className="font-medium text-fg">{t("observations.comment")}</span>
-          <textarea
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            rows={2}
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="font-medium text-fg">{t("observations.classification")}</span>
-          <select
-            value={classificationId}
-            onChange={(e) => setClassificationId(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <FileText className="h-5 w-5" strokeWidth={2} />
+          </div>
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight text-fg">{t("observations.title")}</h1>
+            <p className="text-sm text-muted">{t("observations.description")}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-4">
+          <Link
+            to={`/orgs/${orgId}/observation-classifications`}
+            className="flex items-center gap-1.5 text-sm text-muted underline hover:text-fg"
           >
-            <option value="">{t("observations.noClassification")}</option>
-            {classifications.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button type="submit" disabled={isCreating}>
-          {t("common.create")}
-        </Button>
-      </form>
+            <Settings2 className="h-3.5 w-3.5" strokeWidth={2} />
+            {t("observations.manageClassifications")}
+          </Link>
+          <Button onClick={() => setIsFormOpen((open) => !open)}>
+            <Plus className="h-4 w-4" strokeWidth={2} />
+            {t("observations.newObservation")}
+          </Button>
+        </div>
+      </div>
+
+      {error !== null && <p className="mt-4 text-sm text-danger">{error}</p>}
+
+      {isFormOpen && (
+        <form
+          onSubmit={(e) => void handleCreate(e)}
+          className="mt-4 max-w-lg space-y-4 rounded-xl border border-border bg-surface p-5 shadow-sm"
+        >
+          <label className="block text-sm">
+            <span className="font-medium text-fg">{t("observations.comment")}</span>
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={2}
+              autoFocus
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium text-fg">{t("observations.classification")}</span>
+            <select
+              value={classificationId}
+              onChange={(e) => setClassificationId(e.target.value)}
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="">{t("observations.noClassification")}</option>
+              {classifications.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="text-sm">
+            <span className="font-medium text-fg">{t("observations.photos")}</span>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {photos.map((file, index) => (
+                <span
+                  key={`${file.name}-${index}`}
+                  className="flex items-center gap-1 rounded-md border border-border bg-bg px-2 py-1 text-xs text-fg"
+                >
+                  {file.name}
+                  <button type="button" onClick={() => removePhoto(index)} className="text-muted hover:text-danger">
+                    <X className="h-3 w-3" strokeWidth={2} />
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-fg"
+              >
+                <Upload className="h-3.5 w-3.5" strokeWidth={2} />
+                {t("observations.addPhoto")}
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handlePickPhotos}
+                className="hidden"
+              />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button type="submit" disabled={isCreating}>
+              {isCreating ? t("observations.uploading") : t("common.create")}
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+        </form>
+      )}
 
       {visible.length === 0 ? (
         <p className="mt-4 rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
           {t("observations.noObservationsYet")}
         </p>
       ) : (
-        <ul className="mt-4 max-w-lg space-y-2">
-          {visible.map((observation) => {
-            const label = classificationLabel(observation.classificationId);
-            return (
-              <li key={observation.id}>
-                <Link
-                  to={`/orgs/${orgId}/projects/${projectId}/observations/${observation.id}`}
-                  className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-bg"
-                >
-                  <MessageSquare className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span className="truncate font-medium text-fg">
-                        {t("observations.observationNumber", { number: observation.sequenceNumber })}
-                      </span>
-                      {label !== null && <Badge variant="primary">{label}</Badge>}
-                    </span>
-                    <span className="mt-0.5 block truncate text-xs text-muted">
-                      {observation.comment !== "" ? observation.comment : t("observations.noComment")}
-                    </span>
-                  </span>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Badge variant="neutral">{observation.status}</Badge>
-                    {/* created_from is the "proof of real field work" signal
-                        (see the classifications ADR): web is a desk entry,
-                        mobile carries real GPS coordinates (shown on the
-                        detail page). */}
-                    <Badge variant={observation.createdFrom === "mobile" ? "success" : "neutral"}>
-                      {observation.createdFrom === "mobile" ? (
-                        <Smartphone className="h-3 w-3" strokeWidth={2} />
-                      ) : (
-                        <Globe className="h-3 w-3" strokeWidth={2} />
-                      )}
-                      {observation.createdFrom === "mobile" ? t("observations.fromMobile") : t("observations.fromWeb")}
-                    </Badge>
-                  </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
-                </Link>
-              </li>
-            );
-          })}
+        <ul className="mt-4 max-w-2xl space-y-3">
+          {visible.map((observation) => (
+            <ObservationRow
+              key={observation.id}
+              observation={observation}
+              projectId={projectId}
+              classifications={classifications}
+              creatorName={creatorNames.get(observation.createdBy) ?? observation.createdBy}
+            />
+          ))}
         </ul>
       )}
     </>

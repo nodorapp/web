@@ -8,7 +8,7 @@ import { getMediaDownloadUrl } from "../../core/observations/media-api";
  * an `<img>` directly — each thumbnail fetches its own short-lived
  * download URL.
  */
-export function ObservationPhoto({ mediaId }: { mediaId: string }) {
+export function ObservationPhoto({ mediaId, sizeClassName = "h-24 w-24" }: { mediaId: string; sizeClassName?: string }) {
   const { data: url, isError } = useQuery({
     queryKey: ["media", mediaId, "download-url"] as const,
     queryFn: () => getMediaDownloadUrl(mediaId),
@@ -17,18 +17,18 @@ export function ObservationPhoto({ mediaId }: { mediaId: string }) {
 
   if (isError) {
     return (
-      <div className="flex h-24 w-24 items-center justify-center rounded-lg border border-border bg-bg text-muted">
+      <div className={`flex shrink-0 items-center justify-center rounded-lg border border-border bg-bg text-muted ${sizeClassName}`}>
         <ImageOff className="h-5 w-5" strokeWidth={2} />
       </div>
     );
   }
 
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="block h-24 w-24 shrink-0">
+    <a href={url} target="_blank" rel="noreferrer" className={`block shrink-0 ${sizeClassName}`}>
       {url !== undefined ? (
-        <img src={url} alt="" className="h-24 w-24 rounded-lg border border-border object-cover" />
+        <img src={url} alt="" className={`rounded-lg border border-border object-cover ${sizeClassName}`} />
       ) : (
-        <div className="h-24 w-24 animate-pulse rounded-lg border border-border bg-bg" />
+        <div className={`animate-pulse rounded-lg border border-border bg-bg ${sizeClassName}`} />
       )}
     </a>
   );
