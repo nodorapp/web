@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { listClassifications } from "./classifications-api";
+import { listObservationMedia } from "./media-api";
 import { getObservation, listObservations } from "./observations-api";
 
 export const observationsQuery = (projectId: string) =>
@@ -18,4 +19,10 @@ export const observationClassificationsQuery = (organizationId: string) =>
   queryOptions({
     queryKey: ["organizations", organizationId, "observation-classifications"] as const,
     queryFn: () => listClassifications(organizationId),
+  });
+
+export const observationMediaQuery = (observationId: string) =>
+  queryOptions({
+    queryKey: ["observations", observationId, "media"] as const,
+    queryFn: () => listObservationMedia(observationId),
   });

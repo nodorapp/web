@@ -129,7 +129,11 @@
   "orgSettings": {
     "title": "Configuración de la organización",
     "taxId": "NIF/CIF",
-    "deleteOrganization": "Eliminar organización"
+    "deleteOrganization": "Eliminar organización",
+    "classifications": "Clasificaciones de observación",
+    "classificationsPlatformHint": "Se está usando la lista predeterminada de la plataforma. Agrega la tuya abajo para reemplazarla por una propia de tu organización.",
+    "classificationsOwnHint": "La lista propia de tu organización: reemplaza por completo a la de la plataforma.",
+    "newClassificationLabel": "Nueva clasificación"
   },
   "projectDetail": {
     "observations": "Observaciones",
@@ -198,6 +202,9 @@
     "noObservationsYet": "Aún no hay observaciones.",
     "noComment": "(sin comentario)",
     "hideObservation": "Ocultar observación",
-    "observationNumber": "Observación n.º {{number}}"
+    "observationNumber": "Observación n.º {{number}}",
+    "photos": "Fotos",
+    "addPhoto": "Agregar foto",
+    "uploading": "Subiendo…"
   }
 }

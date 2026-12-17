@@ -129,7 +129,11 @@
   "orgSettings": {
     "title": "Organization Settings",
     "taxId": "Tax ID",
-    "deleteOrganization": "Delete organization"
+    "deleteOrganization": "Delete organization",
+    "classifications": "Observation classifications",
+    "classificationsPlatformHint": "Using the platform's default list. Add your own below to replace it with one tailored to your organization.",
+    "classificationsOwnHint": "Your organization's own list — it fully replaces the platform defaults.",
+    "newClassificationLabel": "New classification"
   },
   "projectDetail": {
     "observations": "Observations",
@@ -198,6 +202,9 @@
     "noObservationsYet": "No observations yet.",
     "noComment": "(no comment)",
     "hideObservation": "Hide observation",
-    "observationNumber": "Observation #{{number}}"
+    "observationNumber": "Observation #{{number}}",
+    "photos": "Photos",
+    "addPhoto": "Add photo",
+    "uploading": "Uploading…"
   }
 }
