@@ -1,11 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
+import { CalendarCheck, ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { MinutePointsEditor } from "../components/minutes/MinutePointsEditor";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { createMinute } from "../core/minutes/minutes-api";
 import { minutesQuery } from "../core/minutes/queries";
+import { meQuery } from "../core/organizations/queries";
 import { projectMembersQuery } from "../core/projects/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/minutes-list";
@@ -16,11 +21,12 @@ export function meta(_: Route.MetaArgs) {
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  const [minutes, members] = await Promise.all([
+  const [minutes, members, me] = await Promise.all([
     queryClient.ensureQueryData(minutesQuery(params.projectId)),
     queryClient.ensureQueryData(projectMembersQuery(params.projectId)),
+    queryClient.ensureQueryData(meQuery()),
   ]);
-  return { minutes, members };
+  return { minutes, members, me };
 }
 
 export default function MinutesList({ params, loaderData }: Route.ComponentProps) {
@@ -28,9 +34,13 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
   const { orgId, projectId } = params;
   const { data: minutes } = useQuery({ ...minutesQuery(projectId), initialData: loaderData.minutes });
   const { data: members } = useQuery({ ...projectMembersQuery(projectId), initialData: loaderData.members });
+  const { data: me } = useQuery({ ...meQuery(), initialData: loaderData.me });
 
+  const otherMembers = members.filter((m) => m.userId !== me.id);
+
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [topic, setTopic] = useState("");
-  const [pointsText, setPointsText] = useState("");
+  const [points, setPoints] = useState<{ point: string; conclusion: string }[]>([]);
   const [participantIds, setParticipantIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -44,18 +54,24 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
     setIsCreating(true);
     setError(null);
     try {
-      const points = pointsText
-        .split("\n")
-        .map((line) => line.trim())
-        .filter((line) => line !== "")
-        .map((point) => ({ point, conclusion: "" }));
-      const participants = members
-        .filter((m) => participantIds.includes(m.userId))
-        .map((m) => ({ userId: m.userId, organizationId: m.organizationId }));
-      await createMinute(projectId, { topic, points, participants });
+      const trimmedPoints = points
+        .map((p) => ({ point: p.point.trim(), conclusion: p.conclusion.trim() }))
+        .filter((p) => p.point !== "");
+      // The creator is always a participant, regardless of what's checked
+      // below — they called this meeting, so leaving them off would be a
+      // bug, not a choice the form should offer.
+      const self = members.find((m) => m.userId === me.id);
+      const participants = [
+        ...(self !== undefined ? [{ userId: self.userId, organizationId: self.organizationId }] : []),
+        ...members
+          .filter((m) => m.userId !== me.id && participantIds.includes(m.userId))
+          .map((m) => ({ userId: m.userId, organizationId: m.organizationId })),
+      ];
+      await createMinute(projectId, { topic, points: trimmedPoints, participants });
       setTopic("");
-      setPointsText("");
+      setPoints([]);
       setParticipantIds([]);
+      setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: minutesQuery(projectId).queryKey });
     } catch (err: unknown) {
       setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
@@ -66,57 +82,97 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
 
   return (
     <>
-      {error !== null && <p className="text-danger">{error}</p>}
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm text-muted">{t("minutes.description")}</p>
+        <Button type="button" onClick={() => setIsFormOpen((open) => !open)}>
+          <Plus className="h-4 w-4" strokeWidth={2} />
+          {t("minutes.newMinute")}
+        </Button>
+      </div>
+      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <ul className="max-w-lg space-y-2">
-        {minutes.map((minute) => (
-          <li key={minute.id} className="rounded-lg border border-border bg-surface px-3 py-2">
-            <Link to={`/orgs/${orgId}/projects/${projectId}/minutes/${minute.id}`} className="underline">
-              {minute.topic}
-            </Link>
-            {minute.isFinished && <span className="ml-2 text-sm text-muted">{t("minutes.finished")}</span>}
-          </li>
-        ))}
-        {minutes.length === 0 && <p className="text-muted">{t("minutes.noMinutesYet")}</p>}
-      </ul>
-
-      <h2 className="mt-6 text-lg font-semibold text-fg">{t("minutes.newMinute")}</h2>
-      <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
-        <label className="block">
-          {t("minutes.topic")}
-          <input
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            required
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </label>
-        <label className="block">
-          {t("minutes.pointsOneLine")}
-          <textarea
-            value={pointsText}
-            onChange={(e) => setPointsText(e.target.value)}
-            rows={4}
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </label>
-        <fieldset className="block">
-          <legend>{t("minutes.participants")}</legend>
-          {members.map((member) => (
-            <label key={member.userId} className="mt-1 flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={participantIds.includes(member.userId)}
-                onChange={() => toggleParticipant(member.userId)}
-              />
-              {member.name} ({member.email})
+      {isFormOpen && (
+        <form
+          onSubmit={(e) => void handleCreate(e)}
+          className="mt-4 max-w-lg space-y-3 rounded-xl border border-border bg-surface p-5 shadow-sm"
+        >
+          <label className="block text-sm">
+            <span className="font-medium text-fg">{t("minutes.topic")}</span>
+            <input
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              required
+              autoFocus
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <div className="text-sm">
+            <span className="font-medium text-fg">{t("minutes.points")}</span>
+            <div className="mt-1">
+              <MinutePointsEditor points={points} onChange={setPoints} />
+            </div>
+          </div>
+          <fieldset className="text-sm">
+            <legend className="font-medium text-fg">{t("minutes.participants")}</legend>
+            <label className="mt-2 flex items-center gap-2 text-muted">
+              <input type="checkbox" checked disabled />
+              {me.displayName} ({me.email})
+              <Badge variant="neutral">{t("minutes.you")}</Badge>
             </label>
+            {otherMembers.map((member) => (
+              <label key={member.userId} className="mt-1.5 flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={participantIds.includes(member.userId)}
+                  onChange={() => toggleParticipant(member.userId)}
+                />
+                {member.name} ({member.email})
+              </label>
+            ))}
+            <p className="mt-1.5 text-xs text-muted">{t("minutes.autoAddedHint")}</p>
+          </fieldset>
+          <div className="flex items-center gap-2">
+            <Button type="submit" disabled={isCreating}>
+              {t("common.create")}
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {minutes.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
+          {t("minutes.noMinutesYet")}
+        </p>
+      ) : (
+        <ul className="mt-4 max-w-lg space-y-2">
+          {minutes.map((minute) => (
+            <li key={minute.id}>
+              <Link
+                to={`/orgs/${orgId}/projects/${projectId}/minutes/${minute.id}`}
+                className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-bg"
+              >
+                <CalendarCheck className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-medium text-fg">{minute.topic}</span>
+                    <Badge variant="neutral">v{minute.version}</Badge>
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted">
+                    {t("minutes.participantCount", { count: minute.participantCount })}
+                  </span>
+                </span>
+                <Badge variant={minute.isFinished ? "success" : "primary"}>
+                  {minute.isFinished ? t("minutes.finished") : t("minutes.draft")}
+                </Badge>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+              </Link>
+            </li>
           ))}
-        </fieldset>
-        <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-          {t("common.create")}
-        </button>
-      </form>
+        </ul>
+      )}
     </>
   );
 }

@@ -1,11 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
+import { CheckCircle2, Circle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
-import { finishMinute, signMinute } from "../core/minutes/minutes-api";
-import { minuteQuery } from "../core/minutes/queries";
+import { createMinuteVersion, finishMinute, signMinute } from "../core/minutes/minutes-api";
+import { minuteQuery, minutesQuery } from "../core/minutes/queries";
 import { queryClient } from "../core/query-client";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { MinutePointsEditor, type MinutePointInput } from "../components/minutes/MinutePointsEditor";
 import type { Route } from "./+types/minute-detail";
 
 export function meta(_: Route.MetaArgs) {
@@ -19,15 +24,38 @@ export function clientLoader({ params }: Route.ClientLoaderArgs) {
 
 export default function MinuteDetail({ params, loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
-  const { minuteId } = params;
+  const { orgId, projectId, minuteId } = params;
   const { data: minute } = useQuery({ ...minuteQuery(minuteId), initialData: loaderData });
+  const navigate = useNavigate();
 
+  const [topic, setTopic] = useState(minute.topic);
+  const [points, setPoints] = useState<MinutePointInput[]>(minute.points);
   const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
   const [isSigning, setIsSigning] = useState(false);
 
   function refresh() {
     return queryClient.invalidateQueries({ queryKey: minuteQuery(minuteId).queryKey });
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setIsSaving(true);
+    setError(null);
+    try {
+      const trimmedPoints = points
+        .map((p) => ({ point: p.point.trim(), conclusion: p.conclusion.trim() }))
+        .filter((p) => p.point !== "");
+      // Edits create the minute's next version (ADR-0027) — this one
+      // becomes not-current, so move on to the version just created.
+      const updated = await createMinuteVersion(minuteId, { topic, points: trimmedPoints });
+      await queryClient.invalidateQueries({ queryKey: minutesQuery(projectId).queryKey });
+      void navigate(`/orgs/${orgId}/projects/${projectId}/minutes/${updated.id}`, { replace: true });
+    } catch (err: unknown) {
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      setIsSaving(false);
+    }
   }
 
   async function handleFinish() {
@@ -58,43 +86,87 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-fg">{minute.topic}</h1>
-      <p className="text-sm text-muted">{minute.isFinished ? t("minutes.finished") : t("minutes.draft")}</p>
-      {error !== null && <p className="text-danger">{error}</p>}
+      <Link
+        to={`/orgs/${orgId}/projects/${projectId}/minutes`}
+        className="text-sm text-muted underline hover:text-fg"
+      >
+        &larr; {t("projectDetail.minutes")}
+      </Link>
 
-      <h2 className="mt-6 text-lg font-semibold text-fg">{t("minutes.points")}</h2>
-      <ul className="mt-2 max-w-lg space-y-2">
-        {minute.points.map((p, i) => (
-          <li key={i} className="rounded-lg border border-border bg-surface px-3 py-2">
-            <p>{p.point}</p>
-            {p.conclusion !== "" && <p className="text-sm text-muted">{p.conclusion}</p>}
-          </li>
-        ))}
-        {minute.points.length === 0 && <p className="text-muted">{t("minutes.noPointsYet")}</p>}
-      </ul>
+      <div className="mt-2 flex items-center gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-fg">{minute.topic}</h1>
+        <Badge variant="neutral">v{minute.version}</Badge>
+        <Badge variant={minute.isFinished ? "success" : "primary"}>
+          {minute.isFinished ? t("minutes.finished") : t("minutes.draft")}
+        </Badge>
+      </div>
+      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <h2 className="mt-6 text-lg font-semibold text-fg">{t("minutes.participants")}</h2>
-      <ul className="mt-2 max-w-lg space-y-2">
-        {minute.participants.map((p) => (
-          <li key={p.userId} className="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-2">
-            <span>
-              {p.name} ({p.email})
-            </span>
-            <span className="text-sm text-muted">{p.signed ? t("minutes.signed") : t("minutes.notSigned")}</span>
-          </li>
-        ))}
-        {minute.participants.length === 0 && <p className="text-muted">{t("minutes.noParticipantsYet")}</p>}
-      </ul>
+      <form onSubmit={(e) => void handleSave(e)} className="mt-6 max-w-lg space-y-4">
+        <label className="block text-sm">
+          <span className="font-medium text-fg">{t("minutes.topic")}</span>
+          <input
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            required
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+        </label>
 
-      <div className="mt-6 flex gap-4">
+        <div className="text-sm">
+          <span className="font-medium text-fg">{t("minutes.points")}</span>
+          <div className="mt-1">
+            <MinutePointsEditor points={points} onChange={setPoints} />
+          </div>
+        </div>
+
+        <Button type="submit" disabled={isSaving}>
+          {t("minutes.saveNewVersion")}
+        </Button>
+      </form>
+
+      <h2 className="mt-8 text-lg font-semibold text-fg">
+        {t("minutes.participants")} ({minute.participants.length})
+      </h2>
+      {minute.participants.length === 0 ? (
+        <p className="mt-2 rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted">
+          {t("minutes.noParticipantsYet")}
+        </p>
+      ) : (
+        <ul className="mt-2 max-w-lg space-y-2">
+          {minute.participants.map((p) => (
+            <li
+              key={p.userId}
+              className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2"
+            >
+              <span className="min-w-0 truncate text-fg">
+                {p.name} <span className="text-muted">({p.email})</span>
+              </span>
+              <span
+                className={`flex shrink-0 items-center gap-1.5 text-sm ${p.signed ? "text-success" : "text-muted"}`}
+              >
+                {p.signed ? (
+                  <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
+                ) : (
+                  <Circle className="h-4 w-4" strokeWidth={2} />
+                )}
+                {p.signed ? t("minutes.signed") : t("minutes.notSigned")}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-6 flex items-center gap-2">
         {!minute.isFinished && (
-          <button type="button" onClick={() => void handleFinish()} disabled={isFinishing} className="underline disabled:opacity-50">
+          <Button type="button" variant="secondary" onClick={() => void handleFinish()} disabled={isFinishing}>
             {t("minutes.finishMinute")}
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={() => void handleSign()} disabled={isSigning} className="underline disabled:opacity-50">
+        <Button type="button" onClick={() => void handleSign()} disabled={isSigning}>
+          <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
           {t("minutes.signAsMyself")}
-        </button>
+        </Button>
       </div>
     </>
   );

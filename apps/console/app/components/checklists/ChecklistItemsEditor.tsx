@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ChecklistItemCard } from "./ChecklistItemCard";
+import { ListRowCard } from "../ui/ListRowCard";
 
 // Replaces the old "one concept per line" textarea for authoring a
 // template's items: a real list, so adding, reordering or removing one
@@ -39,7 +39,7 @@ export function ChecklistItemsEditor({
     <div>
       <ul className="space-y-2">
         {items.map((item, index) => (
-          <ChecklistItemCard key={index} className={disabled ? "" : "focus-within:border-primary/40"}>
+          <ListRowCard key={index} className={disabled ? "" : "focus-within:border-primary/40"}>
             <div className="flex items-center gap-3">
               <span className="w-5 shrink-0 text-right text-sm tabular-nums text-muted">{index + 1}.</span>
               <input
@@ -82,7 +82,7 @@ export function ChecklistItemsEditor({
                 </div>
               )}
             </div>
-          </ChecklistItemCard>
+          </ListRowCard>
         ))}
         {items.length === 0 && (
           <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted">

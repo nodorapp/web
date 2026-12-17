@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
-import { ChecklistItemCard } from "../components/checklists/ChecklistItemCard";
+import { ListRowCard } from "../components/ui/ListRowCard";
 import { fillCheckReportItem, finishCheckReport } from "../core/checklists/checkreports-api";
 import { checkReportQuery, checkReportsQuery } from "../core/checklists/queries";
 import { requireAuth } from "../core/auth/guards";
@@ -97,7 +97,7 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
 
       <ul className="mt-4 max-w-lg space-y-3">
         {report.items.map((item) => (
-          <ChecklistItemCard key={item.id}>
+          <ListRowCard key={item.id}>
             <p className="font-medium text-fg">{item.concept}</p>
             <div className="mt-2 flex items-center gap-2">
               <button
@@ -136,7 +136,7 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
               }}
               className="mt-2 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
-          </ChecklistItemCard>
+          </ListRowCard>
         ))}
         {report.items.length === 0 && (
           <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted">

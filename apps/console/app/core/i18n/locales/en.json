@@ -162,7 +162,6 @@
     "title": "Minutes",
     "newMinute": "New minute",
     "topic": "Topic",
-    "pointsOneLine": "Points (one per line)",
     "participants": "Participants",
     "noMinutesYet": "No minutes yet.",
     "noPointsYet": "No points.",
@@ -173,7 +172,19 @@
     "draft": "Draft",
     "signed": "Signed",
     "notSigned": "Not signed",
-    "points": "Points"
+    "points": "Points",
+    "description": "Meeting records for this project, with named participants who sign individually.",
+    "participantCount_one": "{{count}} participant",
+    "participantCount_other": "{{count}} participants",
+    "you": "You",
+    "autoAddedHint": "You'll be added as a participant automatically.",
+    "pointPlaceholder": "What was discussed",
+    "conclusionPlaceholder": "Conclusion (optional)",
+    "addPoint": "Add point",
+    "movePointUp": "Move point up",
+    "movePointDown": "Move point down",
+    "removePoint": "Remove point",
+    "saveNewVersion": "Save (new version)"
   },
   "observations": {
     "title": "Observations",

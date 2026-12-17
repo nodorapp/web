@@ -162,7 +162,6 @@
     "title": "Atas",
     "newMinute": "Nova ata",
     "topic": "Tópico",
-    "pointsOneLine": "Pontos (um por linha)",
     "participants": "Participantes",
     "noMinutesYet": "Ainda não há atas.",
     "noPointsYet": "Sem pontos.",
@@ -173,7 +172,19 @@
     "draft": "Rascunho",
     "signed": "Assinado",
     "notSigned": "Não assinado",
-    "points": "Pontos"
+    "points": "Pontos",
+    "description": "Atas de reunião deste projeto, com participantes que assinam individualmente.",
+    "participantCount_one": "{{count}} participante",
+    "participantCount_other": "{{count}} participantes",
+    "you": "Você",
+    "autoAddedHint": "Você será adicionado como participante automaticamente.",
+    "pointPlaceholder": "O que foi discutido",
+    "conclusionPlaceholder": "Conclusão (opcional)",
+    "addPoint": "Adicionar ponto",
+    "movePointUp": "Mover ponto para cima",
+    "movePointDown": "Mover ponto para baixo",
+    "removePoint": "Remover ponto",
+    "saveNewVersion": "Salvar (nova versão)"
   },
   "observations": {
     "title": "Observações",

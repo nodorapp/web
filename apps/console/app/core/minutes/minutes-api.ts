@@ -22,6 +22,9 @@ export interface Minute {
   isFinished: boolean;
   points: MinutePoint[];
   participants: MinuteParticipant[];
+  /** Always accurate, even from listMinutes (which omits `participants` to
+   * stay light, so `participants.length` is always 0 there — use this instead). */
+  participantCount: number;
 }
 
 interface MinuteResponse {
@@ -39,6 +42,7 @@ interface MinuteResponse {
     organization_id: string;
     signed: boolean;
   }[];
+  participant_count: number;
 }
 
 function toMinute(data: MinuteResponse): Minute {
@@ -57,6 +61,7 @@ function toMinute(data: MinuteResponse): Minute {
       organizationId: p.organization_id,
       signed: p.signed,
     })),
+    participantCount: data.participant_count,
   };
 }
 
@@ -80,6 +85,26 @@ export async function createMinute(
         topic: fields.topic,
         points: fields.points.map((p) => ({ point: p.point, conclusion: p.conclusion })),
         participants: fields.participants.map((p) => ({ user_id: p.userId, organization_id: p.organizationId })),
+      },
+    }),
+  );
+}
+
+/**
+ * Edits create the minute's next version (ADR-0027) — this returns a
+ * new id to move on to, with the same participants carried forward
+ * unsigned (a changed record needs fresh signatures).
+ */
+export async function createMinuteVersion(
+  minuteId: string,
+  fields: { topic: string; points: MinutePoint[] },
+): Promise<Minute> {
+  return toMinute(
+    await apiFetch<MinuteResponse>(`/minutes/${minuteId}/versions`, {
+      method: "POST",
+      body: {
+        topic: fields.topic,
+        points: fields.points.map((p) => ({ point: p.point, conclusion: p.conclusion })),
       },
     }),
   );

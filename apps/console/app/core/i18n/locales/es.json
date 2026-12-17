@@ -162,7 +162,6 @@
     "title": "Actas",
     "newMinute": "Nueva acta",
     "topic": "Tema",
-    "pointsOneLine": "Puntos (uno por línea)",
     "participants": "Participantes",
     "noMinutesYet": "Aún no hay actas.",
     "noPointsYet": "Sin puntos.",
@@ -173,7 +172,19 @@
     "draft": "Borrador",
     "signed": "Firmado",
     "notSigned": "Sin firmar",
-    "points": "Puntos"
+    "points": "Puntos",
+    "description": "Actas de reunión de este proyecto, con participantes que firman de forma individual.",
+    "participantCount_one": "{{count}} participante",
+    "participantCount_other": "{{count}} participantes",
+    "you": "Tú",
+    "autoAddedHint": "Se te añadirá como participante automáticamente.",
+    "pointPlaceholder": "Qué se trató",
+    "conclusionPlaceholder": "Conclusión (opcional)",
+    "addPoint": "Añadir punto",
+    "movePointUp": "Subir punto",
+    "movePointDown": "Bajar punto",
+    "removePoint": "Eliminar punto",
+    "saveNewVersion": "Guardar (nueva versión)"
   },
   "observations": {
     "title": "Observaciones",
