@@ -43,26 +43,26 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   const visible = observations.filter((o) => !o.isHidden);
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}/projects/${projectId}`} className="underline">
         &larr; Back
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">Observations</h1>
-      {error !== null && <p className="text-red-600">{error}</p>}
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Observations</h1>
+      {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
         {visible.map((observation) => (
-          <li key={observation.id} className="rounded border px-3 py-2">
+          <li key={observation.id} className="rounded-lg border border-border bg-surface px-3 py-2">
             <Link to={`/orgs/${orgId}/projects/${projectId}/observations/${observation.id}`} className="underline">
               #{observation.sequenceNumber} — {observation.comment !== "" ? observation.comment : "(no comment)"}
             </Link>
-            <span className="ml-2 text-sm text-slate-500">{observation.status}</span>
+            <span className="ml-2 text-sm text-muted">{observation.status}</span>
           </li>
         ))}
-        {visible.length === 0 && <p className="text-slate-600">No observations yet.</p>}
+        {visible.length === 0 && <p className="text-muted">No observations yet.</p>}
       </ul>
 
-      <h2 className="mt-8 text-lg font-semibold">New field note</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">New field note</h2>
       <form onSubmit={(e) => void handleCreate(e)} className="mt-2 flex max-w-lg items-end gap-2">
         <label className="flex-1">
           Comment
@@ -70,13 +70,13 @@ export default function ObservationsList({ params, loaderData }: Route.Component
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={2}
-            className="mt-1 block w-full rounded border px-2 py-1"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
-        <button type="submit" disabled={isCreating} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+        <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
           Create
         </button>
       </form>
-    </main>
+    </div>
   );
 }

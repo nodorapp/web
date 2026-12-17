@@ -1,28 +1,41 @@
-import { type RouteConfig, index, route } from "@react-router/dev/routes";
+import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 
 // Route names and shapes mirror mobile's AppRoutes (lib/core/router/app_router.dart)
 // so both clients talk about the same screens with the same words.
 // Project/org scoping is in the URL itself (ADR-0040) — never a header,
 // never an implicit "active" id — so every project route nests under its
 // organization's id.
+//
+// Every `orgs/:orgId/*` route nests under org-layout.tsx (pathless), which
+// renders the shared sidebar/org-switcher/user-menu chrome (AppShell) once
+// instead of each page wiring its own — the UI polish pass that replaced
+// the bare, unstyled per-page nav links.
 export default [
   index("routes/home.tsx"),
   route("login", "routes/login.tsx"),
   route("organizations", "routes/organizations.tsx"),
-  route("orgs/:orgId", "routes/org-dashboard.tsx"),
-  route("orgs/:orgId/settings", "routes/org-settings.tsx"),
-  route("orgs/:orgId/members", "routes/org-members.tsx"),
-  route("orgs/:orgId/projects", "routes/projects-list.tsx"),
-  route("orgs/:orgId/projects/:projectId", "routes/project-detail.tsx"),
-  route("orgs/:orgId/billing", "routes/billing.tsx"),
-  route("orgs/:orgId/tickets", "routes/tickets-list.tsx"),
-  route("orgs/:orgId/tickets/:ticketId", "routes/ticket-detail.tsx"),
-  route("orgs/:orgId/checklists", "routes/checklist-templates-list.tsx"),
-  route("orgs/:orgId/checklists/:templateId", "routes/checklist-template-detail.tsx"),
-  route("orgs/:orgId/projects/:projectId/observations", "routes/observations-list.tsx"),
-  route("orgs/:orgId/projects/:projectId/observations/:observationId", "routes/observation-detail.tsx"),
-  route("orgs/:orgId/projects/:projectId/checkreports", "routes/checkreports-list.tsx"),
-  route("orgs/:orgId/projects/:projectId/checkreports/:checkReportId", "routes/checkreport-detail.tsx"),
-  route("orgs/:orgId/projects/:projectId/minutes", "routes/minutes-list.tsx"),
-  route("orgs/:orgId/projects/:projectId/minutes/:minuteId", "routes/minute-detail.tsx"),
+  layout("routes/org-layout.tsx", [
+    route("orgs/:orgId", "routes/org-dashboard.tsx"),
+    route("orgs/:orgId/settings", "routes/org-settings.tsx"),
+    route("orgs/:orgId/members", "routes/org-members.tsx"),
+    route("orgs/:orgId/projects", "routes/projects-list.tsx"),
+    route("orgs/:orgId/projects/:projectId", "routes/project-detail.tsx"),
+    route("orgs/:orgId/billing", "routes/billing.tsx"),
+    route("orgs/:orgId/tickets", "routes/tickets-list.tsx"),
+    route("orgs/:orgId/tickets/:ticketId", "routes/ticket-detail.tsx"),
+    route("orgs/:orgId/checklists", "routes/checklist-templates-list.tsx"),
+    route("orgs/:orgId/checklists/:templateId", "routes/checklist-template-detail.tsx"),
+    route("orgs/:orgId/projects/:projectId/observations", "routes/observations-list.tsx"),
+    route(
+      "orgs/:orgId/projects/:projectId/observations/:observationId",
+      "routes/observation-detail.tsx",
+    ),
+    route("orgs/:orgId/projects/:projectId/checkreports", "routes/checkreports-list.tsx"),
+    route(
+      "orgs/:orgId/projects/:projectId/checkreports/:checkReportId",
+      "routes/checkreport-detail.tsx",
+    ),
+    route("orgs/:orgId/projects/:projectId/minutes", "routes/minutes-list.tsx"),
+    route("orgs/:orgId/projects/:projectId/minutes/:minuteId", "routes/minute-detail.tsx"),
+  ]),
 ] satisfies RouteConfig;

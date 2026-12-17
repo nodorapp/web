@@ -1,29 +1,34 @@
 /**
- * TS mirror of tokens.css, for code that needs a token's value (not just
- * the CSS custom property) — e.g. a chart color scale. Keep these two
- * files in sync by hand; there is no generator for this small a set yet.
+ * TS mirror of tokens.css, for code that needs a token's raw value (not
+ * just the CSS custom property) — e.g. a Leaflet marker color, a chart
+ * color scale. Keep these two files in sync by hand; there is no
+ * generator for this small a set yet.
  */
 export const colors = {
-  bg: "#ffffff",
-  fg: "#0f172a",
-  primary: "#2563eb",
-  primaryFg: "#ffffff",
-  muted: "#64748b",
-  border: "#e2e8f0",
-  danger: "#dc2626",
-} as const;
+  bg: "#f4f5f7",
+  surface: "#ffffff",
+  fg: "#1c1c1e",
+  muted: "#6b6b72",
+  border: "#e3e4e8",
 
-export const space = {
-  1: "0.25rem",
-  2: "0.5rem",
-  3: "0.75rem",
-  4: "1rem",
-  6: "1.5rem",
-  8: "2rem",
+  primary: "#2a5fd9",
+  primaryHover: "#1e46a8",
+  primaryFg: "#ffffff",
+
+  accent: "#f2a33c",
+  accentFg: "#1c1c1e",
+
+  success: "#2e9e63",
+  successFg: "#ffffff",
+  warning: "#f2a33c",
+  warningFg: "#1c1c1e",
+  danger: "#e24c4b",
+  dangerFg: "#ffffff",
 } as const;
 
 export const radius = {
-  sm: "0.25rem",
-  md: "0.5rem",
-  lg: "0.75rem",
+  sm: "0.375rem",
+  md: "0.625rem",
+  lg: "0.875rem",
+  xl: "1rem",
 } as const;

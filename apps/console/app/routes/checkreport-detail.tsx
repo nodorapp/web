@@ -53,17 +53,17 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
   }
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}/projects/${projectId}/checkreports`} className="underline">
         &larr; Back
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">{report.location !== "" ? report.location : "Check report"}</h1>
-      <p className="text-sm text-slate-500">{report.isFinished ? "Finished" : "In progress"}</p>
-      {error !== null && <p className="text-red-600">{error}</p>}
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{report.location !== "" ? report.location : "Check report"}</h1>
+      <p className="text-sm text-muted">{report.isFinished ? "Finished" : "In progress"}</p>
+      {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-3">
         {report.items.map((item) => (
-          <li key={item.id} className="rounded border px-3 py-2">
+          <li key={item.id} className="rounded-lg border border-border bg-surface px-3 py-2">
             <p className="font-medium">{item.concept}</p>
             <div className="mt-2 flex items-center gap-3">
               <label className="flex items-center gap-1">
@@ -94,11 +94,11 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
               onBlur={(e) => {
                 if (e.target.value !== item.comment) void handleFill(item.id, item.passes, e.target.value);
               }}
-              className="mt-2 block w-full rounded border px-2 py-1 text-sm"
+              className="mt-2 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
             />
           </li>
         ))}
-        {report.items.length === 0 && <p className="text-slate-600">No items.</p>}
+        {report.items.length === 0 && <p className="text-muted">No items.</p>}
       </ul>
 
       {!report.isFinished && (
@@ -106,11 +106,11 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
           type="button"
           onClick={() => void handleFinish()}
           disabled={isFinishing}
-          className="mt-6 rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50"
+          className="mt-6 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none"
         >
           Finish check report
         </button>
       )}
-    </main>
+    </div>
   );
 }

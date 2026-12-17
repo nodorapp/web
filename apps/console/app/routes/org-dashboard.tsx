@@ -1,103 +1,165 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { logout } from "../core/auth/auth";
-import { requireAuth } from "../core/auth/guards";
+import { Building2, CheckCircle2, MapPin, Plus, TrendingUp } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { ProjectsMap } from "../components/projects/ProjectsMap";
+import { StatCard } from "../components/ui/StatCard";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
-import { switchOrganization } from "../core/organizations/active-org";
-import { organizationsQuery } from "../core/organizations/queries";
+import { createProject } from "../core/projects/projects-api";
+import { projectsQuery } from "../core/projects/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/org-dashboard";
 
 export function meta(_: Route.MetaArgs) {
-  return [{ title: "Nodora Console" }];
+  return [{ title: "Dashboard — Nodora Console" }];
 }
 
-export function clientLoader() {
-  requireAuth();
-  return queryClient.ensureQueryData(organizationsQuery());
+export function clientLoader({ params }: Route.ClientLoaderArgs) {
+  return queryClient.ensureQueryData(projectsQuery(params.orgId));
 }
 
-// The actual landing page after "/" resolves the active organization —
-// billing/tickets/reports (ADR-0040) land in later phases.
+const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+
+function formatAmount(amount: number | null): string {
+  return amount === null ? "—" : numberFormat.format(amount);
+}
+
+function formatArea(area: number | null): string {
+  return area === null ? "—" : `${numberFormat.format(area)} m²`;
+}
+
+// The first screen a signed-in visit lands on (ADR-0040) — KPIs, a map of
+// every project with a confirmed location, and the full projects table,
+// replacing what used to be a bare link list.
 export default function OrgDashboard({ params, loaderData }: Route.ComponentProps) {
-  const { data: organizations } = useQuery({ ...organizationsQuery(), initialData: loaderData });
-  const navigate = useNavigate();
+  const orgId = params.orgId;
+  const { data: projects } = useQuery({ ...projectsQuery(orgId), initialData: loaderData });
+  const [isCreating, setIsCreating] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [isSwitching, setIsSwitching] = useState(false);
 
-  // Keeps the <select> in sync if the org id in the URL changes some other
-  // way (e.g. browser back/forward) without this component re-mounting.
-  useEffect(() => setError(null), [params.orgId]);
+  const total = projects.length;
+  const finished = projects.filter((p) => p.isFinished).length;
+  const active = total - finished;
+  const located = projects.filter((p) => p.latitude !== null && p.longitude !== null).length;
 
-  async function handleSwitch(nextOrgId: string) {
-    if (nextOrgId === params.orgId) return;
-    setIsSwitching(true);
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    setIsCreating(true);
     setError(null);
     try {
-      await switchOrganization(nextOrgId);
-      void navigate(`/orgs/${nextOrgId}`);
+      await createProject(orgId, { name });
+      setName("");
+      setIsFormOpen(false);
+      await queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey });
     } catch (err: unknown) {
       setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
-      setIsSwitching(false);
+    } finally {
+      setIsCreating(false);
     }
   }
 
-  async function handleLogout() {
-    await logout();
-    void navigate("/login", { replace: true });
-  }
-
   return (
-    <main className="p-8">
-      <h1 className="text-xl font-semibold">Nodora Console</h1>
-      <p className="text-slate-600">Organization: {params.orgId}</p>
+    <div className="p-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-fg">Dashboard</h1>
+          <p className="mt-0.5 text-sm text-muted">An overview of every project in this organization.</p>
+        </div>
+        <Button onClick={() => setIsFormOpen((open) => !open)}>
+          <Plus className="h-4 w-4" strokeWidth={2} />
+          New project
+        </Button>
+      </div>
 
-      {error !== null && <p className="text-red-600">{error}</p>}
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Total projects" value={String(total)} icon={Building2} tone="neutral" />
+        <StatCard label="Active" value={String(active)} icon={TrendingUp} tone="primary" />
+        <StatCard label="Finished" value={String(finished)} icon={CheckCircle2} tone="success" />
+        <StatCard label="On map" value={`${located} / ${total}`} icon={MapPin} tone="warning" />
+      </div>
 
-      {organizations.length > 1 && (
-        <label className="mt-4 block">
-          Switch organization
-          <select
-            value={params.orgId}
-            disabled={isSwitching}
-            onChange={(e) => void handleSwitch(e.target.value)}
-            className="ml-2 rounded border px-2 py-1"
-          >
-            {organizations.map((org) => (
-              <option key={org.id} value={org.id}>
-                {org.name}
-              </option>
-            ))}
-          </select>
-        </label>
+      <h2 className="mt-8 text-lg font-semibold text-fg">Project locations</h2>
+      <div className="mt-3">
+        <ProjectsMap orgId={orgId} projects={projects} />
+      </div>
+
+      {isFormOpen && (
+        <form
+          onSubmit={(e) => void handleCreate(e)}
+          className="mt-6 flex items-end gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
+        >
+          <label className="flex-1 text-sm">
+            <span className="font-medium text-fg">Project name</span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoFocus
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <Button type="submit" disabled={isCreating}>
+            Create
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
+            Cancel
+          </Button>
+        </form>
       )}
+      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <nav className="mt-6 flex gap-4">
-        <Link to={`/orgs/${params.orgId}/projects`} className="underline">
-          Projects
-        </Link>
-        <Link to={`/orgs/${params.orgId}/members`} className="underline">
-          Members
-        </Link>
-        <Link to={`/orgs/${params.orgId}/settings`} className="underline">
-          Settings
-        </Link>
-        <Link to={`/orgs/${params.orgId}/billing`} className="underline">
-          Billing
-        </Link>
-        <Link to={`/orgs/${params.orgId}/tickets`} className="underline">
-          Tickets
-        </Link>
-        <Link to={`/orgs/${params.orgId}/checklists`} className="underline">
-          Checklists
-        </Link>
-      </nav>
-
-      <p className="mt-4 text-slate-600">Observations, check reports, and minutes live per-project — open a project to see them.</p>
-      <button type="button" onClick={() => void handleLogout()} className="mt-4 underline">
-        Sign out
-      </button>
-    </main>
+      <h2 className="mt-8 text-lg font-semibold text-fg">Projects</h2>
+      <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+        {projects.length === 0 ? (
+          <p className="p-6 text-center text-sm text-muted">No projects yet — create the first one above.</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+                <th className="px-4 py-3 font-medium">Name</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Investment</th>
+                <th className="px-4 py-3 font-medium">Surface area</th>
+                <th className="px-4 py-3 font-medium">Location</th>
+              </tr>
+            </thead>
+            <tbody>
+              {projects.map((project) => (
+                <tr key={project.id} className="border-b border-border last:border-0 hover:bg-bg">
+                  <td className="px-4 py-3">
+                    <Link
+                      to={`/orgs/${orgId}/projects/${project.id}`}
+                      className="font-medium text-fg hover:text-primary"
+                    >
+                      {project.name}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">
+                    {project.isFinished ? (
+                      <Badge variant="success">Finished</Badge>
+                    ) : (
+                      <Badge variant="primary">Active</Badge>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-muted">{formatAmount(project.investmentAmount)}</td>
+                  <td className="px-4 py-3 text-muted">{formatArea(project.surfaceArea)}</td>
+                  <td className="px-4 py-3">
+                    {project.latitude !== null && project.longitude !== null ? (
+                      <MapPin className="h-4 w-4 text-success" strokeWidth={2} />
+                    ) : (
+                      <span className="text-muted">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
   );
 }

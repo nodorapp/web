@@ -62,29 +62,29 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
   }
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}/tickets`} className="underline">
         &larr; Back
       </Link>
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{ticket.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-fg">{ticket.title}</h1>
         {ticket.isClosed ? (
-          <span className="text-sm text-slate-500">Closed</span>
+          <span className="text-sm text-muted">Closed</span>
         ) : (
           <button type="button" onClick={() => void handleClose()} disabled={isClosing} className="text-sm underline disabled:opacity-50">
             Close ticket
           </button>
         )}
       </div>
-      {error !== null && <p className="text-red-600">{error}</p>}
+      {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
         {messages.map((message) => (
-          <li key={message.id} className="rounded border px-3 py-2">
+          <li key={message.id} className="rounded-lg border border-border bg-surface px-3 py-2">
             {message.message}
           </li>
         ))}
-        {messages.length === 0 && <p className="text-slate-600">No messages yet.</p>}
+        {messages.length === 0 && <p className="text-muted">No messages yet.</p>}
       </ul>
 
       {!ticket.isClosed && (
@@ -95,14 +95,14 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
               value={reply}
               onChange={(e) => setReply(e.target.value)}
               rows={2}
-              className="mt-1 block w-full rounded border px-2 py-1"
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </label>
-          <button type="submit" disabled={isSending} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+          <button type="submit" disabled={isSending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
             Send
           </button>
         </form>
       )}
-    </main>
+    </div>
   );
 }

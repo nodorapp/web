@@ -49,46 +49,46 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
   }
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}`} className="underline">
         &larr; Back
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">Checklists</h1>
-      <p className="text-slate-600">
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Checklists</h1>
+      <p className="text-muted">
         Base templates a check report gets created from — a check report is its own cloned
         entity once created, not tied back to edits made here afterward.
       </p>
-      {error !== null && <p className="text-red-600">{error}</p>}
+      {error !== null && <p className="text-danger">{error}</p>}
 
-      <h2 className="mt-6 text-lg font-semibold">Your templates</h2>
+      <h2 className="mt-6 text-lg font-semibold text-fg">Your templates</h2>
       <ul className="mt-2 max-w-lg space-y-2">
         {ownTemplates.map((template) => (
-          <li key={template.id} className="rounded border px-3 py-2">
+          <li key={template.id} className="rounded-lg border border-border bg-surface px-3 py-2">
             <Link to={`/orgs/${orgId}/checklists/${template.id}`} className="underline">
               {template.name}
             </Link>
-            {template.norm !== "" && <span className="ml-2 text-sm text-slate-500">({template.norm})</span>}
+            {template.norm !== "" && <span className="ml-2 text-sm text-muted">({template.norm})</span>}
           </li>
         ))}
-        {ownTemplates.length === 0 && <p className="text-slate-600">No templates yet.</p>}
+        {ownTemplates.length === 0 && <p className="text-muted">No templates yet.</p>}
       </ul>
 
       {masterTemplates.length > 0 && (
         <>
-          <h2 className="mt-8 text-lg font-semibold">Platform templates</h2>
-          <p className="text-sm text-slate-600">Read-only — managed by Nodora, not editable here.</p>
+          <h2 className="mt-8 text-lg font-semibold text-fg">Platform templates</h2>
+          <p className="text-sm text-muted">Read-only — managed by Nodora, not editable here.</p>
           <ul className="mt-2 max-w-lg space-y-2">
             {masterTemplates.map((template) => (
-              <li key={template.id} className="rounded border px-3 py-2">
+              <li key={template.id} className="rounded-lg border border-border bg-surface px-3 py-2">
                 {template.name}
-                {template.norm !== "" && <span className="ml-2 text-sm text-slate-500">({template.norm})</span>}
+                {template.norm !== "" && <span className="ml-2 text-sm text-muted">({template.norm})</span>}
               </li>
             ))}
           </ul>
         </>
       )}
 
-      <h2 className="mt-8 text-lg font-semibold">New template</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">New template</h2>
       <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
         <label className="block">
           Name
@@ -96,7 +96,7 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="mt-1 block w-full rounded border px-2 py-1"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
         <label className="block">
@@ -104,7 +104,7 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
           <input
             value={norm}
             onChange={(e) => setNorm(e.target.value)}
-            className="mt-1 block w-full rounded border px-2 py-1"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
         <label className="block">
@@ -113,13 +113,13 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
             value={itemsText}
             onChange={(e) => setItemsText(e.target.value)}
             rows={5}
-            className="mt-1 block w-full rounded border px-2 py-1"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
-        <button type="submit" disabled={isCreating} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+        <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
           Create
         </button>
       </form>
-    </main>
+    </div>
   );
 }

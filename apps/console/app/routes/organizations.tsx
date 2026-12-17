@@ -57,40 +57,56 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <main className="p-8">
-      <h1 className="text-xl font-semibold">Organizations</h1>
-      {error !== null && <p className="text-red-600">{error}</p>}
-      <ul className="mt-4 space-y-2">
-        {organizations.map((org) => (
-          <li key={org.id}>
-            <button
-              type="button"
-              onClick={() => void selectOrganization(org.id)}
-              disabled={switchingId === org.id}
-              className="underline disabled:opacity-50"
-            >
-              {org.name}
-            </button>
-          </li>
-        ))}
-        {organizations.length === 0 && <p className="text-slate-600">No organizations yet.</p>}
-      </ul>
+    <main className="flex min-h-screen items-start justify-center bg-bg p-4 py-16">
+      <div className="w-full max-w-sm">
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-base font-bold text-white">
+          N
+        </div>
+        <h1 className="mt-4 text-center text-xl font-semibold tracking-tight text-fg">
+          Choose an organization
+        </h1>
+        {error !== null && <p className="mt-2 text-center text-sm text-danger">{error}</p>}
 
-      <h2 className="mt-8 text-lg font-semibold">New organization</h2>
-      <form onSubmit={(e) => void handleCreate(e)} className="mt-2 flex max-w-sm items-end gap-2">
-        <label className="flex-1">
-          Name
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            className="mt-1 block w-full rounded border px-2 py-1"
-          />
-        </label>
-        <button type="submit" disabled={isCreating} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
-          Create
-        </button>
-      </form>
+        {organizations.length > 0 && (
+          <ul className="mt-6 space-y-2">
+            {organizations.map((org) => (
+              <li key={org.id}>
+                <button
+                  type="button"
+                  onClick={() => void selectOrganization(org.id)}
+                  disabled={switchingId === org.id}
+                  className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-left text-sm font-medium text-fg shadow-sm transition-colors hover:bg-bg disabled:opacity-50"
+                >
+                  {org.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <form
+          onSubmit={(e) => void handleCreate(e)}
+          className="mt-6 rounded-xl border border-border bg-surface p-5 shadow-sm"
+        >
+          <h2 className="text-sm font-semibold text-fg">New organization</h2>
+          <label className="mt-3 block text-sm">
+            <span className="text-muted">Name</span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={isCreating}
+            className="mt-3 w-full rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none"
+          >
+            Create
+          </button>
+        </form>
+      </div>
     </main>
   );
 }

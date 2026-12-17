@@ -1,28 +1,40 @@
 /*
- * Shared design tokens — colors, spacing, radius, type.
- * No business logic lives here (ADR-0038); values are placeholders until
- * a real visual direction is set, but the custom-property names are the
- * stable contract both apps/console and apps/marketing build against.
+ * Shared design tokens (ADR-0038) — Nodora's real brand palette, not
+ * placeholders anymore. These are the same brand colors mobile's
+ * AppColors/AppTheme defines (siteBlue, hiVisAmber, fieldGreen, alertRed,
+ * iOS-grey neutrals) so a console user and a mobile user recognize the
+ * same product — expressed here as web-native tokens (flat palette, no
+ * light/dark split yet) rather than copying mobile's screens.
+ *
+ * Declared inside `@theme` (Tailwind v4's CSS-first config) rather than a
+ * plain `:root` block, so every `--color-*`/`--radius-*` below becomes a
+ * real Tailwind utility (`bg-primary`, `text-muted`, `rounded-lg`, …) in
+ * any app that `@import`s this file alongside `tailwindcss` — currently
+ * apps/console; apps/marketing can opt in the same way later.
  */
-:root {
-  --color-bg: #ffffff;
-  --color-fg: #0f172a;
-  --color-primary: #2563eb;
+@theme {
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-fg: #1c1c1e;
+  --color-muted: #6b6b72;
+  --color-border: #e3e4e8;
+
+  --color-primary: #2a5fd9;
+  --color-primary-hover: #1e46a8;
   --color-primary-fg: #ffffff;
-  --color-muted: #64748b;
-  --color-border: #e2e8f0;
-  --color-danger: #dc2626;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
+  --color-accent: #f2a33c;
+  --color-accent-fg: #1c1c1e;
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
+  --color-success: #2e9e63;
+  --color-success-fg: #ffffff;
+  --color-warning: #f2a33c;
+  --color-warning-fg: #1c1c1e;
+  --color-danger: #e24c4b;
+  --color-danger-fg: #ffffff;
 
-  --font-sans: "Inter", system-ui, sans-serif;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
 }

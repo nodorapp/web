@@ -2,16 +2,21 @@ import { initializeApp } from "firebase/app";
 import {
   GoogleAuthProvider,
   getAuth,
-  getRedirectResult,
-  signInWithRedirect,
+  signInWithPopup,
   signOut,
   type Auth,
   type User,
 } from "firebase/auth";
 
-// Google-only sign-in, by redirect (ADR-0039) — no email/password, no
-// other providers. The Firebase project is the same one mobile already
-// uses (ADR-0029); only a Web app registration is new here.
+// Google-only sign-in, by popup (ADR-0039 originally called for redirect,
+// amended: redirect's getRedirectResult relies on a cross-domain storage
+// relay with the authDomain that current Chrome's third-party storage
+// partitioning breaks on localhost — it silently resolves null, no error,
+// so sign-in looks like it completes and then just bounces back to the
+// login screen. Popup avoids that relay entirely: the result comes back
+// directly from the call that opened it). The Firebase project is the
+// same one mobile already uses (ADR-0029); only a Web app registration
+// is new here.
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -41,22 +46,9 @@ export interface FirebaseGoogleSignInResult {
   photoUrl: string | null;
 }
 
-/** Kicks off the Google redirect — the page navigates away. */
-export function beginGoogleSignIn(): Promise<never> {
-  return signInWithRedirect(firebaseAuth(), googleProvider);
-}
-
-/**
- * Call once on the login page's mount. Returns the sign-in result if the
- * page just came back from a Google redirect, or null on a normal visit
- * (equivalent to mobile's `GoogleSignIn.instance.authenticate()` return,
- * but split in two because a browser redirect can't return a value
- * synchronously the way an in-app picker does).
- */
-export async function completeGoogleSignInIfPending(): Promise<FirebaseGoogleSignInResult | null> {
-  const credential = await getRedirectResult(firebaseAuth());
-  if (credential === null) return null;
-
+/** Opens the Google sign-in popup and resolves once the user completes it. */
+export async function signInWithGoogle(): Promise<FirebaseGoogleSignInResult> {
+  const credential = await signInWithPopup(firebaseAuth(), googleProvider);
   const user: User = credential.user;
   const firebaseIdToken = await user.getIdToken();
 

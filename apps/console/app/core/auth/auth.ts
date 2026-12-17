@@ -1,33 +1,13 @@
-import {
-  beginGoogleSignIn as redirectToGoogleSignIn,
-  completeGoogleSignInIfPending,
-  signOutOfFirebase,
-} from "../firebase";
+import { signInWithGoogle as signInWithGooglePopup, signOutOfFirebase } from "../firebase";
 import * as authApi from "./auth-api";
 import { resetActiveOrg } from "../organizations/active-org";
 import { clearSession, setAuthenticated } from "./session";
 import { getOrCreateDeviceId } from "./token-store";
 
-/**
- * High-level auth actions, mirroring `AuthRepositoryImpl`. Split into two
- * calls instead of mobile's one `signInWithGoogle()` because a browser
- * redirect can't return a value to the call site that started it — the
- * result only shows up after the page reloads on `/login`.
- */
+/** High-level auth actions, mirroring mobile's `AuthRepositoryImpl.signInWithGoogle()`. */
 
-export function beginGoogleSignIn(): Promise<never> {
-  return redirectToGoogleSignIn();
-}
-
-/**
- * Call on the login page's mount. If the page just came back from the
- * Google redirect, finishes the backend exchange and marks the session
- * authenticated; otherwise resolves to false (an ordinary visit to
- * `/login`, nothing to complete).
- */
-export async function completeSignInAfterRedirect(): Promise<boolean> {
-  const googleResult = await completeGoogleSignInIfPending();
-  if (googleResult === null) return false;
+export async function signInWithGoogle(): Promise<void> {
+  const googleResult = await signInWithGooglePopup();
 
   const deviceId = getOrCreateDeviceId();
   const session = await authApi.login({
@@ -36,7 +16,6 @@ export async function completeSignInAfterRedirect(): Promise<boolean> {
   });
 
   setAuthenticated(session);
-  return true;
 }
 
 export async function logout(): Promise<void> {

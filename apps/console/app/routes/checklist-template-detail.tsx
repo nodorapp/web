@@ -61,13 +61,13 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
   }
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}/checklists`} className="underline">
         &larr; Back
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">{template.name}</h1>
-      {template.isMaster && <p className="text-sm text-slate-500">Platform template — read-only.</p>}
-      {error !== null && <p className="text-red-600">{error}</p>}
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{template.name}</h1>
+      {template.isMaster && <p className="text-sm text-muted">Platform template — read-only.</p>}
+      {error !== null && <p className="text-danger">{error}</p>}
 
       <form onSubmit={(e) => void handleSave(e)} className="mt-4 max-w-sm space-y-3">
         <label className="block">
@@ -77,7 +77,7 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
             onChange={(e) => setName(e.target.value)}
             required
             disabled={!isEditable}
-            className="mt-1 block w-full rounded border px-2 py-1 disabled:bg-slate-100"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-bg"
           />
         </label>
         <label className="block">
@@ -86,7 +86,7 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
             value={norm}
             onChange={(e) => setNorm(e.target.value)}
             disabled={!isEditable}
-            className="mt-1 block w-full rounded border px-2 py-1 disabled:bg-slate-100"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-bg"
           />
         </label>
         <label className="block">
@@ -96,11 +96,11 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
             onChange={(e) => setItemsText(e.target.value)}
             rows={8}
             disabled={!isEditable}
-            className="mt-1 block w-full rounded border px-2 py-1 disabled:bg-slate-100"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-bg"
           />
         </label>
         {isEditable && (
-          <button type="submit" disabled={isSaving} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+          <button type="submit" disabled={isSaving} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
             Save (new version)
           </button>
         )}
@@ -111,11 +111,11 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
           type="button"
           onClick={() => void handleArchive()}
           disabled={isArchiving}
-          className="mt-4 text-red-600 underline disabled:opacity-50"
+          className="mt-4 text-danger underline disabled:opacity-50"
         >
           Archive template
         </button>
       )}
-    </main>
+    </div>
   );
 }

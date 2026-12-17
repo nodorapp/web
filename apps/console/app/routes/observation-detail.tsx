@@ -55,15 +55,15 @@ export default function ObservationDetail({ params, loaderData }: Route.Componen
   }
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}/projects/${projectId}/observations`} className="underline">
         &larr; Back
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">Observation #{observation.sequenceNumber}</h1>
-      <p className="text-sm text-slate-500">
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Observation #{observation.sequenceNumber}</h1>
+      <p className="text-sm text-muted">
         {observation.kind} — {observation.status}
       </p>
-      {error !== null && <p className="text-red-600">{error}</p>}
+      {error !== null && <p className="text-danger">{error}</p>}
 
       <form onSubmit={(e) => void handleSave(e)} className="mt-4 max-w-sm space-y-3">
         <label className="block">
@@ -72,17 +72,17 @@ export default function ObservationDetail({ params, loaderData }: Route.Componen
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={4}
-            className="mt-1 block w-full rounded border px-2 py-1"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
-        <button type="submit" disabled={isSaving} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+        <button type="submit" disabled={isSaving} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
           Save
         </button>
       </form>
 
-      <button type="button" onClick={() => void handleHide()} disabled={isHiding} className="mt-4 text-red-600 underline disabled:opacity-50">
+      <button type="button" onClick={() => void handleHide()} disabled={isHiding} className="mt-4 text-danger underline disabled:opacity-50">
         Hide observation
       </button>
-    </main>
+    </div>
   );
 }

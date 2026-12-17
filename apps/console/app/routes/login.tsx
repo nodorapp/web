@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
-import { beginGoogleSignIn, completeSignInAfterRedirect } from "../core/auth/auth";
+import { signInWithGoogle } from "../core/auth/auth";
 import { redirectIfAuthenticated } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import type { Route } from "./+types/login";
@@ -13,45 +13,67 @@ export function clientLoader() {
   redirectIfAuthenticated();
 }
 
+function GoogleMark() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 18 18" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.86 2.7-6.62Z"
+      />
+      <path
+        fill="#34A853"
+        d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.94v2.33A9 9 0 0 0 9 18Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M3.95 10.7a5.4 5.4 0 0 1 0-3.4V4.97H.94a9 9 0 0 0 0 8.06l3.01-2.33Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M9 3.58c1.32 0 2.51.46 3.44 1.35l2.58-2.58C13.46.9 11.43 0 9 0A9 9 0 0 0 .94 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58Z"
+      />
+    </svg>
+  );
+}
+
 export default function Login() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
-  const [isCompleting, setIsCompleting] = useState(true);
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
-  useEffect(() => {
-    completeSignInAfterRedirect()
-      .then((signedIn) => {
-        if (signedIn) {
-          void navigate("/", { replace: true });
-        } else {
-          setIsCompleting(false);
-        }
-      })
-      .catch((err: unknown) => {
-        setError(isAppFailure(err) ? describeFailure(err) : "Sign-in failed.");
-        setIsCompleting(false);
-      });
-  }, [navigate]);
-
-  if (isCompleting) {
-    return (
-      <main className="p-8">
-        <p className="text-slate-600">Signing in…</p>
-      </main>
-    );
+  async function handleSignIn() {
+    setIsSigningIn(true);
+    setError(null);
+    try {
+      await signInWithGoogle();
+      void navigate("/", { replace: true });
+    } catch (err: unknown) {
+      setError(isAppFailure(err) ? describeFailure(err) : "Sign-in failed.");
+      setIsSigningIn(false);
+    }
   }
 
   return (
-    <main className="p-8">
-      <h1 className="text-xl font-semibold">Sign in</h1>
-      {error !== null && <p className="text-red-600">{error}</p>}
-      <button
-        type="button"
-        onClick={() => void beginGoogleSignIn()}
-        className="mt-4 rounded-md bg-blue-600 px-4 py-2 text-white"
-      >
-        Sign in with Google
-      </button>
+    <main className="flex min-h-screen items-center justify-center bg-bg p-4">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-8 text-center shadow-sm">
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-base font-bold text-white">
+          N
+        </div>
+        <h1 className="mt-4 text-xl font-semibold tracking-tight text-fg">Sign in to Nodora</h1>
+        <p className="mt-1 text-sm text-muted">Use your Google account to continue to the console.</p>
+
+        <button
+          type="button"
+          onClick={() => void handleSignIn()}
+          disabled={isSigningIn}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm font-medium text-fg shadow-sm transition-colors hover:bg-bg disabled:opacity-50 disabled:pointer-events-none"
+        >
+          <GoogleMark />
+          {isSigningIn ? "Signing in…" : "Sign in with Google"}
+        </button>
+
+        {error !== null && <p className="mt-4 text-sm text-danger">{error}</p>}
+      </div>
     </main>
   );
 }

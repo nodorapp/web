@@ -67,38 +67,38 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}`} className="underline">
         &larr; Back
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">Billing</h1>
-      {error !== null && <p className="text-red-600">{error}</p>}
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Billing</h1>
+      {error !== null && <p className="text-danger">{error}</p>}
 
-      <h2 className="mt-6 text-lg font-semibold">Current plan</h2>
-      <div className="mt-2 max-w-lg rounded border px-3 py-2">
+      <h2 className="mt-6 text-lg font-semibold text-fg">Current plan</h2>
+      <div className="mt-2 max-w-lg rounded-lg border border-border bg-surface px-3 py-2">
         <p className="font-medium">{currentPlan?.name ?? subscription.planId}</p>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted">
           {subscription.status}
           {subscription.cancelAtPeriodEnd && " · cancels at period end"}
         </p>
         {currentPlan !== null && (
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-muted">
             {limitLabel(currentPlan.projectsLimit)} projects · {limitLabel(currentPlan.usersLimit)} users ·{" "}
             {limitLabel(currentPlan.storageLimitGb)} GB storage · {limitLabel(currentPlan.photoLimit)} photos
           </p>
         )}
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold">Plans</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">Plans</h2>
       <ul className="mt-2 max-w-lg space-y-2">
         {plans.map((plan) => {
           const isCurrent = plan.id === subscription.planId;
           const isUpgrading = upgradingPlanId === plan.id;
           return (
-            <li key={plan.id} className="flex items-center justify-between rounded border px-3 py-2">
+            <li key={plan.id} className="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-2">
               <div>
                 <p className="font-medium">{plan.name}</p>
-                <p className="text-sm text-slate-600">{formatPrice(plan.monthlyPriceCents)}/mo</p>
+                <p className="text-sm text-muted">{formatPrice(plan.monthlyPriceCents)}/mo</p>
               </div>
               {isOwner && !isCurrent && (
                 <div className="flex gap-2">
@@ -115,7 +115,7 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
                       type="button"
                       disabled={isUpgrading}
                       onClick={() => void handleUpgrade(plan.id, "annual")}
-                      className="rounded border px-3 py-1 text-sm disabled:opacity-50"
+                      className="rounded-md border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-bg disabled:opacity-50 disabled:pointer-events-none"
                     >
                       Upgrade annual ({formatPrice(plan.annualPriceCents)}/yr)
                     </button>
@@ -126,6 +126,6 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
           );
         })}
       </ul>
-    </main>
+    </div>
   );
 }

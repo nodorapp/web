@@ -56,36 +56,36 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
   }
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}/projects/${projectId}/minutes`} className="underline">
         &larr; Back
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">{minute.topic}</h1>
-      <p className="text-sm text-slate-500">{minute.isFinished ? "Finished" : "Draft"}</p>
-      {error !== null && <p className="text-red-600">{error}</p>}
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{minute.topic}</h1>
+      <p className="text-sm text-muted">{minute.isFinished ? "Finished" : "Draft"}</p>
+      {error !== null && <p className="text-danger">{error}</p>}
 
-      <h2 className="mt-6 text-lg font-semibold">Points</h2>
+      <h2 className="mt-6 text-lg font-semibold text-fg">Points</h2>
       <ul className="mt-2 max-w-lg space-y-2">
         {minute.points.map((p, i) => (
-          <li key={i} className="rounded border px-3 py-2">
+          <li key={i} className="rounded-lg border border-border bg-surface px-3 py-2">
             <p>{p.point}</p>
-            {p.conclusion !== "" && <p className="text-sm text-slate-600">{p.conclusion}</p>}
+            {p.conclusion !== "" && <p className="text-sm text-muted">{p.conclusion}</p>}
           </li>
         ))}
-        {minute.points.length === 0 && <p className="text-slate-600">No points.</p>}
+        {minute.points.length === 0 && <p className="text-muted">No points.</p>}
       </ul>
 
-      <h2 className="mt-6 text-lg font-semibold">Participants</h2>
+      <h2 className="mt-6 text-lg font-semibold text-fg">Participants</h2>
       <ul className="mt-2 max-w-lg space-y-2">
         {minute.participants.map((p) => (
-          <li key={p.userId} className="flex items-center justify-between rounded border px-3 py-2">
+          <li key={p.userId} className="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-2">
             <span>
               {p.name} ({p.email})
             </span>
-            <span className="text-sm text-slate-500">{p.signed ? "Signed" : "Not signed"}</span>
+            <span className="text-sm text-muted">{p.signed ? "Signed" : "Not signed"}</span>
           </li>
         ))}
-        {minute.participants.length === 0 && <p className="text-slate-600">No participants.</p>}
+        {minute.participants.length === 0 && <p className="text-muted">No participants.</p>}
       </ul>
 
       <div className="mt-6 flex gap-4">
@@ -98,6 +98,6 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
           Sign as myself
         </button>
       </div>
-    </main>
+    </div>
   );
 }

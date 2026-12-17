@@ -63,26 +63,26 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
   }
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}/projects/${projectId}`} className="underline">
         &larr; Back
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">Minutes</h1>
-      {error !== null && <p className="text-red-600">{error}</p>}
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Minutes</h1>
+      {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
         {minutes.map((minute) => (
-          <li key={minute.id} className="rounded border px-3 py-2">
+          <li key={minute.id} className="rounded-lg border border-border bg-surface px-3 py-2">
             <Link to={`/orgs/${orgId}/projects/${projectId}/minutes/${minute.id}`} className="underline">
               {minute.topic}
             </Link>
-            {minute.isFinished && <span className="ml-2 text-sm text-slate-500">Finished</span>}
+            {minute.isFinished && <span className="ml-2 text-sm text-muted">Finished</span>}
           </li>
         ))}
-        {minutes.length === 0 && <p className="text-slate-600">No minutes yet.</p>}
+        {minutes.length === 0 && <p className="text-muted">No minutes yet.</p>}
       </ul>
 
-      <h2 className="mt-8 text-lg font-semibold">New minute</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">New minute</h2>
       <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
         <label className="block">
           Topic
@@ -90,7 +90,7 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             required
-            className="mt-1 block w-full rounded border px-2 py-1"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
         <label className="block">
@@ -99,7 +99,7 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
             value={pointsText}
             onChange={(e) => setPointsText(e.target.value)}
             rows={4}
-            className="mt-1 block w-full rounded border px-2 py-1"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
         <fieldset className="block">
@@ -115,10 +115,10 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
             </label>
           ))}
         </fieldset>
-        <button type="submit" disabled={isCreating} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+        <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
           Create
         </button>
       </form>
-    </main>
+    </div>
   );
 }

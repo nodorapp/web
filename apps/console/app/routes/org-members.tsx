@@ -92,26 +92,26 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
   }
 
   return (
-    <main className="p-8">
+    <div className="p-8">
       <Link to={`/orgs/${orgId}`} className="underline">
         &larr; Back
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">Members</h1>
-      {error !== null && <p className="text-red-600">{error}</p>}
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Members</h1>
+      {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
         {members.map((member) => (
-          <li key={member.userId} className="flex items-center justify-between gap-2 rounded border px-3 py-2">
+          <li key={member.userId} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2">
             <div>
               <p>{member.name}</p>
-              <p className="text-sm text-slate-600">{member.email}</p>
+              <p className="text-sm text-muted">{member.email}</p>
             </div>
             <div className="flex items-center gap-2">
               <select
                 value={member.roleId}
                 disabled={member.isOwner}
                 onChange={(e) => void handleRoleChange(member.userId, e.target.value)}
-                className="rounded border px-2 py-1"
+                className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
                 {roles.map((role) => (
                   <option key={role.id} value={role.id}>
@@ -120,7 +120,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
                 ))}
               </select>
               {!member.isOwner && (
-                <button type="button" onClick={() => void handleRemove(member.userId)} className="text-red-600 underline">
+                <button type="button" onClick={() => void handleRemove(member.userId)} className="text-danger underline">
                   Remove
                 </button>
               )}
@@ -129,7 +129,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
         ))}
       </ul>
 
-      <h2 className="mt-8 text-lg font-semibold">Invite someone</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">Invite someone</h2>
       <form onSubmit={(e) => void handleInvite(e)} className="mt-2 flex max-w-lg items-end gap-2">
         <label className="flex-1">
           Email
@@ -138,7 +138,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
             value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)}
             required
-            className="mt-1 block w-full rounded border px-2 py-1"
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
         <label>
@@ -146,7 +146,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
           <select
             value={inviteRoleId}
             onChange={(e) => setInviteRoleId(e.target.value)}
-            className="mt-1 block rounded border px-2 py-1"
+            className="mt-1 block rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
             {roles.map((role) => (
               <option key={role.id} value={role.id}>
@@ -155,19 +155,19 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
             ))}
           </select>
         </label>
-        <button type="submit" disabled={isInviting} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+        <button type="submit" disabled={isInviting} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
           Invite
         </button>
       </form>
 
       {invites.length > 0 && (
         <>
-          <h2 className="mt-8 text-lg font-semibold">Pending invites</h2>
+          <h2 className="mt-8 text-lg font-semibold text-fg">Pending invites</h2>
           <ul className="mt-2 max-w-lg space-y-2">
             {invites.map((invite) => (
-              <li key={invite.id} className="flex items-center justify-between rounded border px-3 py-2">
+              <li key={invite.id} className="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-2">
                 {invite.email}
-                <button type="button" onClick={() => void handleRevoke(invite.id)} className="text-red-600 underline">
+                <button type="button" onClick={() => void handleRevoke(invite.id)} className="text-danger underline">
                   Revoke
                 </button>
               </li>
@@ -175,6 +175,6 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
           </ul>
         </>
       )}
-    </main>
+    </div>
   );
 }
