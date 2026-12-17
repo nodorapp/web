@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import { ProjectProgressChart } from "../components/projects/ProjectProgressChart";
 import { ProjectsMap } from "../components/projects/ProjectsMap";
 import { Button } from "../components/ui/Button";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { StatCard } from "../components/ui/StatCard";
 import { requireAuth } from "../core/auth/guards";
 import { formatDateTime } from "../core/datetime/format";
@@ -14,6 +15,7 @@ import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { orgMembersQuery } from "../core/organizations/queries";
 import {
   addProjectMember,
+  type ProjectMember,
   removeProjectMember,
   updateProjectMemberRole,
 } from "../core/projects/members-api";
@@ -78,6 +80,8 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isAddingMember, setIsAddingMember] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [memberPendingRemoval, setMemberPendingRemoval] = useState<ProjectMember | null>(null);
   const [progressDate, setProgressDate] = useState(todayAsDateInput());
   const [progressPercent, setProgressPercent] = useState("");
   const [isLoggingProgress, setIsLoggingProgress] = useState(false);
@@ -390,13 +394,27 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
             <Button type="submit" disabled={isSaving}>
               {t("common.save")}
             </Button>
-            <Button type="button" variant="danger" onClick={() => void handleDelete()} disabled={isDeleting}>
+            <Button type="button" variant="danger" onClick={() => setDeleteConfirmOpen(true)} disabled={isDeleting}>
               <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
               {t("projectDetail.deleteProject")}
             </Button>
           </div>
         </form>
       </div>
+
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        title={t("projectDetail.deleteProject")}
+        description={t("projectDetail.confirmDeleteProject", { name: project.name })}
+        confirmLabel={t("projectDetail.deleteProject")}
+        cancelLabel={t("common.cancel")}
+        variant="danger"
+        onConfirm={() => {
+          setDeleteConfirmOpen(false);
+          void handleDelete();
+        }}
+        onCancel={() => setDeleteConfirmOpen(false)}
+      />
 
       <div className="mt-6 rounded-xl border border-border bg-surface p-4 shadow-sm">
         <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
@@ -422,7 +440,13 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
                     </option>
                   ))}
                 </select>
-                <Button type="button" variant="danger" onClick={() => void handleRemoveMember(member.userId)}>
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={() => setMemberPendingRemoval(member)}
+                  disabled={members.length <= 1}
+                  title={members.length <= 1 ? t("projectDetail.lastMemberCannotBeRemoved") : undefined}
+                >
                   <UserMinus className="h-3.5 w-3.5" strokeWidth={2} />
                   {t("common.remove")}
                 </Button>
@@ -469,6 +493,22 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
           </form>
         )}
       </div>
+
+      <ConfirmDialog
+        open={memberPendingRemoval !== null}
+        title={t("common.remove")}
+        description={t("projectDetail.confirmRemoveMember", { name: memberPendingRemoval?.name ?? "" })}
+        confirmLabel={t("common.remove")}
+        cancelLabel={t("common.cancel")}
+        variant="danger"
+        onConfirm={() => {
+          if (memberPendingRemoval === null) return;
+          const userId = memberPendingRemoval.userId;
+          setMemberPendingRemoval(null);
+          void handleRemoveMember(userId);
+        }}
+        onCancel={() => setMemberPendingRemoval(null)}
+      />
     </>
   );
 }
