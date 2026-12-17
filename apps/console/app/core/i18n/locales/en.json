@@ -4,6 +4,7 @@
     "cancel": "Cancel",
     "create": "Create",
     "save": "Save",
+    "upload": "Upload",
     "back": "Back",
     "somethingWentWrong": "Something went wrong.",
     "remove": "Remove",
@@ -136,6 +137,7 @@
     "observations": "Observations",
     "checkReports": "Check reports",
     "minutes": "Minutes",
+    "documents": "Documents",
     "settings": "Settings",
     "finished": "Finished",
     "deleteProject": "Delete project",
@@ -235,5 +237,26 @@
     "platformHint": "Using the platform's default list. Add your own below to replace it with one tailored to your organization.",
     "ownHint": "Your organization's own list — it fully replaces the platform defaults.",
     "newLabel": "New classification"
+  },
+  "documents": {
+    "title": "Documents",
+    "description": "Files related to this project — permits, contracts, plans, and anything else worth keeping on record.",
+    "newDocument": "New document",
+    "documentTitle": "Title",
+    "category": "Category",
+    "file": "File",
+    "noFileChosen": "No file chosen",
+    "chooseFile": "Choose file",
+    "uploading": "Uploading…",
+    "noDocumentsYet": "No documents yet.",
+    "download": "Download",
+    "uploadedOn": "Uploaded {{date}}",
+    "categories": {
+      "general": "General",
+      "legal": "Legal",
+      "technical": "Technical / plans",
+      "administrative": "Administrative",
+      "other": "Other"
+    }
   }
 }

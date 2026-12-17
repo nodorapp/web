@@ -4,6 +4,7 @@
     "cancel": "Cancelar",
     "create": "Criar",
     "save": "Salvar",
+    "upload": "Enviar",
     "back": "Voltar",
     "somethingWentWrong": "Algo deu errado.",
     "remove": "Remover",
@@ -136,6 +137,7 @@
     "observations": "Observações",
     "checkReports": "Relatórios de verificação",
     "minutes": "Atas",
+    "documents": "Documentos",
     "settings": "Configurações",
     "finished": "Concluído",
     "deleteProject": "Excluir projeto",
@@ -235,5 +237,26 @@
     "platformHint": "Está em uso a lista padrão da plataforma. Adicione a sua abaixo para substituí-la por uma própria da sua organização.",
     "ownHint": "A lista própria da sua organização — substitui por completo a da plataforma.",
     "newLabel": "Nova classificação"
+  },
+  "documents": {
+    "title": "Documentos",
+    "description": "Arquivos relacionados a este projeto — licenças, contratos, plantas e qualquer outra coisa que valha a pena arquivar.",
+    "newDocument": "Novo documento",
+    "documentTitle": "Título",
+    "category": "Categoria",
+    "file": "Arquivo",
+    "noFileChosen": "Nenhum arquivo selecionado",
+    "chooseFile": "Escolher arquivo",
+    "uploading": "Enviando…",
+    "noDocumentsYet": "Ainda não há documentos.",
+    "download": "Baixar",
+    "uploadedOn": "Enviado em {{date}}",
+    "categories": {
+      "general": "Geral",
+      "legal": "Jurídico",
+      "technical": "Técnico / plantas",
+      "administrative": "Administrativo",
+      "other": "Outro"
+    }
   }
 }

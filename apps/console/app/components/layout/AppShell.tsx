@@ -40,6 +40,7 @@ function projectNavItems(orgId: string, projectId: string, t: (key: string) => s
     { to: `/orgs/${orgId}/projects/${projectId}/observations`, label: t("projectDetail.observations"), end: false },
     { to: `/orgs/${orgId}/projects/${projectId}/checkreports`, label: t("projectDetail.checkReports"), end: false },
     { to: `/orgs/${orgId}/projects/${projectId}/minutes`, label: t("projectDetail.minutes"), end: false },
+    { to: `/orgs/${orgId}/projects/${projectId}/documents`, label: t("projectDetail.documents"), end: false },
   ];
 }
 

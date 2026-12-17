@@ -46,6 +46,7 @@ export default [
       ),
       route("orgs/:orgId/projects/:projectId/minutes", "routes/minutes-list.tsx"),
       route("orgs/:orgId/projects/:projectId/minutes/:minuteId", "routes/minute-detail.tsx"),
+      route("orgs/:orgId/projects/:projectId/documents", "routes/documents-list.tsx"),
     ]),
   ]),
 ] satisfies RouteConfig;
