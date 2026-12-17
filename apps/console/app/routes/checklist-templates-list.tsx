@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { checklistTemplatesQuery } from "../core/checklists/queries";
@@ -18,11 +19,12 @@ export function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function ChecklistTemplatesList({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const orgId = params.orgId;
   const { data: templates } = useQuery({ ...checklistTemplatesQuery(orgId), initialData: loaderData });
 
-  const ownTemplates = templates.filter((t) => !t.isMaster);
-  const masterTemplates = templates.filter((t) => t.isMaster);
+  const ownTemplates = templates.filter((template) => !template.isMaster);
+  const masterTemplates = templates.filter((template) => template.isMaster);
 
   const [name, setName] = useState("");
   const [norm, setNorm] = useState("");
@@ -42,7 +44,7 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
       setItemsText("");
       await queryClient.invalidateQueries({ queryKey: checklistTemplatesQuery(orgId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -51,16 +53,13 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Checklists</h1>
-      <p className="text-muted">
-        Base templates a check report gets created from — a check report is its own cloned
-        entity once created, not tied back to edits made here afterward.
-      </p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("checklists.title")}</h1>
+      <p className="text-muted">{t("checklists.description")}</p>
       {error !== null && <p className="text-danger">{error}</p>}
 
-      <h2 className="mt-6 text-lg font-semibold text-fg">Your templates</h2>
+      <h2 className="mt-6 text-lg font-semibold text-fg">{t("checklists.yourTemplates")}</h2>
       <ul className="mt-2 max-w-lg space-y-2">
         {ownTemplates.map((template) => (
           <li key={template.id} className="rounded-lg border border-border bg-surface px-3 py-2">
@@ -70,13 +69,13 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
             {template.norm !== "" && <span className="ml-2 text-sm text-muted">({template.norm})</span>}
           </li>
         ))}
-        {ownTemplates.length === 0 && <p className="text-muted">No templates yet.</p>}
+        {ownTemplates.length === 0 && <p className="text-muted">{t("checklists.noTemplatesYet")}</p>}
       </ul>
 
       {masterTemplates.length > 0 && (
         <>
-          <h2 className="mt-8 text-lg font-semibold text-fg">Platform templates</h2>
-          <p className="text-sm text-muted">Read-only — managed by Nodora, not editable here.</p>
+          <h2 className="mt-8 text-lg font-semibold text-fg">{t("checklists.platformTemplates")}</h2>
+          <p className="text-sm text-muted">{t("checklists.platformTemplatesHint")}</p>
           <ul className="mt-2 max-w-lg space-y-2">
             {masterTemplates.map((template) => (
               <li key={template.id} className="rounded-lg border border-border bg-surface px-3 py-2">
@@ -88,10 +87,10 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
         </>
       )}
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">New template</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("checklists.newTemplate")}</h2>
       <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
         <label className="block">
-          Name
+          {t("common.name")}
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -100,7 +99,7 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
           />
         </label>
         <label className="block">
-          Norm (optional)
+          {t("checklists.normOptional")}
           <input
             value={norm}
             onChange={(e) => setNorm(e.target.value)}
@@ -108,7 +107,7 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
           />
         </label>
         <label className="block">
-          Items (one per line)
+          {t("checklists.items")}
           <textarea
             value={itemsText}
             onChange={(e) => setItemsText(e.target.value)}
@@ -117,7 +116,7 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
           />
         </label>
         <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-          Create
+          {t("common.create")}
         </button>
       </form>
     </div>

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -18,6 +19,7 @@ export function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function TicketsList({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const orgId = params.orgId;
   const { data: tickets } = useQuery({ ...ticketsQuery(orgId), initialData: loaderData });
   const [title, setTitle] = useState("");
@@ -33,7 +35,7 @@ export default function TicketsList({ params, loaderData }: Route.ComponentProps
       setTitle("");
       await queryClient.invalidateQueries({ queryKey: ticketsQuery(orgId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -42,9 +44,9 @@ export default function TicketsList({ params, loaderData }: Route.ComponentProps
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Support tickets</h1>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("tickets.title")}</h1>
       {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
@@ -53,16 +55,16 @@ export default function TicketsList({ params, loaderData }: Route.ComponentProps
             <Link to={`/orgs/${orgId}/tickets/${ticket.id}`} className="underline">
               {ticket.title}
             </Link>
-            {ticket.isClosed && <span className="text-sm text-muted">Closed</span>}
+            {ticket.isClosed && <span className="text-sm text-muted">{t("tickets.closed")}</span>}
           </li>
         ))}
-        {tickets.length === 0 && <p className="text-muted">No tickets yet.</p>}
+        {tickets.length === 0 && <p className="text-muted">{t("tickets.noTicketsYet")}</p>}
       </ul>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">New ticket</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("tickets.newTicket")}</h2>
       <form onSubmit={(e) => void handleCreate(e)} className="mt-2 flex max-w-sm items-end gap-2">
         <label className="flex-1">
-          Title
+          {t("tickets.titleLabel")}
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -71,7 +73,7 @@ export default function TicketsList({ params, loaderData }: Route.ComponentProps
           />
         </label>
         <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-          Create
+          {t("common.create")}
         </button>
       </form>
     </div>

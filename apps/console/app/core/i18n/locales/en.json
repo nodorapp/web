@@ -1,0 +1,170 @@
+{
+  "common": {
+    "signOut": "Sign out",
+    "cancel": "Cancel",
+    "create": "Create",
+    "save": "Save",
+    "back": "Back",
+    "somethingWentWrong": "Something went wrong.",
+    "remove": "Remove",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "revoke": "Revoke"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "tickets": "Tickets",
+    "checklists": "Checklists",
+    "members": "Members",
+    "billing": "Billing",
+    "settings": "Settings"
+  },
+  "theme": {
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
+  "login": {
+    "title": "Sign in to Nodora",
+    "subtitle": "Use your Google account to continue to the console.",
+    "signInWithGoogle": "Sign in with Google",
+    "signingIn": "Signing in…",
+    "genericError": "Sign-in failed."
+  },
+  "organizations": {
+    "title": "Choose an organization",
+    "newOrganization": "New organization",
+    "name": "Name",
+    "noneYet": "No organizations yet."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "An overview of every project in this organization.",
+    "newProject": "New project",
+    "projectName": "Project name",
+    "totalProjects": "Total projects",
+    "active": "Active",
+    "finished": "Finished",
+    "onMap": "On map",
+    "projectLocations": "Project locations",
+    "projects": "Projects",
+    "noProjectsYet": "No projects yet — create the first one above.",
+    "noLocationsYet": "No project locations confirmed yet.",
+    "noLocationsHint": "Locations are confirmed from the mobile app in the field.",
+    "columns": {
+      "name": "Name",
+      "status": "Status",
+      "investment": "Investment",
+      "surfaceArea": "Surface area",
+      "location": "Location"
+    },
+    "viewProject": "View project"
+  },
+  "tickets": {
+    "title": "Support tickets",
+    "newTicket": "New ticket",
+    "titleLabel": "Title",
+    "noTicketsYet": "No tickets yet.",
+    "closed": "Closed",
+    "reply": "Reply",
+    "send": "Send",
+    "closeTicket": "Close ticket",
+    "noMessagesYet": "No messages yet."
+  },
+  "checklists": {
+    "title": "Checklists",
+    "description": "Base templates a check report gets created from — a check report is its own cloned entity once created, not tied back to edits made here afterward.",
+    "yourTemplates": "Your templates",
+    "noTemplatesYet": "No templates yet.",
+    "platformTemplates": "Platform templates",
+    "platformTemplatesHint": "Read-only — managed by Nodora, not editable here.",
+    "platformTemplateReadOnly": "Platform template — read-only.",
+    "newTemplate": "New template",
+    "norm": "Norm",
+    "normOptional": "Norm (optional)",
+    "items": "Items (one per line)",
+    "saveNewVersion": "Save (new version)",
+    "archiveTemplate": "Archive template"
+  },
+  "checkReports": {
+    "title": "Check reports",
+    "description": "Each one is cloned from a checklist template at creation time — later edits to that template don't affect it.",
+    "noReportsYet": "No check reports yet.",
+    "noTemplatesAvailable": "No checklist templates available yet —",
+    "createOneFirst": "create one first",
+    "newCheckReport": "New check report",
+    "template": "Template",
+    "location": "Location",
+    "finished": "Finished",
+    "inProgress": "In progress",
+    "pass": "Pass",
+    "fail": "Fail",
+    "comment": "Comment",
+    "finishCheckReport": "Finish check report",
+    "noItems": "No items.",
+    "untitled": "Check report"
+  },
+  "members": {
+    "title": "Members",
+    "inviteSomeone": "Invite someone",
+    "invite": "Invite",
+    "pendingInvites": "Pending invites"
+  },
+  "orgSettings": {
+    "title": "Organization Settings",
+    "taxId": "Tax ID",
+    "deleteOrganization": "Delete organization"
+  },
+  "projectDetail": {
+    "observations": "Observations",
+    "checkReports": "Check reports",
+    "minutes": "Minutes",
+    "settings": "Settings",
+    "finished": "Finished",
+    "deleteProject": "Delete project",
+    "members": "Members",
+    "noMembersYet": "No members yet.",
+    "addMember": "Add member",
+    "selectMember": "Select a member of this organization…",
+    "add": "Add"
+  },
+  "billing": {
+    "title": "Billing",
+    "currentPlan": "Current plan",
+    "plans": "Plans",
+    "upgradeMonthly": "Upgrade monthly",
+    "upgradeAnnual": "Upgrade annual ({{price}}/yr)",
+    "unlimited": "Unlimited",
+    "cancelsAtPeriodEnd": "cancels at period end",
+    "projectsLimit": "{{value}} projects",
+    "usersLimit": "{{value}} users",
+    "storageLimit": "{{value}} GB storage",
+    "photosLimit": "{{value}} photos"
+  },
+  "minutes": {
+    "title": "Minutes",
+    "newMinute": "New minute",
+    "topic": "Topic",
+    "pointsOneLine": "Points (one per line)",
+    "participants": "Participants",
+    "noMinutesYet": "No minutes yet.",
+    "noPointsYet": "No points.",
+    "noParticipantsYet": "No participants.",
+    "finishMinute": "Finish minute",
+    "signAsMyself": "Sign as myself",
+    "finished": "Finished",
+    "draft": "Draft",
+    "signed": "Signed",
+    "notSigned": "Not signed",
+    "points": "Points"
+  },
+  "observations": {
+    "title": "Observations",
+    "newFieldNote": "New field note",
+    "comment": "Comment",
+    "noObservationsYet": "No observations yet.",
+    "noComment": "(no comment)",
+    "hideObservation": "Hide observation",
+    "observationNumber": "Observation #{{number}}"
+  }
+}

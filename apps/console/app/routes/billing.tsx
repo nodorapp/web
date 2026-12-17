@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { createCheckoutLink } from "../core/billing/billing-api";
@@ -28,11 +29,8 @@ function formatPrice(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
-function limitLabel(limit: number | null): string {
-  return limit === null ? "Unlimited" : String(limit);
-}
-
 export default function Billing({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const orgId = params.orgId;
   const { data: subscription } = useQuery({
     ...subscriptionQuery(orgId),
@@ -44,6 +42,10 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
 
   const [error, setError] = useState<string | null>(null);
   const [upgradingPlanId, setUpgradingPlanId] = useState<string | null>(null);
+
+  function limitLabel(limit: number | null): string {
+    return limit === null ? t("billing.unlimited") : String(limit);
+  }
 
   // Mirrors mobile's BillingScreen: there's no HTTP-exposed "can I manage
   // billing" check, so this infers it the same way — only the organization's
@@ -60,7 +62,7 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
       // browser" equivalent on web.
       window.open(checkoutUrl, "_blank", "noopener");
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setUpgradingPlanId(null);
     }
@@ -69,27 +71,29 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Billing</h1>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("billing.title")}</h1>
       {error !== null && <p className="text-danger">{error}</p>}
 
-      <h2 className="mt-6 text-lg font-semibold text-fg">Current plan</h2>
+      <h2 className="mt-6 text-lg font-semibold text-fg">{t("billing.currentPlan")}</h2>
       <div className="mt-2 max-w-lg rounded-lg border border-border bg-surface px-3 py-2">
         <p className="font-medium">{currentPlan?.name ?? subscription.planId}</p>
         <p className="text-sm text-muted">
           {subscription.status}
-          {subscription.cancelAtPeriodEnd && " · cancels at period end"}
+          {subscription.cancelAtPeriodEnd && ` · ${t("billing.cancelsAtPeriodEnd")}`}
         </p>
         {currentPlan !== null && (
           <p className="mt-2 text-sm text-muted">
-            {limitLabel(currentPlan.projectsLimit)} projects · {limitLabel(currentPlan.usersLimit)} users ·{" "}
-            {limitLabel(currentPlan.storageLimitGb)} GB storage · {limitLabel(currentPlan.photoLimit)} photos
+            {t("billing.projectsLimit", { value: limitLabel(currentPlan.projectsLimit) })} ·{" "}
+            {t("billing.usersLimit", { value: limitLabel(currentPlan.usersLimit) })} ·{" "}
+            {t("billing.storageLimit", { value: limitLabel(currentPlan.storageLimitGb) })} ·{" "}
+            {t("billing.photosLimit", { value: limitLabel(currentPlan.photoLimit) })}
           </p>
         )}
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">Plans</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("billing.plans")}</h2>
       <ul className="mt-2 max-w-lg space-y-2">
         {plans.map((plan) => {
           const isCurrent = plan.id === subscription.planId;
@@ -108,7 +112,7 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
                     onClick={() => void handleUpgrade(plan.id, "monthly")}
                     className="rounded bg-slate-900 px-3 py-1 text-sm text-white disabled:opacity-50"
                   >
-                    Upgrade monthly
+                    {t("billing.upgradeMonthly")}
                   </button>
                   {plan.annualPriceCents !== null && (
                     <button
@@ -117,7 +121,7 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
                       onClick={() => void handleUpgrade(plan.id, "annual")}
                       className="rounded-md border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-bg disabled:opacity-50 disabled:pointer-events-none"
                     >
-                      Upgrade annual ({formatPrice(plan.annualPriceCents)}/yr)
+                      {t("billing.upgradeAnnual", { price: formatPrice(plan.annualPriceCents) })}
                     </button>
                   )}
                 </div>

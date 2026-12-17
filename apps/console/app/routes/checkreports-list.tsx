@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { createCheckReport } from "../core/checklists/checkreports-api";
@@ -22,6 +23,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function CheckReportsList({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const { orgId, projectId } = params;
   const { data: checkReports } = useQuery({ ...checkReportsQuery(projectId), initialData: loaderData.checkReports });
   const { data: templates } = useQuery({ ...checklistTemplatesQuery(orgId), initialData: loaderData.templates });
@@ -41,26 +43,23 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
       setLocation("");
       await queryClient.invalidateQueries({ queryKey: checkReportsQuery(projectId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
   }
 
   function templateName(id: string) {
-    return templates.find((t) => t.id === id)?.name ?? id;
+    return templates.find((tmpl) => tmpl.id === id)?.name ?? id;
   }
 
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}/projects/${projectId}`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Check reports</h1>
-      <p className="text-muted">
-        Each one is cloned from a checklist template at creation time — later edits to that
-        template don't affect it.
-      </p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("checkReports.title")}</h1>
+      <p className="text-muted">{t("checkReports.description")}</p>
       {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
@@ -70,40 +69,40 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
               {templateName(report.checklistTemplateId)}
               {report.location !== "" && ` — ${report.location}`}
             </Link>
-            {report.isFinished && <span className="ml-2 text-sm text-muted">Finished</span>}
+            {report.isFinished && <span className="ml-2 text-sm text-muted">{t("checkReports.finished")}</span>}
           </li>
         ))}
-        {checkReports.length === 0 && <p className="text-muted">No check reports yet.</p>}
+        {checkReports.length === 0 && <p className="text-muted">{t("checkReports.noReportsYet")}</p>}
       </ul>
 
       {templates.length === 0 ? (
         <p className="mt-8 text-muted">
-          No checklist templates available yet —{" "}
+          {t("checkReports.noTemplatesAvailable")}{" "}
           <Link to={`/orgs/${orgId}/checklists`} className="underline">
-            create one first
+            {t("checkReports.createOneFirst")}
           </Link>
           .
         </p>
       ) : (
         <>
-          <h2 className="mt-8 text-lg font-semibold text-fg">New check report</h2>
+          <h2 className="mt-8 text-lg font-semibold text-fg">{t("checkReports.newCheckReport")}</h2>
           <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
             <label className="block">
-              Template
+              {t("checkReports.template")}
               <select
                 value={templateId}
                 onChange={(e) => setTemplateId(e.target.value)}
                 className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
-                {templates.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
+                {templates.map((tmpl) => (
+                  <option key={tmpl.id} value={tmpl.id}>
+                    {tmpl.name}
                   </option>
                 ))}
               </select>
             </label>
             <label className="block">
-              Location
+              {t("checkReports.location")}
               <input
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
@@ -111,7 +110,7 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
               />
             </label>
             <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-              Create
+              {t("common.create")}
             </button>
           </form>
         </>

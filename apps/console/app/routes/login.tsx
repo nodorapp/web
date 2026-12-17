@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { LanguageSwitcher } from "../components/ui/LanguageSwitcher";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { signInWithGoogle } from "../core/auth/auth";
 import { redirectIfAuthenticated } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -37,6 +40,7 @@ function GoogleMark() {
 }
 
 export default function Login() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -48,19 +52,24 @@ export default function Login() {
       await signInWithGoogle();
       void navigate("/", { replace: true });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Sign-in failed.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("login.genericError"));
       setIsSigningIn(false);
     }
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-bg p-4">
+    <main className="relative flex min-h-screen items-center justify-center bg-bg p-4">
+      <div className="absolute right-4 top-4 flex items-center gap-2">
+        <LanguageSwitcher />
+        <ThemeToggle />
+      </div>
+
       <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-8 text-center shadow-sm">
         <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-base font-bold text-white">
           N
         </div>
-        <h1 className="mt-4 text-xl font-semibold tracking-tight text-fg">Sign in to Nodora</h1>
-        <p className="mt-1 text-sm text-muted">Use your Google account to continue to the console.</p>
+        <h1 className="mt-4 text-xl font-semibold tracking-tight text-fg">{t("login.title")}</h1>
+        <p className="mt-1 text-sm text-muted">{t("login.subtitle")}</p>
 
         <button
           type="button"
@@ -69,7 +78,7 @@ export default function Login() {
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm font-medium text-fg shadow-sm transition-colors hover:bg-bg disabled:opacity-50 disabled:pointer-events-none"
         >
           <GoogleMark />
-          {isSigningIn ? "Signing in…" : "Sign in with Google"}
+          {isSigningIn ? t("login.signingIn") : t("login.signInWithGoogle")}
         </button>
 
         {error !== null && <p className="mt-4 text-sm text-danger">{error}</p>}

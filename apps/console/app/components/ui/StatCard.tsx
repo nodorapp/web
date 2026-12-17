@@ -14,7 +14,7 @@ export function StatCard({
   const toneClasses = {
     primary: "bg-primary/10 text-primary",
     success: "bg-success/10 text-success",
-    warning: "bg-warning/15 text-[#8a5a16]",
+    warning: "bg-warning/15 text-warning-ink",
     neutral: "bg-bg text-muted",
   }[tone];
 

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -18,6 +19,7 @@ export function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function OrgSettings({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const { data: organization } = useQuery({
     ...organizationQuery(params.orgId),
     initialData: loaderData,
@@ -38,7 +40,7 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
       await queryClient.invalidateQueries({ queryKey: organizationQuery(params.orgId).queryKey });
       await queryClient.invalidateQueries({ queryKey: organizationsQuery().queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsSaving(false);
     }
@@ -52,7 +54,7 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
       await queryClient.invalidateQueries({ queryKey: organizationsQuery().queryKey });
       void navigate("/organizations", { replace: true });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsDeleting(false);
     }
   }
@@ -60,14 +62,14 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
   return (
     <div className="p-8">
       <Link to={`/orgs/${params.orgId}`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Organization Settings</h1>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("orgSettings.title")}</h1>
       {error !== null && <p className="text-danger">{error}</p>}
 
       <form onSubmit={(e) => void handleSave(e)} className="mt-4 max-w-sm space-y-3">
         <label className="block">
-          Name
+          {t("common.name")}
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -76,7 +78,7 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
           />
         </label>
         <label className="block">
-          Tax ID
+          {t("orgSettings.taxId")}
           <input
             value={taxId}
             onChange={(e) => setTaxId(e.target.value)}
@@ -84,7 +86,7 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
           />
         </label>
         <button type="submit" disabled={isSaving} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-          Save
+          {t("common.save")}
         </button>
       </form>
 
@@ -95,7 +97,7 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
           disabled={isDeleting}
           className="text-danger underline disabled:opacity-50"
         >
-          Delete organization
+          {t("orgSettings.deleteOrganization")}
         </button>
       </div>
     </div>

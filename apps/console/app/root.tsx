@@ -1,4 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 import {
   isRouteErrorResponse,
   Links,
@@ -8,9 +9,16 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import i18n from "./core/i18n/i18n";
+import { captureException, initSentry } from "./core/monitoring/sentry";
 import { queryClient } from "./core/query-client";
 import type { Route } from "./+types/root";
 import "./app.css";
+
+// As early as possible — before any component renders, so a crash during
+// the very first render is still reported. No-ops until VITE_SENTRY_DSN
+// is set (see core/monitoring/sentry.ts).
+initSentry();
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -25,6 +33,11 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+// Applies a previously-chosen (or OS-default) theme before first paint —
+// inline and synchronous, so the page never flashes light before dark-mode
+// JS catches up. Kept to a tiny static string, no user input involved.
+const noFlashThemeScript = `(function(){try{var t=localStorage.getItem("nodora:theme");var dark=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",dark);}catch(e){}})();`;
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -33,6 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        <script dangerouslySetInnerHTML={{ __html: noFlashThemeScript }} />
       </head>
       <body>
         {children}
@@ -44,6 +58,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  // Keeps <html lang> truthful for assistive tech/SEO as the user's
+  // language choice changes client-side — root.tsx's own <html> is static
+  // JSX, so this is the one place that can still react to it.
+  useEffect(() => {
+    document.documentElement.lang = i18n.language;
+    i18n.on("languageChanged", (lng) => {
+      document.documentElement.lang = lng;
+    });
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
@@ -62,9 +86,12 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       error.status === 404
         ? "The requested page could not be found."
         : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
-    details = error.message;
-    stack = error.stack;
+  } else {
+    if (error instanceof Error) captureException(error);
+    if (import.meta.env.DEV && error && error instanceof Error) {
+      details = error.message;
+      stack = error.stack;
+    }
   }
 
   return (

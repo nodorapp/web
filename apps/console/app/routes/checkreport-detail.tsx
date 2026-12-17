@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { fillCheckReportItem, finishCheckReport } from "../core/checklists/checkreports-api";
 import { checkReportQuery, checkReportsQuery } from "../core/checklists/queries";
@@ -18,6 +19,7 @@ export function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function CheckReportDetail({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const { orgId, projectId, checkReportId } = params;
   const { data: report } = useQuery({ ...checkReportQuery(checkReportId), initialData: loaderData });
 
@@ -32,7 +34,7 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
       await fillCheckReportItem(checkReportId, itemId, { passes, comment });
       await queryClient.invalidateQueries({ queryKey: checkReportQuery(checkReportId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setSavingItemId(null);
     }
@@ -46,7 +48,7 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
       await queryClient.invalidateQueries({ queryKey: checkReportQuery(checkReportId).queryKey });
       await queryClient.invalidateQueries({ queryKey: checkReportsQuery(projectId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsFinishing(false);
     }
@@ -55,10 +57,12 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}/projects/${projectId}/checkreports`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{report.location !== "" ? report.location : "Check report"}</h1>
-      <p className="text-sm text-muted">{report.isFinished ? "Finished" : "In progress"}</p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">
+        {report.location !== "" ? report.location : t("checkReports.untitled")}
+      </h1>
+      <p className="text-sm text-muted">{report.isFinished ? t("checkReports.finished") : t("checkReports.inProgress")}</p>
       {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-3">
@@ -74,7 +78,7 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
                   disabled={report.isFinished || savingItemId === item.id}
                   onChange={() => void handleFill(item.id, true, item.comment)}
                 />
-                Pass
+                {t("checkReports.pass")}
               </label>
               <label className="flex items-center gap-1">
                 <input
@@ -84,12 +88,12 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
                   disabled={report.isFinished || savingItemId === item.id}
                   onChange={() => void handleFill(item.id, false, item.comment)}
                 />
-                Fail
+                {t("checkReports.fail")}
               </label>
             </div>
             <input
               defaultValue={item.comment}
-              placeholder="Comment"
+              placeholder={t("checkReports.comment")}
               disabled={report.isFinished}
               onBlur={(e) => {
                 if (e.target.value !== item.comment) void handleFill(item.id, item.passes, e.target.value);
@@ -98,7 +102,7 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
             />
           </li>
         ))}
-        {report.items.length === 0 && <p className="text-muted">No items.</p>}
+        {report.items.length === 0 && <p className="text-muted">{t("checkReports.noItems")}</p>}
       </ul>
 
       {!report.isFinished && (
@@ -108,7 +112,7 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
           disabled={isFinishing}
           className="mt-6 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none"
         >
-          Finish check report
+          {t("checkReports.finishCheckReport")}
         </button>
       )}
     </div>

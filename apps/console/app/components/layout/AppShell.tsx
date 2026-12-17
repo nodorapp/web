@@ -8,20 +8,23 @@ import {
   Users,
 } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { logout } from "../../core/auth/auth";
 import { switchOrganization } from "../../core/organizations/active-org";
 import { meQuery, organizationsQuery } from "../../core/organizations/queries";
+import { LanguageSwitcher } from "../ui/LanguageSwitcher";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
-function navItems(orgId: string) {
+function navItems(orgId: string, t: (key: string) => string) {
   return [
-    { to: `/orgs/${orgId}`, label: "Dashboard", icon: LayoutDashboard, end: true },
-    { to: `/orgs/${orgId}/tickets`, label: "Tickets", icon: Ticket, end: false },
-    { to: `/orgs/${orgId}/checklists`, label: "Checklists", icon: ClipboardList, end: false },
-    { to: `/orgs/${orgId}/members`, label: "Members", icon: Users, end: false },
-    { to: `/orgs/${orgId}/billing`, label: "Billing", icon: CreditCard, end: false },
-    { to: `/orgs/${orgId}/settings`, label: "Settings", icon: Settings, end: false },
+    { to: `/orgs/${orgId}`, label: t("nav.dashboard"), icon: LayoutDashboard, end: true },
+    { to: `/orgs/${orgId}/tickets`, label: t("nav.tickets"), icon: Ticket, end: false },
+    { to: `/orgs/${orgId}/checklists`, label: t("nav.checklists"), icon: ClipboardList, end: false },
+    { to: `/orgs/${orgId}/members`, label: t("nav.members"), icon: Users, end: false },
+    { to: `/orgs/${orgId}/billing`, label: t("nav.billing"), icon: CreditCard, end: false },
+    { to: `/orgs/${orgId}/settings`, label: t("nav.settings"), icon: Settings, end: false },
   ];
 }
 
@@ -35,6 +38,7 @@ function initialsOf(name: string, email: string): string {
 
 export function AppShell({ orgId, children }: { orgId: string; children: React.ReactNode }) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { data: organizations } = useQuery(organizationsQuery());
   const { data: me } = useQuery(meQuery());
   const [isSwitching, setIsSwitching] = useState(false);
@@ -90,7 +94,7 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
         </div>
 
         <nav className="mt-4 flex-1 space-y-0.5 px-3">
-          {navItems(orgId).map(({ to, label, icon: Icon, end }) => (
+          {navItems(orgId, t).map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -106,6 +110,11 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
             </NavLink>
           ))}
         </nav>
+
+        <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
+          <LanguageSwitcher />
+          <ThemeToggle />
+        </div>
 
         <div className="relative border-t border-border p-3">
           <button
@@ -135,7 +144,7 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
                 className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-fg hover:bg-bg"
               >
                 <LogOut className="h-4 w-4" strokeWidth={2} />
-                Sign out
+                {t("common.signOut")}
               </button>
             </div>
           )}

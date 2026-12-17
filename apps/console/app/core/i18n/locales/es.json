@@ -1,0 +1,170 @@
+{
+  "common": {
+    "signOut": "Cerrar sesión",
+    "cancel": "Cancelar",
+    "create": "Crear",
+    "save": "Guardar",
+    "back": "Atrás",
+    "somethingWentWrong": "Algo salió mal.",
+    "remove": "Eliminar",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "role": "Rol",
+    "revoke": "Revocar"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "tickets": "Tickets",
+    "checklists": "Listas de verificación",
+    "members": "Miembros",
+    "billing": "Facturación",
+    "settings": "Configuración"
+  },
+  "theme": {
+    "switchToLight": "Cambiar a tema claro",
+    "switchToDark": "Cambiar a tema oscuro"
+  },
+  "login": {
+    "title": "Inicia sesión en Nodora",
+    "subtitle": "Usa tu cuenta de Google para continuar a la consola.",
+    "signInWithGoogle": "Iniciar sesión con Google",
+    "signingIn": "Iniciando sesión…",
+    "genericError": "Error al iniciar sesión."
+  },
+  "organizations": {
+    "title": "Elige una organización",
+    "newOrganization": "Nueva organización",
+    "name": "Nombre",
+    "noneYet": "Todavía no hay organizaciones."
+  },
+  "dashboard": {
+    "title": "Panel",
+    "subtitle": "Una vista general de todos los proyectos de esta organización.",
+    "newProject": "Nuevo proyecto",
+    "projectName": "Nombre del proyecto",
+    "totalProjects": "Proyectos totales",
+    "active": "Activos",
+    "finished": "Finalizados",
+    "onMap": "En el mapa",
+    "projectLocations": "Ubicaciones de proyectos",
+    "projects": "Proyectos",
+    "noProjectsYet": "Todavía no hay proyectos — crea el primero arriba.",
+    "noLocationsYet": "Aún no se ha confirmado ninguna ubicación de proyecto.",
+    "noLocationsHint": "Las ubicaciones se confirman desde la app móvil en campo.",
+    "columns": {
+      "name": "Nombre",
+      "status": "Estado",
+      "investment": "Inversión",
+      "surfaceArea": "Superficie",
+      "location": "Ubicación"
+    },
+    "viewProject": "Ver proyecto"
+  },
+  "tickets": {
+    "title": "Tickets de soporte",
+    "newTicket": "Nuevo ticket",
+    "titleLabel": "Título",
+    "noTicketsYet": "Aún no hay tickets.",
+    "closed": "Cerrado",
+    "reply": "Respuesta",
+    "send": "Enviar",
+    "closeTicket": "Cerrar ticket",
+    "noMessagesYet": "Aún no hay mensajes."
+  },
+  "checklists": {
+    "title": "Listas de verificación",
+    "description": "Plantillas base a partir de las cuales se crea un informe de verificación — un informe de verificación es una entidad clonada una vez creado, no vinculada a ediciones posteriores realizadas aquí.",
+    "yourTemplates": "Tus plantillas",
+    "noTemplatesYet": "Aún no hay plantillas.",
+    "platformTemplates": "Plantillas de la plataforma",
+    "platformTemplatesHint": "Solo lectura — gestionadas por Nodora, no editables aquí.",
+    "platformTemplateReadOnly": "Plantilla de la plataforma — solo lectura.",
+    "newTemplate": "Nueva plantilla",
+    "norm": "Norma",
+    "normOptional": "Norma (opcional)",
+    "items": "Elementos (uno por línea)",
+    "saveNewVersion": "Guardar (nueva versión)",
+    "archiveTemplate": "Archivar plantilla"
+  },
+  "checkReports": {
+    "title": "Informes de verificación",
+    "description": "Cada uno se clona de una plantilla de lista de verificación en el momento de su creación — las ediciones posteriores a esa plantilla no lo afectan.",
+    "noReportsYet": "Aún no hay informes de verificación.",
+    "noTemplatesAvailable": "Aún no hay plantillas de lista de verificación disponibles —",
+    "createOneFirst": "crea una primero",
+    "newCheckReport": "Nuevo informe de verificación",
+    "template": "Plantilla",
+    "location": "Ubicación",
+    "finished": "Finalizado",
+    "inProgress": "En curso",
+    "pass": "Aprueba",
+    "fail": "Falla",
+    "comment": "Comentario",
+    "finishCheckReport": "Finalizar informe de verificación",
+    "noItems": "Sin elementos.",
+    "untitled": "Informe de verificación"
+  },
+  "members": {
+    "title": "Miembros",
+    "inviteSomeone": "Invitar a alguien",
+    "invite": "Invitar",
+    "pendingInvites": "Invitaciones pendientes"
+  },
+  "orgSettings": {
+    "title": "Configuración de la organización",
+    "taxId": "NIF/CIF",
+    "deleteOrganization": "Eliminar organización"
+  },
+  "projectDetail": {
+    "observations": "Observaciones",
+    "checkReports": "Informes de verificación",
+    "minutes": "Actas",
+    "settings": "Configuración",
+    "finished": "Finalizado",
+    "deleteProject": "Eliminar proyecto",
+    "members": "Miembros",
+    "noMembersYet": "Aún no hay miembros.",
+    "addMember": "Añadir miembro",
+    "selectMember": "Selecciona un miembro de esta organización…",
+    "add": "Añadir"
+  },
+  "billing": {
+    "title": "Facturación",
+    "currentPlan": "Plan actual",
+    "plans": "Planes",
+    "upgradeMonthly": "Mejorar mensual",
+    "upgradeAnnual": "Mejorar anual ({{price}}/año)",
+    "unlimited": "Ilimitado",
+    "cancelsAtPeriodEnd": "se cancela al final del período",
+    "projectsLimit": "{{value}} proyectos",
+    "usersLimit": "{{value}} usuarios",
+    "storageLimit": "{{value}} GB de almacenamiento",
+    "photosLimit": "{{value}} fotos"
+  },
+  "minutes": {
+    "title": "Actas",
+    "newMinute": "Nueva acta",
+    "topic": "Tema",
+    "pointsOneLine": "Puntos (uno por línea)",
+    "participants": "Participantes",
+    "noMinutesYet": "Aún no hay actas.",
+    "noPointsYet": "Sin puntos.",
+    "noParticipantsYet": "Sin participantes.",
+    "finishMinute": "Finalizar acta",
+    "signAsMyself": "Firmar como yo",
+    "finished": "Finalizada",
+    "draft": "Borrador",
+    "signed": "Firmado",
+    "notSigned": "Sin firmar",
+    "points": "Puntos"
+  },
+  "observations": {
+    "title": "Observaciones",
+    "newFieldNote": "Nueva nota de campo",
+    "comment": "Comentario",
+    "noObservationsYet": "Aún no hay observaciones.",
+    "noComment": "(sin comentario)",
+    "hideObservation": "Ocultar observación",
+    "observationNumber": "Observación n.º {{number}}"
+  }
+}

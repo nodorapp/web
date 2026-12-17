@@ -2,15 +2,25 @@
  * Shared design tokens (ADR-0038) — Nodora's real brand palette, not
  * placeholders anymore. These are the same brand colors mobile's
  * AppColors/AppTheme defines (siteBlue, hiVisAmber, fieldGreen, alertRed,
- * iOS-grey neutrals) so a console user and a mobile user recognize the
- * same product — expressed here as web-native tokens (flat palette, no
- * light/dark split yet) rather than copying mobile's screens.
+ * iOS-grey neutrals, plus mobile's "night" variants for dark mode) so a
+ * console user and a mobile user recognize the same product — expressed
+ * here as web-native tokens rather than copying mobile's screens.
  *
- * Declared inside `@theme` (Tailwind v4's CSS-first config) rather than a
- * plain `:root` block, so every `--color-*`/`--radius-*` below becomes a
- * real Tailwind utility (`bg-primary`, `text-muted`, `rounded-lg`, …) in
- * any app that `@import`s this file alongside `tailwindcss` — currently
- * apps/console; apps/marketing can opt in the same way later.
+ * The light values are declared inside `@theme` (Tailwind v4's CSS-first
+ * config), which is how `--color-*`/`--radius-*` become real Tailwind
+ * utilities (`bg-primary`, `text-muted`, `rounded-lg`, …) in any app that
+ * `@import`s this file alongside `tailwindcss` — currently apps/console;
+ * apps/marketing can opt in the same way later.
+ *
+ * Dark mode re-declares the same custom properties under `.dark` as a
+ * plain CSS rule, not inside `@theme` — Tailwind v4 compiles each utility
+ * to reference `var(--color-primary)` rather than inlining the literal
+ * value, so overriding the variable's value for anything inside a `.dark`
+ * ancestor repaints every `bg-primary`/`text-muted`/etc. utility already
+ * in use, with no `dark:`-prefixed variant needed anywhere in component
+ * code. `.dark` is toggled by app/core/theme/theme.ts, not by
+ * `prefers-color-scheme` directly, so a user's explicit choice (not just
+ * their OS setting) can stick.
  */
 @theme {
   --color-bg: #f4f5f7;
@@ -30,6 +40,11 @@
   --color-success-fg: #ffffff;
   --color-warning: #f2a33c;
   --color-warning-fg: #1c1c1e;
+  /* A separate token (not `--color-warning` itself) because the amber
+     accent is used two ways: as the chip background at low opacity
+     (`bg-warning/15`) and as ink that has to stay readable sitting on
+     that chip — the two need independent light/dark values. */
+  --color-warning-ink: #8a5a16;
   --color-danger: #e24c4b;
   --color-danger-fg: #ffffff;
 
@@ -37,4 +52,29 @@
   --radius-md: 0.625rem;
   --radius-lg: 0.875rem;
   --radius-xl: 1rem;
+}
+
+.dark {
+  --color-bg: #000000;
+  --color-surface: #1c1c1e;
+  --color-fg: #f2f2f7;
+  --color-muted: #9a9aa1;
+  --color-border: #38383a;
+
+  --color-primary: #5c8dff;
+  --color-primary-hover: #8fb0ff;
+  --color-primary-fg: #ffffff;
+
+  --color-accent: #ffb454;
+  --color-accent-fg: #1c1c1e;
+
+  --color-success: #4cc185;
+  --color-success-fg: #0a0a0a;
+  --color-warning: #ffb454;
+  --color-warning-fg: #1c1c1e;
+  --color-warning-ink: #ffdfae;
+  --color-danger: #ff6b66;
+  --color-danger-fg: #0a0a0a;
+
+  color-scheme: dark;
 }

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -29,6 +30,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function ProjectDetail({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const { orgId, projectId } = params;
   const { data: project } = useQuery({ ...projectQuery(projectId), initialData: loaderData.project });
   const { data: members } = useQuery({ ...projectMembersQuery(projectId), initialData: loaderData.members });
@@ -61,7 +63,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
       await queryClient.invalidateQueries({ queryKey: projectQuery(projectId).queryKey });
       await queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsSaving(false);
     }
@@ -75,7 +77,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
       await queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey });
       void navigate(`/orgs/${orgId}/projects`, { replace: true });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsDeleting(false);
     }
   }
@@ -94,7 +96,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
       setNewMemberUserId("");
       await refreshMembers();
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsAddingMember(false);
     }
@@ -106,7 +108,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
       await updateProjectMemberRole(projectId, userId, roleId);
       await refreshMembers();
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
@@ -116,7 +118,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
       await removeProjectMember(projectId, userId);
       await refreshMembers();
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
@@ -126,26 +128,26 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}/projects`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{project.name}</h1>
       <nav className="mt-2 flex gap-4">
         <Link to={`/orgs/${orgId}/projects/${projectId}/observations`} className="underline">
-          Observations
+          {t("projectDetail.observations")}
         </Link>
         <Link to={`/orgs/${orgId}/projects/${projectId}/checkreports`} className="underline">
-          Check reports
+          {t("projectDetail.checkReports")}
         </Link>
         <Link to={`/orgs/${orgId}/projects/${projectId}/minutes`} className="underline">
-          Minutes
+          {t("projectDetail.minutes")}
         </Link>
       </nav>
       {error !== null && <p className="text-danger">{error}</p>}
 
-      <h2 className="mt-6 text-lg font-semibold text-fg">Settings</h2>
+      <h2 className="mt-6 text-lg font-semibold text-fg">{t("projectDetail.settings")}</h2>
       <form onSubmit={(e) => void handleSaveSettings(e)} className="mt-2 max-w-sm space-y-3">
         <label className="block">
-          Name
+          {t("common.name")}
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -155,10 +157,10 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={isFinished} onChange={(e) => setIsFinished(e.target.checked)} />
-          Finished
+          {t("projectDetail.finished")}
         </label>
         <button type="submit" disabled={isSaving} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-          Save
+          {t("common.save")}
         </button>
       </form>
       <button
@@ -167,10 +169,10 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
         disabled={isDeleting}
         className="mt-3 text-danger underline disabled:opacity-50"
       >
-        Delete project
+        {t("projectDetail.deleteProject")}
       </button>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">Members</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("projectDetail.members")}</h2>
       <ul className="mt-2 max-w-lg space-y-2">
         {members.map((member) => (
           <li key={member.userId} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2">
@@ -191,24 +193,24 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
                 ))}
               </select>
               <button type="button" onClick={() => void handleRemoveMember(member.userId)} className="text-danger underline">
-                Remove
+                {t("common.remove")}
               </button>
             </div>
           </li>
         ))}
-        {members.length === 0 && <p className="text-muted">No members yet.</p>}
+        {members.length === 0 && <p className="text-muted">{t("projectDetail.noMembersYet")}</p>}
       </ul>
 
       {addableOrgMembers.length > 0 && (
         <form onSubmit={(e) => void handleAddMember(e)} className="mt-4 flex max-w-lg items-end gap-2">
           <label className="flex-1">
-            Add member
+            {t("projectDetail.addMember")}
             <select
               value={newMemberUserId}
               onChange={(e) => setNewMemberUserId(e.target.value)}
               className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
-              <option value="">Select a member of this organization&hellip;</option>
+              <option value="">{t("projectDetail.selectMember")}</option>
               {addableOrgMembers.map((m) => (
                 <option key={m.userId} value={m.userId}>
                   {m.name} ({m.email})
@@ -217,7 +219,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
             </select>
           </label>
           <label>
-            Role
+            {t("common.role")}
             <select
               value={newMemberRoleId}
               onChange={(e) => setNewMemberRoleId(e.target.value)}
@@ -235,7 +237,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
             disabled={isAddingMember || newMemberUserId === ""}
             className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none"
           >
-            Add
+            {t("projectDetail.add")}
           </button>
         </form>
       )}

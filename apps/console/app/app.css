@@ -6,13 +6,14 @@
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
+/* `.dark` on <html> (toggled by core/theme/theme.ts, applied pre-paint by
+   root.tsx's inline script) is what actually switches themes — every
+   color below is a token from @nodora/ui/tokens.css, which re-declares
+   its own --color-* variables under `.dark`, so bg-bg/text-fg repaint on
+   their own with no dark: variant needed here. */
 html,
 body {
-  @apply bg-bg text-fg dark:bg-gray-950;
-
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
-  }
+  @apply bg-bg text-fg;
 }
 
 /* Leaflet's own stylesheet sizes the map by its container, not an
@@ -20,4 +21,25 @@ body {
    0px tall and nothing shows. */
 .leaflet-container {
   font-family: var(--font-sans);
+}
+
+/* Leaflet's popup/zoom-control chrome is static light-themed CSS, so in
+   dark mode it would otherwise float as a bright white box over the dark
+   tile layer — repaint it with the same tokens as everything else. */
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: var(--color-surface);
+  color: var(--color-fg);
+}
+.dark .leaflet-control-zoom a {
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border-color: var(--color-border);
+}
+.dark .leaflet-control-attribution {
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+.dark .leaflet-control-attribution a {
+  color: var(--color-primary);
 }

@@ -1,13 +1,17 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useTranslation } from "react-i18next";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import { Link } from "react-router";
+import { useTheme } from "../../core/theme/use-theme";
 import type { ProjectSummary } from "../../core/projects/projects-api";
 
 // A plain inline-SVG pin via DivIcon, not Leaflet's default raster marker
 // (whose image URLs resolve relative to the page, not the bundle, and
 // 404 under Vite without extra asset-copying config) — this sidesteps
-// that entirely and lets each pin's color carry status at a glance.
+// that entirely and lets each pin's color carry status at a glance. Kept
+// the same hex in both themes: a vivid pin reads fine on either basemap,
+// and status color is the point, not theme-matching.
 function pinIcon(color: string) {
   return L.divIcon({
     className: "",
@@ -24,9 +28,19 @@ function pinIcon(color: string) {
 const activeIcon = pinIcon("#2a5fd9");
 const finishedIcon = pinIcon("#2e9e63");
 
+// Free CARTO basemaps, no API key — "light_all"/"dark_all" match the
+// app's own light/dark theme instead of always showing a bright map
+// inside an otherwise dark UI.
+const tileUrls = {
+  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+};
+
 type LocatedProject = ProjectSummary & { latitude: number; longitude: number };
 
 export function ProjectsMap({ orgId, projects }: { orgId: string; projects: ProjectSummary[] }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
   const located = projects.filter(
     (project): project is LocatedProject => project.latitude !== null && project.longitude !== null,
   );
@@ -34,8 +48,8 @@ export function ProjectsMap({ orgId, projects }: { orgId: string; projects: Proj
   if (located.length === 0) {
     return (
       <div className="flex h-80 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-surface text-center text-sm text-muted">
-        <p>No project locations confirmed yet.</p>
-        <p className="text-xs">Locations are confirmed from the mobile app in the field.</p>
+        <p>{t("dashboard.noLocationsYet")}</p>
+        <p className="text-xs">{t("dashboard.noLocationsHint")}</p>
       </div>
     );
   }
@@ -52,7 +66,7 @@ export function ProjectsMap({ orgId, projects }: { orgId: string; projects: Proj
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          url={tileUrls[theme]}
         />
         {located.map((project) => (
           <Marker
@@ -66,7 +80,7 @@ export function ProjectsMap({ orgId, projects }: { orgId: string; projects: Proj
                 to={`/orgs/${orgId}/projects/${project.id}`}
                 className="text-sm text-primary hover:underline"
               >
-                View project &rarr;
+                {t("dashboard.viewProject")} &rarr;
               </Link>
             </Popup>
           </Marker>

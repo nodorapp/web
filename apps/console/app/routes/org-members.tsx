@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -28,6 +29,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function OrgMembers({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const orgId = params.orgId;
   const { data: members } = useQuery({ ...orgMembersQuery(orgId), initialData: loaderData.members });
   const { data: invites } = useQuery({ ...orgInvitesQuery(orgId), initialData: loaderData.invites });
@@ -51,7 +53,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
       await updateOrgMemberRole(orgId, userId, roleId);
       await refreshMembers();
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
@@ -61,7 +63,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
       await removeOrgMember(orgId, userId);
       await refreshMembers();
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
@@ -75,7 +77,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
       setInviteEmail("");
       await refreshInvites();
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsInviting(false);
     }
@@ -87,16 +89,16 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
       await revokeInvite(orgId, inviteId);
       await refreshInvites();
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Members</h1>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("members.title")}</h1>
       {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
@@ -121,7 +123,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
               </select>
               {!member.isOwner && (
                 <button type="button" onClick={() => void handleRemove(member.userId)} className="text-danger underline">
-                  Remove
+                  {t("common.remove")}
                 </button>
               )}
             </div>
@@ -129,10 +131,10 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
         ))}
       </ul>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">Invite someone</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("members.inviteSomeone")}</h2>
       <form onSubmit={(e) => void handleInvite(e)} className="mt-2 flex max-w-lg items-end gap-2">
         <label className="flex-1">
-          Email
+          {t("common.email")}
           <input
             type="email"
             value={inviteEmail}
@@ -142,7 +144,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
           />
         </label>
         <label>
-          Role
+          {t("common.role")}
           <select
             value={inviteRoleId}
             onChange={(e) => setInviteRoleId(e.target.value)}
@@ -156,19 +158,19 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
           </select>
         </label>
         <button type="submit" disabled={isInviting} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-          Invite
+          {t("members.invite")}
         </button>
       </form>
 
       {invites.length > 0 && (
         <>
-          <h2 className="mt-8 text-lg font-semibold text-fg">Pending invites</h2>
+          <h2 className="mt-8 text-lg font-semibold text-fg">{t("members.pendingInvites")}</h2>
           <ul className="mt-2 max-w-lg space-y-2">
             {invites.map((invite) => (
               <li key={invite.id} className="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-2">
                 {invite.email}
                 <button type="button" onClick={() => void handleRevoke(invite.id)} className="text-danger underline">
-                  Revoke
+                  {t("common.revoke")}
                 </button>
               </li>
             ))}

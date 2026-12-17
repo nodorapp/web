@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -23,6 +24,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function MinutesList({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const { orgId, projectId } = params;
   const { data: minutes } = useQuery({ ...minutesQuery(projectId), initialData: loaderData.minutes });
   const { data: members } = useQuery({ ...projectMembersQuery(projectId), initialData: loaderData.members });
@@ -56,7 +58,7 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
       setParticipantIds([]);
       await queryClient.invalidateQueries({ queryKey: minutesQuery(projectId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -65,9 +67,9 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}/projects/${projectId}`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Minutes</h1>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("minutes.title")}</h1>
       {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
@@ -76,16 +78,16 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
             <Link to={`/orgs/${orgId}/projects/${projectId}/minutes/${minute.id}`} className="underline">
               {minute.topic}
             </Link>
-            {minute.isFinished && <span className="ml-2 text-sm text-muted">Finished</span>}
+            {minute.isFinished && <span className="ml-2 text-sm text-muted">{t("minutes.finished")}</span>}
           </li>
         ))}
-        {minutes.length === 0 && <p className="text-muted">No minutes yet.</p>}
+        {minutes.length === 0 && <p className="text-muted">{t("minutes.noMinutesYet")}</p>}
       </ul>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">New minute</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("minutes.newMinute")}</h2>
       <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
         <label className="block">
-          Topic
+          {t("minutes.topic")}
           <input
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
@@ -94,7 +96,7 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
           />
         </label>
         <label className="block">
-          Points (one per line)
+          {t("minutes.pointsOneLine")}
           <textarea
             value={pointsText}
             onChange={(e) => setPointsText(e.target.value)}
@@ -103,7 +105,7 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
           />
         </label>
         <fieldset className="block">
-          <legend>Participants</legend>
+          <legend>{t("minutes.participants")}</legend>
           {members.map((member) => (
             <label key={member.userId} className="mt-1 flex items-center gap-2">
               <input
@@ -116,7 +118,7 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
           ))}
         </fieldset>
         <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-          Create
+          {t("common.create")}
         </button>
       </form>
     </div>

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -22,6 +23,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function TicketDetail({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const { orgId, ticketId } = params;
   const { data: ticket } = useQuery({ ...ticketQuery(ticketId), initialData: loaderData.ticket });
   const { data: messages } = useQuery({ ...ticketMessagesQuery(ticketId), initialData: loaderData.messages });
@@ -41,7 +43,7 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
       setReply("");
       await queryClient.invalidateQueries({ queryKey: ticketMessagesQuery(ticketId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsSending(false);
     }
@@ -55,7 +57,7 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
       await queryClient.invalidateQueries({ queryKey: ticketQuery(ticketId).queryKey });
       await queryClient.invalidateQueries({ queryKey: ticketsQuery(orgId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsClosing(false);
     }
@@ -64,15 +66,15 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}/tickets`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight text-fg">{ticket.title}</h1>
         {ticket.isClosed ? (
-          <span className="text-sm text-muted">Closed</span>
+          <span className="text-sm text-muted">{t("tickets.closed")}</span>
         ) : (
           <button type="button" onClick={() => void handleClose()} disabled={isClosing} className="text-sm underline disabled:opacity-50">
-            Close ticket
+            {t("tickets.closeTicket")}
           </button>
         )}
       </div>
@@ -84,13 +86,13 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
             {message.message}
           </li>
         ))}
-        {messages.length === 0 && <p className="text-muted">No messages yet.</p>}
+        {messages.length === 0 && <p className="text-muted">{t("tickets.noMessagesYet")}</p>}
       </ul>
 
       {!ticket.isClosed && (
         <form onSubmit={(e) => void handleSend(e)} className="mt-4 flex max-w-lg items-end gap-2">
           <label className="flex-1">
-            Reply
+            {t("tickets.reply")}
             <textarea
               value={reply}
               onChange={(e) => setReply(e.target.value)}
@@ -99,7 +101,7 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
             />
           </label>
           <button type="submit" disabled={isSending} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-            Send
+            {t("tickets.send")}
           </button>
         </form>
       )}

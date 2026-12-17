@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { LanguageSwitcher } from "../components/ui/LanguageSwitcher";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { switchOrganization } from "../core/organizations/active-org";
@@ -23,6 +26,7 @@ export function clientLoader() {
 // there's no current organization yet and as the full list; settings land
 // on their own page per org (routes/org-settings.tsx).
 export default function Organizations({ loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const { data: organizations } = useQuery({ ...organizationsQuery(), initialData: loaderData });
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +41,7 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
       await switchOrganization(id);
       void navigate(`/orgs/${id}`);
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setSwitchingId(null);
     }
   }
@@ -51,19 +55,24 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
       await queryClient.invalidateQueries({ queryKey: organizationsQuery().queryKey });
       await selectOrganization(org.id);
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsCreating(false);
     }
   }
 
   return (
-    <main className="flex min-h-screen items-start justify-center bg-bg p-4 py-16">
+    <main className="relative flex min-h-screen items-start justify-center bg-bg p-4 py-16">
+      <div className="absolute right-4 top-4 flex items-center gap-2">
+        <LanguageSwitcher />
+        <ThemeToggle />
+      </div>
+
       <div className="w-full max-w-sm">
         <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-base font-bold text-white">
           N
         </div>
         <h1 className="mt-4 text-center text-xl font-semibold tracking-tight text-fg">
-          Choose an organization
+          {t("organizations.title")}
         </h1>
         {error !== null && <p className="mt-2 text-center text-sm text-danger">{error}</p>}
 
@@ -88,9 +97,9 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
           onSubmit={(e) => void handleCreate(e)}
           className="mt-6 rounded-xl border border-border bg-surface p-5 shadow-sm"
         >
-          <h2 className="text-sm font-semibold text-fg">New organization</h2>
+          <h2 className="text-sm font-semibold text-fg">{t("organizations.newOrganization")}</h2>
           <label className="mt-3 block text-sm">
-            <span className="text-muted">Name</span>
+            <span className="text-muted">{t("organizations.name")}</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -103,7 +112,7 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
             disabled={isCreating}
             className="mt-3 w-full rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none"
           >
-            Create
+            {t("common.create")}
           </button>
         </form>
       </div>

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { requireAuth } from "../core/auth/guards";
 import { checklistTemplateQuery, checklistTemplatesQuery } from "../core/checklists/queries";
@@ -18,6 +19,7 @@ export function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function ChecklistTemplateDetail({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const { orgId, templateId } = params;
   const { data: template } = useQuery({ ...checklistTemplateQuery(templateId), initialData: loaderData });
   const navigate = useNavigate();
@@ -42,7 +44,7 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
       await queryClient.invalidateQueries({ queryKey: checklistTemplatesQuery(orgId).queryKey });
       void navigate(`/orgs/${orgId}/checklists/${updated.id}`, { replace: true });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsSaving(false);
     }
   }
@@ -55,7 +57,7 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
       await queryClient.invalidateQueries({ queryKey: checklistTemplatesQuery(orgId).queryKey });
       void navigate(`/orgs/${orgId}/checklists`, { replace: true });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsArchiving(false);
     }
   }
@@ -63,15 +65,15 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
   return (
     <div className="p-8">
       <Link to={`/orgs/${orgId}/checklists`} className="underline">
-        &larr; Back
+        &larr; {t("common.back")}
       </Link>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{template.name}</h1>
-      {template.isMaster && <p className="text-sm text-muted">Platform template — read-only.</p>}
+      {template.isMaster && <p className="text-sm text-muted">{t("checklists.platformTemplateReadOnly")}</p>}
       {error !== null && <p className="text-danger">{error}</p>}
 
       <form onSubmit={(e) => void handleSave(e)} className="mt-4 max-w-sm space-y-3">
         <label className="block">
-          Name
+          {t("common.name")}
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -81,7 +83,7 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
           />
         </label>
         <label className="block">
-          Norm
+          {t("checklists.norm")}
           <input
             value={norm}
             onChange={(e) => setNorm(e.target.value)}
@@ -90,7 +92,7 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
           />
         </label>
         <label className="block">
-          Items (one per line)
+          {t("checklists.items")}
           <textarea
             value={itemsText}
             onChange={(e) => setItemsText(e.target.value)}
@@ -101,7 +103,7 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
         </label>
         {isEditable && (
           <button type="submit" disabled={isSaving} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-            Save (new version)
+            {t("checklists.saveNewVersion")}
           </button>
         )}
       </form>
@@ -113,7 +115,7 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
           disabled={isArchiving}
           className="mt-4 text-danger underline disabled:opacity-50"
         >
-          Archive template
+          {t("checklists.archiveTemplate")}
         </button>
       )}
     </div>

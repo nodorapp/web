@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Building2, CheckCircle2, MapPin, Plus, TrendingUp } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
@@ -34,6 +35,7 @@ function formatArea(area: number | null): string {
 // every project with a confirmed location, and the full projects table,
 // replacing what used to be a bare link list.
 export default function OrgDashboard({ params, loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation();
   const orgId = params.orgId;
   const { data: projects } = useQuery({ ...projectsQuery(orgId), initialData: loaderData });
   const [isCreating, setIsCreating] = useState(false);
@@ -56,7 +58,7 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
       setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : "Something went wrong.");
+      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -66,23 +68,23 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
     <div className="p-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-fg">Dashboard</h1>
-          <p className="mt-0.5 text-sm text-muted">An overview of every project in this organization.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-fg">{t("dashboard.title")}</h1>
+          <p className="mt-0.5 text-sm text-muted">{t("dashboard.subtitle")}</p>
         </div>
         <Button onClick={() => setIsFormOpen((open) => !open)}>
           <Plus className="h-4 w-4" strokeWidth={2} />
-          New project
+          {t("dashboard.newProject")}
         </Button>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total projects" value={String(total)} icon={Building2} tone="neutral" />
-        <StatCard label="Active" value={String(active)} icon={TrendingUp} tone="primary" />
-        <StatCard label="Finished" value={String(finished)} icon={CheckCircle2} tone="success" />
-        <StatCard label="On map" value={`${located} / ${total}`} icon={MapPin} tone="warning" />
+        <StatCard label={t("dashboard.totalProjects")} value={String(total)} icon={Building2} tone="neutral" />
+        <StatCard label={t("dashboard.active")} value={String(active)} icon={TrendingUp} tone="primary" />
+        <StatCard label={t("dashboard.finished")} value={String(finished)} icon={CheckCircle2} tone="success" />
+        <StatCard label={t("dashboard.onMap")} value={`${located} / ${total}`} icon={MapPin} tone="warning" />
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">Project locations</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("dashboard.projectLocations")}</h2>
       <div className="mt-3">
         <ProjectsMap orgId={orgId} projects={projects} />
       </div>
@@ -93,7 +95,7 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
           className="mt-6 flex items-end gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
         >
           <label className="flex-1 text-sm">
-            <span className="font-medium text-fg">Project name</span>
+            <span className="font-medium text-fg">{t("dashboard.projectName")}</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -103,28 +105,28 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
             />
           </label>
           <Button type="submit" disabled={isCreating}>
-            Create
+            {t("common.create")}
           </Button>
           <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
         </form>
       )}
       {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <h2 className="mt-8 text-lg font-semibold text-fg">Projects</h2>
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("dashboard.projects")}</h2>
       <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
         {projects.length === 0 ? (
-          <p className="p-6 text-center text-sm text-muted">No projects yet — create the first one above.</p>
+          <p className="p-6 text-center text-sm text-muted">{t("dashboard.noProjectsYet")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Investment</th>
-                <th className="px-4 py-3 font-medium">Surface area</th>
-                <th className="px-4 py-3 font-medium">Location</th>
+                <th className="px-4 py-3 font-medium">{t("dashboard.columns.name")}</th>
+                <th className="px-4 py-3 font-medium">{t("dashboard.columns.status")}</th>
+                <th className="px-4 py-3 font-medium">{t("dashboard.columns.investment")}</th>
+                <th className="px-4 py-3 font-medium">{t("dashboard.columns.surfaceArea")}</th>
+                <th className="px-4 py-3 font-medium">{t("dashboard.columns.location")}</th>
               </tr>
             </thead>
             <tbody>
@@ -140,9 +142,9 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
                   </td>
                   <td className="px-4 py-3">
                     {project.isFinished ? (
-                      <Badge variant="success">Finished</Badge>
+                      <Badge variant="success">{t("dashboard.finished")}</Badge>
                     ) : (
-                      <Badge variant="primary">Active</Badge>
+                      <Badge variant="primary">{t("dashboard.active")}</Badge>
                     )}
                   </td>
                   <td className="px-4 py-3 text-muted">{formatAmount(project.investmentAmount)}</td>
