@@ -9,7 +9,7 @@ import { ProjectsMap } from "../components/projects/ProjectsMap";
 import { StatCard } from "../components/ui/StatCard";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { createProject } from "../core/projects/projects-api";
-import { projectsQuery } from "../core/projects/queries";
+import { projectCategoriesQuery, projectsQuery } from "../core/projects/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/org-dashboard";
 
@@ -38,9 +38,11 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
   const { t } = useTranslation();
   const orgId = params.orgId;
   const { data: projects } = useQuery({ ...projectsQuery(orgId), initialData: loaderData });
+  const { data: categories } = useQuery(projectCategoriesQuery());
   const [isCreating, setIsCreating] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [name, setName] = useState("");
+  const [categoryId, setCategoryId] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const total = projects.length;
@@ -53,8 +55,9 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
     setIsCreating(true);
     setError(null);
     try {
-      await createProject(orgId, { name });
+      await createProject(orgId, { name, categoryId: categoryId === "" ? null : categoryId });
       setName("");
+      setCategoryId("");
       setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey });
     } catch (err: unknown) {
@@ -108,6 +111,21 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
                   autoFocus
                   className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
+              </label>
+              <label className="text-sm">
+                <span className="font-medium text-fg">{t("projectDetail.category")}</span>
+                <select
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                >
+                  <option value="">{t("projectDetail.noCategory")}</option>
+                  {categories?.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
               </label>
               <Button type="submit" disabled={isCreating}>
                 {t("common.create")}

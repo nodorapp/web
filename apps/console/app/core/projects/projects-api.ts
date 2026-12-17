@@ -25,6 +25,7 @@ export interface ProjectSummary {
   surfaceArea: number | null;
   startedAt: string | null;
   finishedAt: string | null;
+  categoryId: string | null;
   isFinished: boolean;
 }
 
@@ -49,6 +50,7 @@ interface ProjectResponse {
   surface_area?: number;
   started_at?: string;
   finished_at?: string;
+  category_id?: string;
   is_finished: boolean;
 }
 
@@ -75,6 +77,7 @@ function toProject(data: ProjectResponse): ProjectSummary {
     surfaceArea: data.surface_area ?? null,
     startedAt: data.started_at ?? null,
     finishedAt: data.finished_at ?? null,
+    categoryId: data.category_id ?? null,
     isFinished: data.is_finished,
   };
 }
@@ -90,12 +93,12 @@ export async function getProject(projectId: string): Promise<ProjectSummary> {
 
 export async function createProject(
   organizationId: string,
-  fields: { name: string },
+  fields: { name: string; categoryId?: string | null },
 ): Promise<ProjectSummary> {
   return toProject(
     await apiFetch<ProjectResponse>(`/organizations/${organizationId}/projects`, {
       method: "POST",
-      body: { name: fields.name },
+      body: { name: fields.name, category_id: fields.categoryId ?? null },
     }),
   );
 }
@@ -119,6 +122,7 @@ export async function updateProject(
     surfaceArea: number | null;
     startedAt: string | null;
     finishedAt: string | null;
+    categoryId: string | null;
   },
 ): Promise<ProjectSummary> {
   return toProject(
@@ -132,6 +136,7 @@ export async function updateProject(
         surface_area: fields.surfaceArea,
         started_at: fields.startedAt,
         finished_at: fields.finishedAt,
+        category_id: fields.categoryId,
       },
     }),
   );

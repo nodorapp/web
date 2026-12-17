@@ -20,6 +20,7 @@ function profile(overrides: Partial<Profile> = {}): Profile {
     avatarUrl: "",
     currentOrganizationId: "org-1",
     timezone: "",
+    isPlatformAdmin: false,
     ...overrides,
   };
 }

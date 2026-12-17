@@ -23,6 +23,7 @@ import { deleteProject, type ProjectAddress, updateProject } from "../core/proje
 import { addProgressSnapshot } from "../core/projects/progress-api";
 import {
   assignableProjectRolesQuery,
+  projectCategoriesQuery,
   projectMembersQuery,
   projectProgressQuery,
   projectQuery,
@@ -61,6 +62,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   const { data: members } = useQuery({ ...projectMembersQuery(projectId), initialData: loaderData.members });
   const { data: roles } = useQuery({ ...assignableProjectRolesQuery(projectId), initialData: loaderData.roles });
   const { data: progress } = useQuery({ ...projectProgressQuery(projectId), initialData: loaderData.progress });
+  const { data: categories } = useQuery(projectCategoriesQuery());
   // The org's own members are the only pool this console can pick a new
   // project member from — there's no user directory/search endpoint, and
   // linking an external organization (ADR-0030) isn't built in this phase.
@@ -74,6 +76,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   const [surfaceArea, setSurfaceArea] = useState(project.surfaceArea?.toString() ?? "");
   const [startedAt, setStartedAt] = useState(project.startedAt ?? "");
   const [finishedAt, setFinishedAt] = useState(project.finishedAt ?? "");
+  const [categoryId, setCategoryId] = useState(project.categoryId ?? "");
   const [newMemberUserId, setNewMemberUserId] = useState("");
   const [newMemberRoleId, setNewMemberRoleId] = useState(roles[0]?.id ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -103,6 +106,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
         surfaceArea: surfaceArea.trim() === "" ? null : Number(surfaceArea),
         startedAt: startedAt === "" ? null : startedAt,
         finishedAt: finishedAt === "" ? null : finishedAt,
+        categoryId: categoryId === "" ? null : categoryId,
       });
       await queryClient.invalidateQueries({ queryKey: projectQuery(projectId).queryKey });
       await queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey });
@@ -300,6 +304,21 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={isFinished} onChange={(e) => setIsFinished(e.target.checked)} />
               {t("projectDetail.finished")}
+            </label>
+            <label className="block text-sm">
+              <span className="font-medium text-fg">{t("projectDetail.category")}</span>
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              >
+                <option value="">{t("projectDetail.noCategory")}</option>
+                {categories?.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
 

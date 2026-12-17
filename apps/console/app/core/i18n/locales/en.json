@@ -22,7 +22,9 @@
     "checklists": "Checklists",
     "members": "Members",
     "billing": "Billing",
-    "settings": "Settings"
+    "settings": "Settings",
+    "platformAdmin": "Platform admin",
+    "projectCategories": "Project categories"
   },
   "theme": {
     "switchToLight": "Switch to light theme",
@@ -138,6 +140,8 @@
     "checkReports": "Check reports",
     "minutes": "Minutes",
     "documents": "Documents",
+    "category": "Category",
+    "noCategory": "No category",
     "settings": "Settings",
     "finished": "Finished",
     "deleteProject": "Delete project",
@@ -237,6 +241,14 @@
     "platformHint": "Using the platform's default list. Add your own below to replace it with one tailored to your organization.",
     "ownHint": "Your organization's own list — it fully replaces the platform defaults.",
     "newLabel": "New classification"
+  },
+  "platformAdmin": {
+    "forbidden": "You need platform-admin access to manage this.",
+    "projectCategories": {
+      "title": "Project categories",
+      "hint": "Shared by every organization — used to tag a project's type (construction, mining, roads, ...) for platform-wide statistics.",
+      "newLabel": "New category"
+    }
   },
   "documents": {
     "title": "Documents",

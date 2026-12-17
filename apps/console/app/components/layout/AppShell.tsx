@@ -7,6 +7,8 @@ import {
   LogOut,
   Menu,
   Settings,
+  Shield,
+  Tag,
   Ticket,
   Users,
   X,
@@ -195,6 +197,29 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
             </NavLink>
           ))}
         </nav>
+
+        {me?.isPlatformAdmin === true && (
+          <div className="border-t border-border px-3 py-2">
+            <p className="flex items-center gap-1.5 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
+              <Shield className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+              {t("nav.platformAdmin")}
+            </p>
+            <div className="mt-1 space-y-0.5">
+              <NavLink
+                to={`/orgs/${orgId}/project-categories`}
+                onClick={() => setIsSidebarOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors ${
+                    isActive ? "bg-primary/10 text-primary" : "text-muted hover:bg-bg hover:text-fg"
+                  }`
+                }
+              >
+                <Tag className="h-4 w-4" strokeWidth={2} />
+                {t("nav.projectCategories")}
+              </NavLink>
+            </div>
+          </div>
+        )}
 
         <div className="border-t border-border px-3 py-2">
           <TimezoneSwitcher className="w-full" />

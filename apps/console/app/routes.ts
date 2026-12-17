@@ -29,6 +29,13 @@ export default [
     // reason checklist_templates gets one instead of living in org
     // settings, reached by a link from the Observations screen.
     route("orgs/:orgId/observation-classifications", "routes/observation-classifications-list.tsx"),
+    // Platform-wide, not org-scoped data (every organization shares the
+    // same category list) — still nested here so it gets the shared
+    // AppShell chrome, the same reason observation-classifications above
+    // does even though its platform-default tier isn't org-scoped either.
+    // Reachable only from the sidebar's platform-admin nav entry; the page
+    // itself and every write it makes are still re-checked server-side.
+    route("orgs/:orgId/project-categories", "routes/project-categories-list.tsx"),
     // A project's own tab bar (Overview/Observations/Check reports/Minutes),
     // rendered once by project-layout.tsx instead of each of these routes
     // wiring its own "back to project" link and nav.

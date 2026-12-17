@@ -22,7 +22,9 @@
     "checklists": "Listas de verificação",
     "members": "Membros",
     "billing": "Faturamento",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "platformAdmin": "Administração da plataforma",
+    "projectCategories": "Categorias de projeto"
   },
   "theme": {
     "switchToLight": "Mudar para tema claro",
@@ -138,6 +140,8 @@
     "checkReports": "Relatórios de verificação",
     "minutes": "Atas",
     "documents": "Documentos",
+    "category": "Categoria",
+    "noCategory": "Sem categoria",
     "settings": "Configurações",
     "finished": "Concluído",
     "deleteProject": "Excluir projeto",
@@ -237,6 +241,14 @@
     "platformHint": "Está em uso a lista padrão da plataforma. Adicione a sua abaixo para substituí-la por uma própria da sua organização.",
     "ownHint": "A lista própria da sua organização — substitui por completo a da plataforma.",
     "newLabel": "Nova classificação"
+  },
+  "platformAdmin": {
+    "forbidden": "Você precisa de acesso de administrador da plataforma para gerenciar isso.",
+    "projectCategories": {
+      "title": "Categorias de projeto",
+      "hint": "Compartilhadas por todas as organizações — usadas para marcar o tipo de projeto (construção, mineração, rodovias, ...) para estatísticas em nível de plataforma.",
+      "newLabel": "Nova categoria"
+    }
   },
   "documents": {
     "title": "Documentos",

@@ -10,6 +10,8 @@ export interface Profile {
   currentOrganizationId: string | null;
   /** IANA zone name (ADR-0041), or "" when unset — callers fall back to the browser's own zone. */
   timezone: string;
+  /** UX signal only (show/hide the platform-admin nav) — the API re-checks this on every admin request. */
+  isPlatformAdmin: boolean;
 }
 
 interface ProfileResponse {
@@ -20,6 +22,7 @@ interface ProfileResponse {
   avatar_url: string;
   current_organization_id: string;
   timezone: string;
+  is_platform_admin: boolean;
 }
 
 function toProfile(data: ProfileResponse): Profile {
@@ -31,6 +34,7 @@ function toProfile(data: ProfileResponse): Profile {
     avatarUrl: data.avatar_url,
     currentOrganizationId: data.current_organization_id === "" ? null : data.current_organization_id,
     timezone: data.timezone,
+    isPlatformAdmin: data.is_platform_admin,
   };
 }
 
