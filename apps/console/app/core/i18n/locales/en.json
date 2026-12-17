@@ -144,7 +144,21 @@
     "addMember": "Add member",
     "selectMember": "Select a member of this organization…",
     "add": "Add",
-    "overview": "Overview"
+    "overview": "Overview",
+    "address": "Address",
+    "street": "Street",
+    "city": "City",
+    "state": "State / province",
+    "postalCode": "Postal code",
+    "country": "Country",
+    "investmentAmount": "Investment amount",
+    "surfaceArea": "Surface area",
+    "startedAt": "Started on",
+    "finishedAt": "Finished on",
+    "location": "Location",
+    "locationConfirmedAt": "Confirmed on-site {{date}}",
+    "locationNotConfirmed": "Not confirmed yet.",
+    "locationReadOnlyHint": "Set only by the mobile app when someone is physically at the project site — not editable here."
   },
   "billing": {
     "title": "Billing",

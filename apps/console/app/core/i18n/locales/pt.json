@@ -144,7 +144,21 @@
     "addMember": "Adicionar membro",
     "selectMember": "Selecione um membro desta organização…",
     "add": "Adicionar",
-    "overview": "Visão geral"
+    "overview": "Visão geral",
+    "address": "Endereço",
+    "street": "Rua",
+    "city": "Cidade",
+    "state": "Estado / província",
+    "postalCode": "CEP",
+    "country": "País",
+    "investmentAmount": "Valor do investimento",
+    "surfaceArea": "Área de superfície",
+    "startedAt": "Data de início",
+    "finishedAt": "Data de conclusão",
+    "location": "Localização",
+    "locationConfirmedAt": "Confirmada no local em {{date}}",
+    "locationNotConfirmed": "Ainda não confirmada.",
+    "locationReadOnlyHint": "Definido apenas pelo aplicativo móvel quando alguém está fisicamente no local do projeto — não editável aqui."
   },
   "billing": {
     "title": "Faturamento",

@@ -1,24 +1,54 @@
 import { apiFetch } from "../http/client";
 
+export interface ProjectAddress {
+  street: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+}
+
 export interface ProjectSummary {
   id: string;
   organizationId: string;
   name: string;
+  address: ProjectAddress | null;
+  // Set only by the mobile app confirming it's physically at the project
+  // site (ADR: proof of real work, the same pattern observations'
+  // created_from/geolocation tagging uses) — never editable from the
+  // console, which is why updateProject's fields never name these.
   latitude: number | null;
   longitude: number | null;
+  locationRecordedAt: string | null;
+  locationRecordedBy: string | null;
   investmentAmount: number | null;
   surfaceArea: number | null;
+  startedAt: string | null;
+  finishedAt: string | null;
   isFinished: boolean;
+}
+
+interface AddressResponse {
+  street?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  country?: string;
 }
 
 interface ProjectResponse {
   id: string;
   organization_id: string;
   name: string;
+  address?: AddressResponse;
   latitude?: number;
   longitude?: number;
+  location_recorded_at?: string;
+  location_recorded_by?: string;
   investment_amount?: number;
   surface_area?: number;
+  started_at?: string;
+  finished_at?: string;
   is_finished: boolean;
 }
 
@@ -27,10 +57,24 @@ function toProject(data: ProjectResponse): ProjectSummary {
     id: data.id,
     organizationId: data.organization_id,
     name: data.name,
+    address:
+      data.address !== undefined
+        ? {
+            street: data.address.street ?? "",
+            city: data.address.city ?? "",
+            state: data.address.state ?? "",
+            postalCode: data.address.postal_code ?? "",
+            country: data.address.country ?? "",
+          }
+        : null,
     latitude: data.latitude ?? null,
     longitude: data.longitude ?? null,
+    locationRecordedAt: data.location_recorded_at ?? null,
+    locationRecordedBy: data.location_recorded_by ?? null,
     investmentAmount: data.investment_amount ?? null,
     surfaceArea: data.surface_area ?? null,
+    startedAt: data.started_at ?? null,
+    finishedAt: data.finished_at ?? null,
     isFinished: data.is_finished,
   };
 }
@@ -57,29 +101,37 @@ export async function createProject(
 }
 
 /**
- * `PATCH /projects/{id}` replaces the whole record (it has no PATCH-style
- * partial-update semantics), so this always resends every field — the
- * caller passes a full `ProjectSummary` (typically the one just read) and
- * only `name`/`isFinished` are meant to actually change in this phase's
- * UI. Same workaround as `updateMyProfile` (ADR-0037), for the same
- * reason: resending unrelated fields unchanged beats the console
- * silently nulling out location/investment data the mobile field app
- * captured.
+ * `PATCH /projects/{id}` only writes the columns this body actually names
+ * (ADR fix: it used to replace the whole record, silently wiping address/
+ * dates on every call) — so this sends exactly the fields the overview
+ * form edits, and deliberately never includes `latitude`/`longitude`:
+ * those are mobile-only (location confirmation is proof the project was
+ * physically visited), and omitting the keys entirely is what keeps the
+ * API from touching them.
  */
 export async function updateProject(
   projectId: string,
-  fields: ProjectSummary,
+  fields: {
+    name: string;
+    isFinished: boolean;
+    address: ProjectAddress | null;
+    investmentAmount: number | null;
+    surfaceArea: number | null;
+    startedAt: string | null;
+    finishedAt: string | null;
+  },
 ): Promise<ProjectSummary> {
   return toProject(
     await apiFetch<ProjectResponse>(`/projects/${projectId}`, {
       method: "PATCH",
       body: {
         name: fields.name,
-        latitude: fields.latitude,
-        longitude: fields.longitude,
+        is_finished: fields.isFinished,
+        address: fields.address !== null ? { street: fields.address.street, city: fields.address.city, state: fields.address.state, postal_code: fields.address.postalCode, country: fields.address.country } : null,
         investment_amount: fields.investmentAmount,
         surface_area: fields.surfaceArea,
-        is_finished: fields.isFinished,
+        started_at: fields.startedAt,
+        finished_at: fields.finishedAt,
       },
     }),
   );

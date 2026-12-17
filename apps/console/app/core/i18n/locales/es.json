@@ -144,7 +144,21 @@
     "addMember": "Añadir miembro",
     "selectMember": "Selecciona un miembro de esta organización…",
     "add": "Añadir",
-    "overview": "Resumen"
+    "overview": "Resumen",
+    "address": "Dirección",
+    "street": "Calle",
+    "city": "Ciudad",
+    "state": "Estado / provincia",
+    "postalCode": "Código postal",
+    "country": "País",
+    "investmentAmount": "Monto de inversión",
+    "surfaceArea": "Superficie",
+    "startedAt": "Fecha de inicio",
+    "finishedAt": "Fecha de finalización",
+    "location": "Ubicación",
+    "locationConfirmedAt": "Confirmada en sitio el {{date}}",
+    "locationNotConfirmed": "Aún no confirmada.",
+    "locationReadOnlyHint": "Solo se establece desde la app móvil cuando alguien está físicamente en el sitio del proyecto — no editable aquí."
   },
   "billing": {
     "title": "Facturación",
