@@ -6,9 +6,15 @@ export interface Observation {
   sequenceNumber: number;
   kind: string;
   comment: string;
-  classification: number | null;
+  classificationId: string | null;
+  latitude: number | null;
+  longitude: number | null;
   status: string;
   isHidden: boolean;
+  /** "web" or "mobile" — which client created it, the signal an org/project
+   * admin uses to tell a desk entry from real field work (mobile ones also
+   * carry latitude/longitude; see ObservationDetail). */
+  createdFrom: string;
 }
 
 interface ObservationResponse {
@@ -17,9 +23,12 @@ interface ObservationResponse {
   sequence_number: number;
   kind: string;
   comment?: string;
-  classification?: number;
+  classification_id?: string;
+  latitude?: number;
+  longitude?: number;
   status: string;
   is_hidden: boolean;
+  created_from: string;
 }
 
 function toObservation(data: ObservationResponse): Observation {
@@ -29,9 +38,12 @@ function toObservation(data: ObservationResponse): Observation {
     sequenceNumber: data.sequence_number,
     kind: data.kind,
     comment: data.comment ?? "",
-    classification: data.classification ?? null,
+    classificationId: data.classification_id ?? null,
+    latitude: data.latitude ?? null,
+    longitude: data.longitude ?? null,
     status: data.status,
     isHidden: data.is_hidden,
+    createdFrom: data.created_from,
   };
 }
 
@@ -46,21 +58,33 @@ export async function getObservation(observationId: string): Promise<Observation
 
 export async function createObservation(
   projectId: string,
-  fields: { kind: string; comment: string },
+  fields: { kind: string; comment: string; classificationId: string | null },
 ): Promise<Observation> {
   return toObservation(
     await apiFetch<ObservationResponse>(`/projects/${projectId}/observations`, {
       method: "POST",
-      body: { kind: fields.kind, comment: fields.comment },
+      // created_from is always "web" here — an observation created through
+      // this console was, by definition, not created on mobile (ADR for
+      // observation classifications/created_from: it's the "proof of real
+      // field work" signal for org/project admins, never caller-chosen).
+      body: {
+        kind: fields.kind,
+        comment: fields.comment,
+        classification_id: fields.classificationId,
+        created_from: "web",
+      },
     }),
   );
 }
 
-export async function updateObservation(observationId: string, comment: string): Promise<Observation> {
+export async function updateObservation(
+  observationId: string,
+  fields: { comment: string; classificationId: string | null },
+): Promise<Observation> {
   return toObservation(
     await apiFetch<ObservationResponse>(`/observations/${observationId}`, {
       method: "PATCH",
-      body: { comment },
+      body: { comment: fields.comment, classification_id: fields.classificationId },
     }),
   );
 }

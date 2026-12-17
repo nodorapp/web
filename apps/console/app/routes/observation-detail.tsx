@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
+import { Globe, MapPin, Smartphone } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { hideObservation, updateObservation } from "../core/observations/observations-api";
-import { observationQuery, observationsQuery } from "../core/observations/queries";
+import { observationClassificationsQuery, observationQuery, observationsQuery } from "../core/observations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/observation-detail";
 
@@ -13,18 +16,27 @@ export function meta(_: Route.MetaArgs) {
   return [{ title: "Observation — Nodora Console" }];
 }
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  return queryClient.ensureQueryData(observationQuery(params.observationId));
+  const [observation, classifications] = await Promise.all([
+    queryClient.ensureQueryData(observationQuery(params.observationId)),
+    queryClient.ensureQueryData(observationClassificationsQuery(params.orgId)),
+  ]);
+  return { observation, classifications };
 }
 
 export default function ObservationDetail({ params, loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
   const { orgId, projectId, observationId } = params;
-  const { data: observation } = useQuery({ ...observationQuery(observationId), initialData: loaderData });
+  const { data: observation } = useQuery({ ...observationQuery(observationId), initialData: loaderData.observation });
+  const { data: classifications } = useQuery({
+    ...observationClassificationsQuery(orgId),
+    initialData: loaderData.classifications,
+  });
   const navigate = useNavigate();
 
   const [comment, setComment] = useState(observation.comment);
+  const [classificationId, setClassificationId] = useState(observation.classificationId ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isHiding, setIsHiding] = useState(false);
@@ -34,7 +46,10 @@ export default function ObservationDetail({ params, loaderData }: Route.Componen
     setIsSaving(true);
     setError(null);
     try {
-      await updateObservation(observationId, comment);
+      await updateObservation(observationId, {
+        comment,
+        classificationId: classificationId !== "" ? classificationId : null,
+      });
       await queryClient.invalidateQueries({ queryKey: observationQuery(observationId).queryKey });
     } catch (err: unknown) {
       setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
@@ -58,17 +73,44 @@ export default function ObservationDetail({ params, loaderData }: Route.Componen
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-fg">
-        {t("observations.observationNumber", { number: observation.sequenceNumber })}
-      </h1>
-      <p className="text-sm text-muted">
-        {observation.kind} — {observation.status}
-      </p>
-      {error !== null && <p className="text-danger">{error}</p>}
+      <Link
+        to={`/orgs/${orgId}/projects/${projectId}/observations`}
+        className="text-sm text-muted underline hover:text-fg"
+      >
+        &larr; {t("projectDetail.observations")}
+      </Link>
+
+      <div className="mt-2 flex items-center gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-fg">
+          {t("observations.observationNumber", { number: observation.sequenceNumber })}
+        </h1>
+        <Badge variant="neutral">{observation.status}</Badge>
+        {/* created_from + coordinates are the "proof of real field work"
+            signal for org/project admins: a mobile observation carries real
+            GPS, a web one is a desk entry and generally won't. */}
+        <Badge variant={observation.createdFrom === "mobile" ? "success" : "neutral"}>
+          {observation.createdFrom === "mobile" ? (
+            <Smartphone className="h-3 w-3" strokeWidth={2} />
+          ) : (
+            <Globe className="h-3 w-3" strokeWidth={2} />
+          )}
+          {observation.createdFrom === "mobile" ? t("observations.fromMobile") : t("observations.fromWeb")}
+        </Badge>
+      </div>
+      {observation.latitude !== null && observation.longitude !== null && (
+        <p className="mt-1 flex items-center gap-1 text-sm text-muted">
+          <MapPin className="h-3.5 w-3.5" strokeWidth={2} />
+          {t("observations.coordinates", {
+            lat: observation.latitude.toFixed(5),
+            lng: observation.longitude.toFixed(5),
+          })}
+        </p>
+      )}
+      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       <form onSubmit={(e) => void handleSave(e)} className="mt-4 max-w-sm space-y-3">
-        <label className="block">
-          {t("observations.comment")}
+        <label className="block text-sm">
+          <span className="font-medium text-fg">{t("observations.comment")}</span>
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
@@ -76,12 +118,32 @@ export default function ObservationDetail({ params, loaderData }: Route.Componen
             className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
-        <button type="submit" disabled={isSaving} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
+        <label className="block text-sm">
+          <span className="font-medium text-fg">{t("observations.classification")}</span>
+          <select
+            value={classificationId}
+            onChange={(e) => setClassificationId(e.target.value)}
+            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          >
+            <option value="">{t("observations.noClassification")}</option>
+            {classifications.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" disabled={isSaving}>
           {t("common.save")}
-        </button>
+        </Button>
       </form>
 
-      <button type="button" onClick={() => void handleHide()} disabled={isHiding} className="mt-4 text-danger underline disabled:opacity-50">
+      <button
+        type="button"
+        onClick={() => void handleHide()}
+        disabled={isHiding}
+        className="mt-4 text-sm text-danger underline disabled:opacity-50"
+      >
         {t("observations.hideObservation")}
       </button>
     </>
