@@ -86,7 +86,16 @@
     "normOptional": "Norm (optional)",
     "items": "Items (one per line)",
     "saveNewVersion": "Save (new version)",
-    "archiveTemplate": "Archive template"
+    "archiveTemplate": "Archive template",
+    "addItem": "Add item",
+    "itemPlaceholder": "Item description",
+    "moveItemUp": "Move up",
+    "moveItemDown": "Move down",
+    "removeItem": "Remove item",
+    "noItemsYet": "No items yet — add at least one below.",
+    "platformBadge": "Platform",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items"
   },
   "checkReports": {
     "title": "Check reports",
@@ -104,7 +113,8 @@
     "comment": "Comment",
     "finishCheckReport": "Finish check report",
     "noItems": "No items.",
-    "untitled": "Check report"
+    "untitled": "Check report",
+    "itemsChecked": "{{checked}} of {{total}} items checked"
   },
   "members": {
     "title": "Members",

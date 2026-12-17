@@ -12,6 +12,9 @@ export interface ChecklistTemplate {
   isMaster: boolean;
   isArchived: boolean;
   items: string[];
+  /** Always accurate, even from listTemplates (which omits `items` to
+   * stay light, so `items.length` is always 0 there — use this instead). */
+  itemCount: number;
 }
 
 interface TemplateResponse {
@@ -25,6 +28,7 @@ interface TemplateResponse {
   is_master: boolean;
   is_archived: boolean;
   items?: string[];
+  item_count: number;
 }
 
 function toTemplate(data: TemplateResponse): ChecklistTemplate {
@@ -39,6 +43,7 @@ function toTemplate(data: TemplateResponse): ChecklistTemplate {
     isMaster: data.is_master,
     isArchived: data.is_archived,
     items: data.items ?? [],
+    itemCount: data.item_count,
   };
 }
 

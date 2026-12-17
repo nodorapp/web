@@ -1,7 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { Archive, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { ChecklistItemsEditor } from "../components/checklists/ChecklistItemsEditor";
 import { requireAuth } from "../core/auth/guards";
 import { checklistTemplateQuery, checklistTemplatesQuery } from "../core/checklists/queries";
 import { archiveTemplate, updateTemplate } from "../core/checklists/templates-api";
@@ -27,7 +31,7 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
   const isEditable = !template.isMaster;
   const [name, setName] = useState(template.name);
   const [norm, setNorm] = useState(template.norm);
-  const [itemsText, setItemsText] = useState(template.items.join("\n"));
+  const [items, setItems] = useState<string[]>(template.items.length > 0 ? template.items : [""]);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isArchiving, setIsArchiving] = useState(false);
@@ -37,10 +41,10 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
     setIsSaving(true);
     setError(null);
     try {
-      const items = itemsText.split("\n").map((line) => line.trim()).filter((line) => line !== "");
+      const trimmedItems = items.map((item) => item.trim()).filter((item) => item !== "");
       // Edits create a new version with a new id (ADR-0027) — this one
       // becomes not-current, so move on to the version just created.
-      const updated = await updateTemplate(templateId, { name, norm, items });
+      const updated = await updateTemplate(templateId, { name, norm, items: trimmedItems });
       await queryClient.invalidateQueries({ queryKey: checklistTemplatesQuery(orgId).queryKey });
       void navigate(`/orgs/${orgId}/checklists/${updated.id}`, { replace: true });
     } catch (err: unknown) {
@@ -64,59 +68,72 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
 
   return (
     <div className="p-8">
-      <Link to={`/orgs/${orgId}/checklists`} className="underline">
+      <Link to={`/orgs/${orgId}/checklists`} className="text-sm text-muted underline hover:text-fg">
         &larr; {t("common.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{template.name}</h1>
-      {template.isMaster && <p className="text-sm text-muted">{t("checklists.platformTemplateReadOnly")}</p>}
-      {error !== null && <p className="text-danger">{error}</p>}
 
-      <form onSubmit={(e) => void handleSave(e)} className="mt-4 max-w-sm space-y-3">
-        <label className="block">
-          {t("common.name")}
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            disabled={!isEditable}
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-bg"
-          />
-        </label>
-        <label className="block">
-          {t("checklists.norm")}
-          <input
-            value={norm}
-            onChange={(e) => setNorm(e.target.value)}
-            disabled={!isEditable}
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-bg"
-          />
-        </label>
-        <label className="block">
-          {t("checklists.items")}
-          <textarea
-            value={itemsText}
-            onChange={(e) => setItemsText(e.target.value)}
-            rows={8}
-            disabled={!isEditable}
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-bg"
-          />
-        </label>
+      <div className="mt-2 flex items-center gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <ClipboardList className="h-5 w-5" strokeWidth={2} />
+        </div>
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-semibold tracking-tight text-fg">{template.name}</h1>
+          <div className="mt-0.5 flex items-center gap-2">
+            <Badge variant="neutral">v{template.version}</Badge>
+            {template.isMaster && <Badge variant="primary">{t("checklists.platformBadge")}</Badge>}
+          </div>
+        </div>
+      </div>
+      {template.isMaster && <p className="mt-2 text-sm text-muted">{t("checklists.platformTemplateReadOnly")}</p>}
+      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
+
+      <form onSubmit={(e) => void handleSave(e)} className="mt-6 max-w-lg space-y-6">
+        <div className="space-y-4 rounded-xl border border-border bg-surface p-5 shadow-sm">
+          <label className="block text-sm">
+            <span className="font-medium text-fg">{t("common.name")}</span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              disabled={!isEditable}
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-bg"
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium text-fg">{t("checklists.norm")}</span>
+            <input
+              value={norm}
+              onChange={(e) => setNorm(e.target.value)}
+              disabled={!isEditable}
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-bg"
+            />
+          </label>
+        </div>
+
+        <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-fg">{t("checklists.items")}</span>
+            <Badge variant="neutral">{t("checklists.itemCount", { count: items.length })}</Badge>
+          </div>
+          <div className="mt-3">
+            <ChecklistItemsEditor items={items} onChange={setItems} disabled={!isEditable} />
+          </div>
+        </div>
+
         {isEditable && (
-          <button type="submit" disabled={isSaving} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
+          <Button type="submit" disabled={isSaving}>
             {t("checklists.saveNewVersion")}
-          </button>
+          </Button>
         )}
       </form>
 
       {isEditable && (
-        <button
-          type="button"
-          onClick={() => void handleArchive()}
-          disabled={isArchiving}
-          className="mt-4 text-danger underline disabled:opacity-50"
-        >
-          {t("checklists.archiveTemplate")}
-        </button>
+        <div className="mt-8 max-w-lg border-t border-border pt-4">
+          <Button type="button" variant="danger" onClick={() => void handleArchive()} disabled={isArchiving}>
+            <Archive className="h-4 w-4" strokeWidth={2} />
+            {t("checklists.archiveTemplate")}
+          </Button>
+        </div>
       )}
     </div>
   );

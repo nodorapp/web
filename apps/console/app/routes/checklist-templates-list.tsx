@@ -1,7 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { ChevronRight, ClipboardList, Globe2, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { ChecklistItemsEditor } from "../components/checklists/ChecklistItemsEditor";
 import { requireAuth } from "../core/auth/guards";
 import { checklistTemplatesQuery } from "../core/checklists/queries";
 import { createTemplate } from "../core/checklists/templates-api";
@@ -26,9 +30,10 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
   const ownTemplates = templates.filter((template) => !template.isMaster);
   const masterTemplates = templates.filter((template) => template.isMaster);
 
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [name, setName] = useState("");
   const [norm, setNorm] = useState("");
-  const [itemsText, setItemsText] = useState("");
+  const [items, setItems] = useState<string[]>([""]);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -37,11 +42,12 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
     setIsCreating(true);
     setError(null);
     try {
-      const items = itemsText.split("\n").map((line) => line.trim()).filter((line) => line !== "");
-      await createTemplate(orgId, { name, norm, items });
+      const trimmedItems = items.map((item) => item.trim()).filter((item) => item !== "");
+      await createTemplate(orgId, { name, norm, items: trimmedItems });
       setName("");
       setNorm("");
-      setItemsText("");
+      setItems([""]);
+      setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: checklistTemplatesQuery(orgId).queryKey });
     } catch (err: unknown) {
       setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
@@ -52,73 +58,116 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
 
   return (
     <div className="p-8">
-      <Link to={`/orgs/${orgId}`} className="underline">
-        &larr; {t("common.back")}
-      </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("checklists.title")}</h1>
-      <p className="text-muted">{t("checklists.description")}</p>
-      {error !== null && <p className="text-danger">{error}</p>}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <ClipboardList className="h-5 w-5" strokeWidth={2} />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-fg">{t("checklists.title")}</h1>
+            <p className="text-sm text-muted">{t("checklists.description")}</p>
+          </div>
+        </div>
+        <Button onClick={() => setIsFormOpen((open) => !open)}>
+          <Plus className="h-4 w-4" strokeWidth={2} />
+          {t("checklists.newTemplate")}
+        </Button>
+      </div>
 
-      <h2 className="mt-6 text-lg font-semibold text-fg">{t("checklists.yourTemplates")}</h2>
-      <ul className="mt-2 max-w-lg space-y-2">
-        {ownTemplates.map((template) => (
-          <li key={template.id} className="rounded-lg border border-border bg-surface px-3 py-2">
-            <Link to={`/orgs/${orgId}/checklists/${template.id}`} className="underline">
-              {template.name}
-            </Link>
-            {template.norm !== "" && <span className="ml-2 text-sm text-muted">({template.norm})</span>}
-          </li>
-        ))}
-        {ownTemplates.length === 0 && <p className="text-muted">{t("checklists.noTemplatesYet")}</p>}
-      </ul>
+      {error !== null && <p className="mt-4 text-sm text-danger">{error}</p>}
+
+      {isFormOpen && (
+        <form
+          onSubmit={(e) => void handleCreate(e)}
+          className="mt-6 max-w-lg space-y-4 rounded-xl border border-border bg-surface p-5 shadow-sm"
+        >
+          <label className="block text-sm">
+            <span className="font-medium text-fg">{t("common.name")}</span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoFocus
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium text-fg">{t("checklists.normOptional")}</span>
+            <input
+              value={norm}
+              onChange={(e) => setNorm(e.target.value)}
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <div className="text-sm">
+            <span className="font-medium text-fg">{t("checklists.items")}</span>
+            <div className="mt-1">
+              <ChecklistItemsEditor items={items} onChange={setItems} />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button type="submit" disabled={isCreating}>
+              {t("common.create")}
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+        </form>
+      )}
+
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("checklists.yourTemplates")}</h2>
+      {ownTemplates.length === 0 ? (
+        <p className="mt-3 rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
+          {t("checklists.noTemplatesYet")}
+        </p>
+      ) : (
+        <ul className="mt-3 max-w-lg space-y-2">
+          {ownTemplates.map((template) => (
+            <li key={template.id}>
+              <Link
+                to={`/orgs/${orgId}/checklists/${template.id}`}
+                className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-bg"
+              >
+                <ClipboardList className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-fg">{template.name}</span>
+                  <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
+                    {t("checklists.itemCount", { count: template.itemCount })}
+                    {template.norm !== "" && <Badge variant="neutral">{template.norm}</Badge>}
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {masterTemplates.length > 0 && (
         <>
           <h2 className="mt-8 text-lg font-semibold text-fg">{t("checklists.platformTemplates")}</h2>
-          <p className="text-sm text-muted">{t("checklists.platformTemplatesHint")}</p>
-          <ul className="mt-2 max-w-lg space-y-2">
+          <p className="mt-0.5 text-sm text-muted">{t("checklists.platformTemplatesHint")}</p>
+          <ul className="mt-3 max-w-lg space-y-2">
             {masterTemplates.map((template) => (
-              <li key={template.id} className="rounded-lg border border-border bg-surface px-3 py-2">
-                {template.name}
-                {template.norm !== "" && <span className="ml-2 text-sm text-muted">({template.norm})</span>}
+              <li
+                key={template.id}
+                className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm"
+              >
+                <Globe2 className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-fg">{template.name}</span>
+                  <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
+                    {t("checklists.itemCount", { count: template.itemCount })}
+                    {template.norm !== "" && <Badge variant="neutral">{template.norm}</Badge>}
+                  </span>
+                </span>
+                <Badge variant="primary">{t("checklists.platformBadge")}</Badge>
               </li>
             ))}
           </ul>
         </>
       )}
-
-      <h2 className="mt-8 text-lg font-semibold text-fg">{t("checklists.newTemplate")}</h2>
-      <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
-        <label className="block">
-          {t("common.name")}
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </label>
-        <label className="block">
-          {t("checklists.normOptional")}
-          <input
-            value={norm}
-            onChange={(e) => setNorm(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </label>
-        <label className="block">
-          {t("checklists.items")}
-          <textarea
-            value={itemsText}
-            onChange={(e) => setItemsText(e.target.value)}
-            rows={5}
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </label>
-        <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-          {t("common.create")}
-        </button>
-      </form>
     </div>
   );
 }

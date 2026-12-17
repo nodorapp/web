@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { CheckCircle2, XCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { ChecklistItemCard } from "../components/checklists/ChecklistItemCard";
 import { fillCheckReportItem, finishCheckReport } from "../core/checklists/checkreports-api";
 import { checkReportQuery, checkReportsQuery } from "../core/checklists/queries";
 import { requireAuth } from "../core/auth/guards";
@@ -53,39 +57,56 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
     }
   }
 
+  const checkedCount = report.items.filter((item) => item.passes !== null).length;
+
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-fg">
-        {report.location !== "" ? report.location : t("checkReports.untitled")}
-      </h1>
-      <p className="text-sm text-muted">{report.isFinished ? t("checkReports.finished") : t("checkReports.inProgress")}</p>
-      {error !== null && <p className="text-danger">{error}</p>}
+      <div className="flex items-center gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-fg">
+          {report.location !== "" ? report.location : t("checkReports.untitled")}
+        </h1>
+        <Badge variant={report.isFinished ? "success" : "primary"}>
+          {report.isFinished ? t("checkReports.finished") : t("checkReports.inProgress")}
+        </Badge>
+      </div>
+      {report.items.length > 0 && (
+        <p className="mt-1 text-sm text-muted">
+          {t("checkReports.itemsChecked", { checked: checkedCount, total: report.items.length })}
+        </p>
+      )}
+      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-3">
         {report.items.map((item) => (
-          <li key={item.id} className="rounded-lg border border-border bg-surface px-3 py-2">
-            <p className="font-medium">{item.concept}</p>
-            <div className="mt-2 flex items-center gap-3">
-              <label className="flex items-center gap-1">
-                <input
-                  type="radio"
-                  name={`passes-${item.id}`}
-                  checked={item.passes === true}
-                  disabled={report.isFinished || savingItemId === item.id}
-                  onChange={() => void handleFill(item.id, true, item.comment)}
-                />
+          <ChecklistItemCard key={item.id}>
+            <p className="font-medium text-fg">{item.concept}</p>
+            <div className="mt-2 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleFill(item.id, true, item.comment)}
+                disabled={report.isFinished || savingItemId === item.id}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+                  item.passes === true
+                    ? "bg-success/15 text-success"
+                    : "border border-border text-muted hover:bg-bg hover:text-fg"
+                }`}
+              >
+                <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
                 {t("checkReports.pass")}
-              </label>
-              <label className="flex items-center gap-1">
-                <input
-                  type="radio"
-                  name={`passes-${item.id}`}
-                  checked={item.passes === false}
-                  disabled={report.isFinished || savingItemId === item.id}
-                  onChange={() => void handleFill(item.id, false, item.comment)}
-                />
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleFill(item.id, false, item.comment)}
+                disabled={report.isFinished || savingItemId === item.id}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+                  item.passes === false
+                    ? "bg-danger/15 text-danger"
+                    : "border border-border text-muted hover:bg-bg hover:text-fg"
+                }`}
+              >
+                <XCircle className="h-4 w-4" strokeWidth={2} />
                 {t("checkReports.fail")}
-              </label>
+              </button>
             </div>
             <input
               defaultValue={item.comment}
@@ -94,22 +115,22 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
               onBlur={(e) => {
                 if (e.target.value !== item.comment) void handleFill(item.id, item.passes, e.target.value);
               }}
-              className="mt-2 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+              className="mt-2 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
-          </li>
+          </ChecklistItemCard>
         ))}
-        {report.items.length === 0 && <p className="text-muted">{t("checkReports.noItems")}</p>}
+        {report.items.length === 0 && (
+          <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted">
+            {t("checkReports.noItems")}
+          </p>
+        )}
       </ul>
 
       {!report.isFinished && (
-        <button
-          type="button"
-          onClick={() => void handleFinish()}
-          disabled={isFinishing}
-          className="mt-6 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none"
-        >
+        <Button type="button" className="mt-6" onClick={() => void handleFinish()} disabled={isFinishing}>
+          <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
           {t("checkReports.finishCheckReport")}
-        </button>
+        </Button>
       )}
     </>
   );

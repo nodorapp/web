@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { CheckCircle2, ChevronRight, ClipboardCheck, MapPin, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
 import { requireAuth } from "../core/auth/guards";
 import { createCheckReport } from "../core/checklists/checkreports-api";
 import { checkReportsQuery, checklistTemplatesQuery } from "../core/checklists/queries";
@@ -28,6 +31,7 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
   const { data: checkReports } = useQuery({ ...checkReportsQuery(projectId), initialData: loaderData.checkReports });
   const { data: templates } = useQuery({ ...checklistTemplatesQuery(orgId), initialData: loaderData.templates });
 
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [templateId, setTemplateId] = useState(templates[0]?.id ?? "");
   const [location, setLocation] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +45,7 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
     try {
       await createCheckReport(projectId, { checklistTemplateId: templateId, location });
       setLocation("");
+      setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: checkReportsQuery(projectId).queryKey });
     } catch (err: unknown) {
       setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
@@ -55,61 +60,99 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
 
   return (
     <>
-      <p className="text-muted">{t("checkReports.description")}</p>
-      {error !== null && <p className="text-danger">{error}</p>}
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm text-muted">{t("checkReports.description")}</p>
+        {templates.length > 0 && (
+          <Button type="button" onClick={() => setIsFormOpen((open) => !open)}>
+            <Plus className="h-4 w-4" strokeWidth={2} />
+            {t("checkReports.newCheckReport")}
+          </Button>
+        )}
+      </div>
+      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <ul className="mt-4 max-w-lg space-y-2">
-        {checkReports.map((report) => (
-          <li key={report.id} className="rounded-lg border border-border bg-surface px-3 py-2">
-            <Link to={`/orgs/${orgId}/projects/${projectId}/checkreports/${report.id}`} className="underline">
-              {templateName(report.checklistTemplateId)}
-              {report.location !== "" && ` — ${report.location}`}
-            </Link>
-            {report.isFinished && <span className="ml-2 text-sm text-muted">{t("checkReports.finished")}</span>}
-          </li>
-        ))}
-        {checkReports.length === 0 && <p className="text-muted">{t("checkReports.noReportsYet")}</p>}
-      </ul>
+      {isFormOpen && (
+        <form
+          onSubmit={(e) => void handleCreate(e)}
+          className="mt-4 max-w-sm space-y-3 rounded-xl border border-border bg-surface p-5 shadow-sm"
+        >
+          <label className="block text-sm">
+            <span className="font-medium text-fg">{t("checkReports.template")}</span>
+            <select
+              value={templateId}
+              onChange={(e) => setTemplateId(e.target.value)}
+              autoFocus
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              {templates.map((tmpl) => (
+                <option key={tmpl.id} value={tmpl.id}>
+                  {tmpl.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium text-fg">{t("checkReports.location")}</span>
+            <input
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <div className="flex items-center gap-2">
+            <Button type="submit" disabled={isCreating}>
+              {t("common.create")}
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+        </form>
+      )}
 
-      {templates.length === 0 ? (
-        <p className="mt-8 text-muted">
+      {checkReports.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
+          {t("checkReports.noReportsYet")}
+        </p>
+      ) : (
+        <ul className="mt-4 max-w-lg space-y-2">
+          {checkReports.map((report) => (
+            <li key={report.id}>
+              <Link
+                to={`/orgs/${orgId}/projects/${projectId}/checkreports/${report.id}`}
+                className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-bg"
+              >
+                <ClipboardCheck className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-fg">{templateName(report.checklistTemplateId)}</span>
+                  {report.location !== "" && (
+                    <span className="mt-0.5 flex items-center gap-1 text-xs text-muted">
+                      <MapPin className="h-3 w-3" strokeWidth={2} />
+                      {report.location}
+                    </span>
+                  )}
+                </span>
+                {report.isFinished && (
+                  <Badge variant="success">
+                    <CheckCircle2 className="h-3 w-3" strokeWidth={2} />
+                    {t("checkReports.finished")}
+                  </Badge>
+                )}
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {templates.length === 0 && (
+        <p className="mt-4 text-sm text-muted">
           {t("checkReports.noTemplatesAvailable")}{" "}
           <Link to={`/orgs/${orgId}/checklists`} className="underline">
             {t("checkReports.createOneFirst")}
           </Link>
           .
         </p>
-      ) : (
-        <>
-          <h2 className="mt-8 text-lg font-semibold text-fg">{t("checkReports.newCheckReport")}</h2>
-          <form onSubmit={(e) => void handleCreate(e)} className="mt-2 max-w-sm space-y-3">
-            <label className="block">
-              {t("checkReports.template")}
-              <select
-                value={templateId}
-                onChange={(e) => setTemplateId(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              >
-                {templates.map((tmpl) => (
-                  <option key={tmpl.id} value={tmpl.id}>
-                    {tmpl.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              {t("checkReports.location")}
-              <input
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </label>
-            <button type="submit" disabled={isCreating} className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none">
-              {t("common.create")}
-            </button>
-          </form>
-        </>
       )}
     </>
   );

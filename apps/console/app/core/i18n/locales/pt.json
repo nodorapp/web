@@ -86,7 +86,16 @@
     "normOptional": "Norma (opcional)",
     "items": "Itens (um por linha)",
     "saveNewVersion": "Salvar (nova versão)",
-    "archiveTemplate": "Arquivar modelo"
+    "archiveTemplate": "Arquivar modelo",
+    "addItem": "Adicionar item",
+    "itemPlaceholder": "Descrição do item",
+    "moveItemUp": "Mover para cima",
+    "moveItemDown": "Mover para baixo",
+    "removeItem": "Remover item",
+    "noItemsYet": "Ainda não há itens — adicione pelo menos um abaixo.",
+    "platformBadge": "Plataforma",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} itens"
   },
   "checkReports": {
     "title": "Relatórios de verificação",
@@ -104,7 +113,8 @@
     "comment": "Comentário",
     "finishCheckReport": "Concluir relatório de verificação",
     "noItems": "Sem itens.",
-    "untitled": "Relatório de verificação"
+    "untitled": "Relatório de verificação",
+    "itemsChecked": "{{checked}} de {{total}} itens verificados"
   },
   "members": {
     "title": "Membros",
