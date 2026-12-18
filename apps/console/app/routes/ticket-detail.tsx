@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { ticketMessagesQuery, ticketQuery, ticketsQuery } from "../core/tickets/queries";
@@ -29,21 +30,22 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
   const { data: messages } = useQuery({ ...ticketMessagesQuery(ticketId), initialData: loaderData.messages });
 
   const [reply, setReply] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isSending, setIsSending] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
 
+  // No success toast on send — the new message appearing in the thread is
+  // itself the confirmation.
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
     if (reply.trim() === "") return;
     setIsSending(true);
-    setError(null);
     try {
       await createTicketMessage(ticketId, reply.trim());
       setReply("");
       await queryClient.invalidateQueries({ queryKey: ticketMessagesQuery(ticketId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsSending(false);
     }
@@ -51,13 +53,13 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
 
   async function handleClose() {
     setIsClosing(true);
-    setError(null);
     try {
       await closeTicket(ticketId);
       await queryClient.invalidateQueries({ queryKey: ticketQuery(ticketId).queryKey });
       await queryClient.invalidateQueries({ queryKey: ticketsQuery(orgId).queryKey });
+      toast.success(t("common.savedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsClosing(false);
     }
@@ -78,7 +80,6 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
           </button>
         )}
       </div>
-      {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
         {messages.map((message) => (

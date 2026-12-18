@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Button } from "../components/ui/Button";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { meQuery } from "../core/organizations/queries";
@@ -31,20 +32,20 @@ export default function ProjectCategoriesList({ loaderData }: Route.ComponentPro
   const { data: categories } = useQuery({ ...projectCategoriesQuery(), initialData: loaderData });
 
   const [newLabel, setNewLabel] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isAdding, setIsAdding] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     setIsAdding(true);
-    setError(null);
     try {
       await createProjectCategory({ label: newLabel, sortOrder: categories.length + 1 });
       setNewLabel("");
       await queryClient.invalidateQueries({ queryKey: projectCategoriesQuery().queryKey });
+      toast.success(t("common.createdSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsAdding(false);
     }
@@ -52,12 +53,12 @@ export default function ProjectCategoriesList({ loaderData }: Route.ComponentPro
 
   async function handleDelete(categoryId: string) {
     setDeletingId(categoryId);
-    setError(null);
     try {
       await deleteProjectCategory(categoryId);
       await queryClient.invalidateQueries({ queryKey: projectCategoriesQuery().queryKey });
+      toast.success(t("common.deletedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setDeletingId(null);
     }
@@ -77,8 +78,6 @@ export default function ProjectCategoriesList({ loaderData }: Route.ComponentPro
         </p>
       ) : (
         <>
-          {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
-
           <ul className="mt-4 max-w-sm space-y-2">
             {categories.map((c) => (
               <li

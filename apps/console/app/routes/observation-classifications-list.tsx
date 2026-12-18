@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { createClassification, deleteClassification } from "../core/observations/classifications-api";
 import { observationClassificationsQuery } from "../core/observations/queries";
@@ -32,20 +33,20 @@ export default function ObservationClassificationsList({ params, loaderData }: R
 
   const isOwnList = classifications.some((c) => c.organizationId === orgId);
   const [newLabel, setNewLabel] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isAdding, setIsAdding] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     setIsAdding(true);
-    setError(null);
     try {
       await createClassification(orgId, { label: newLabel, sortOrder: classifications.length + 1 });
       setNewLabel("");
       await queryClient.invalidateQueries({ queryKey: observationClassificationsQuery(orgId).queryKey });
+      toast.success(t("common.createdSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsAdding(false);
     }
@@ -53,12 +54,12 @@ export default function ObservationClassificationsList({ params, loaderData }: R
 
   async function handleDelete(classificationId: string) {
     setDeletingId(classificationId);
-    setError(null);
     try {
       await deleteClassification(classificationId);
       await queryClient.invalidateQueries({ queryKey: observationClassificationsQuery(orgId).queryKey });
+      toast.success(t("common.deletedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setDeletingId(null);
     }
@@ -79,7 +80,6 @@ export default function ObservationClassificationsList({ params, loaderData }: R
           ? t("observationClassifications.ownHint")
           : t("observationClassifications.platformHint")}
       </p>
-      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-sm space-y-2">
         {classifications.map((c) => (

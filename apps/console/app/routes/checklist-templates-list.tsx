@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ChecklistItemsEditor } from "../components/checklists/ChecklistItemsEditor";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { checklistTemplatesQuery } from "../core/checklists/queries";
 import { createTemplate } from "../core/checklists/templates-api";
@@ -34,13 +35,12 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
   const [name, setName] = useState("");
   const [norm, setNorm] = useState("");
   const [items, setItems] = useState<string[]>([""]);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isCreating, setIsCreating] = useState(false);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setIsCreating(true);
-    setError(null);
     try {
       const trimmedItems = items.map((item) => item.trim()).filter((item) => item !== "");
       await createTemplate(orgId, { name, norm, items: trimmedItems });
@@ -49,8 +49,9 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
       setItems([""]);
       setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: checklistTemplatesQuery(orgId).queryKey });
+      toast.success(t("common.createdSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -73,8 +74,6 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
           {t("checklists.newTemplate")}
         </Button>
       </div>
-
-      {error !== null && <p className="mt-4 text-sm text-danger">{error}</p>}
 
       {isFormOpen && (
         <form

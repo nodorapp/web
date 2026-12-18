@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { formatDateTime } from "../core/datetime/format";
 import { useTimezone } from "../core/datetime/timezone";
@@ -46,7 +47,7 @@ export default function DocumentsList({ params, loaderData }: Route.ComponentPro
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<DocumentCategory>("general");
   const [file, setFile] = useState<File | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -54,7 +55,6 @@ export default function DocumentsList({ params, loaderData }: Route.ComponentPro
     e.preventDefault();
     if (file === null) return;
     setIsUploading(true);
-    setError(null);
     try {
       await uploadDocument(projectId, file, title, category);
       setTitle("");
@@ -62,20 +62,20 @@ export default function DocumentsList({ params, loaderData }: Route.ComponentPro
       setFile(null);
       setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: projectDocumentsQuery(projectId).queryKey });
+      toast.success(t("common.uploadedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsUploading(false);
     }
   }
 
   async function handleDownload(mediaAssetId: string) {
-    setError(null);
     try {
       const url = await getDocumentDownloadUrl(mediaAssetId);
       window.open(url, "_blank", "noopener,noreferrer");
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
@@ -96,8 +96,6 @@ export default function DocumentsList({ params, loaderData }: Route.ComponentPro
           {t("documents.newDocument")}
         </Button>
       </div>
-
-      {error !== null && <p className="mt-4 text-sm text-danger">{error}</p>}
 
       {isFormOpen && (
         <form

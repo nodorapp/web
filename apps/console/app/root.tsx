@@ -9,6 +9,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { ToastProvider } from "./components/ui/Toast";
 import i18n from "./core/i18n/i18n";
 import { captureException, initSentry } from "./core/monitoring/sentry";
 import { queryClient } from "./core/query-client";
@@ -70,7 +71,9 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <ToastProvider>
+        <Outlet />
+      </ToastProvider>
     </QueryClientProvider>
   );
 }

@@ -10,6 +10,7 @@ import { minuteQuery, minutesQuery } from "../core/minutes/queries";
 import { queryClient } from "../core/query-client";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { useToast } from "../components/ui/Toast";
 import { MinutePointsEditor, type MinutePointInput } from "../components/minutes/MinutePointsEditor";
 import type { Route } from "./+types/minute-detail";
 
@@ -30,7 +31,7 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
 
   const [topic, setTopic] = useState(minute.topic);
   const [points, setPoints] = useState<MinutePointInput[]>(minute.points);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
   const [isSigning, setIsSigning] = useState(false);
@@ -42,7 +43,6 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setIsSaving(true);
-    setError(null);
     try {
       const trimmedPoints = points
         .map((p) => ({ point: p.point.trim(), conclusion: p.conclusion.trim() }))
@@ -51,21 +51,22 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
       // becomes not-current, so move on to the version just created.
       const updated = await createMinuteVersion(minuteId, { topic, points: trimmedPoints });
       await queryClient.invalidateQueries({ queryKey: minutesQuery(projectId).queryKey });
+      toast.success(t("common.savedSuccessfully"));
       void navigate(`/orgs/${orgId}/projects/${projectId}/minutes/${updated.id}`, { replace: true });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsSaving(false);
     }
   }
 
   async function handleFinish() {
     setIsFinishing(true);
-    setError(null);
     try {
       await finishMinute(minuteId);
       await refresh();
+      toast.success(t("common.savedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsFinishing(false);
     }
@@ -73,12 +74,12 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
 
   async function handleSign() {
     setIsSigning(true);
-    setError(null);
     try {
       await signMinute(minuteId);
       await refresh();
+      toast.success(t("common.savedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsSigning(false);
     }
@@ -100,7 +101,6 @@ export default function MinuteDetail({ params, loaderData }: Route.ComponentProp
           {minute.isFinished ? t("minutes.finished") : t("minutes.draft")}
         </Badge>
       </div>
-      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       <form onSubmit={(e) => void handleSave(e)} className="mt-6 max-w-lg space-y-4">
         <label className="block text-sm">

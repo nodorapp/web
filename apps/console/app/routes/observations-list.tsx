@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Button } from "../components/ui/Button";
+import { useToast } from "../components/ui/Toast";
 import { ObservationRow } from "../components/observations/ObservationRow";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -43,7 +44,7 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   const [comment, setComment] = useState("");
   const [classificationId, setClassificationId] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isCreating, setIsCreating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -59,7 +60,6 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setIsCreating(true);
-    setError(null);
     try {
       const created = await createObservation(projectId, {
         kind: "field_note",
@@ -78,8 +78,9 @@ export default function ObservationsList({ params, loaderData }: Route.Component
       setPhotos([]);
       setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: observationsQuery(projectId).queryKey });
+      toast.success(t("common.createdSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -113,8 +114,6 @@ export default function ObservationsList({ params, loaderData }: Route.Component
           </Button>
         </div>
       </div>
-
-      {error !== null && <p className="mt-4 text-sm text-danger">{error}</p>}
 
       {isFormOpen && (
         <form

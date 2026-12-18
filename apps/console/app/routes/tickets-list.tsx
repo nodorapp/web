@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { ticketsQuery } from "../core/tickets/queries";
@@ -23,19 +24,19 @@ export default function TicketsList({ params, loaderData }: Route.ComponentProps
   const orgId = params.orgId;
   const { data: tickets } = useQuery({ ...ticketsQuery(orgId), initialData: loaderData });
   const [title, setTitle] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isCreating, setIsCreating] = useState(false);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setIsCreating(true);
-    setError(null);
     try {
       await createTicket(orgId, title);
       setTitle("");
       await queryClient.invalidateQueries({ queryKey: ticketsQuery(orgId).queryKey });
+      toast.success(t("common.createdSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -47,7 +48,6 @@ export default function TicketsList({ params, loaderData }: Route.ComponentProps
         &larr; {t("common.back")}
       </Link>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("tickets.title")}</h1>
-      {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
         {tickets.map((ticket) => (

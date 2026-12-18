@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { createCheckReport } from "../core/checklists/checkreports-api";
 import { checkReportsQuery, checklistTemplatesQuery } from "../core/checklists/queries";
@@ -34,21 +35,21 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [templateId, setTemplateId] = useState(templates[0]?.id ?? "");
   const [location, setLocation] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isCreating, setIsCreating] = useState(false);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     if (templateId === "") return;
     setIsCreating(true);
-    setError(null);
     try {
       await createCheckReport(projectId, { checklistTemplateId: templateId, location });
       setLocation("");
       setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: checkReportsQuery(projectId).queryKey });
+      toast.success(t("common.createdSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -69,7 +70,6 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
           </Button>
         )}
       </div>
-      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       {isFormOpen && (
         <form

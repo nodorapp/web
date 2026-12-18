@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ListRowCard } from "../components/ui/ListRowCard";
+import { useToast } from "../components/ui/Toast";
 import { fillCheckReportItem, finishCheckReport } from "../core/checklists/checkreports-api";
 import { checkReportQuery, checkReportsQuery } from "../core/checklists/queries";
 import { requireAuth } from "../core/auth/guards";
@@ -27,18 +28,20 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
   const { orgId, projectId, checkReportId } = params;
   const { data: report } = useQuery({ ...checkReportQuery(checkReportId), initialData: loaderData });
 
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [savingItemId, setSavingItemId] = useState<string | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
 
+  // Per-item autosave, triggered on every checkbox/comment change — no
+  // success toast here, since one would fire for every single item and
+  // quickly become noise; the row's own saving state is feedback enough.
   async function handleFill(itemId: string, passes: boolean | null, comment: string) {
     setSavingItemId(itemId);
-    setError(null);
     try {
       await fillCheckReportItem(checkReportId, itemId, { passes, comment });
       await queryClient.invalidateQueries({ queryKey: checkReportQuery(checkReportId).queryKey });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setSavingItemId(null);
     }
@@ -46,13 +49,13 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
 
   async function handleFinish() {
     setIsFinishing(true);
-    setError(null);
     try {
       await finishCheckReport(checkReportId);
       await queryClient.invalidateQueries({ queryKey: checkReportQuery(checkReportId).queryKey });
       await queryClient.invalidateQueries({ queryKey: checkReportsQuery(projectId).queryKey });
+      toast.success(t("common.savedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsFinishing(false);
     }
@@ -93,7 +96,6 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
           {t("checkReports.itemsChecked", { checked: report.checkedCount, total: report.itemCount })}
         </p>
       )}
-      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-3">
         {report.items.map((item) => (

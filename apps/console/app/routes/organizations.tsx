@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { LanguageSwitcher } from "../components/ui/LanguageSwitcher";
 import { ThemeToggle } from "../components/ui/ThemeToggle";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { switchOrganization } from "../core/organizations/active-org";
@@ -29,19 +30,18 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
   const { data: organizations } = useQuery({ ...organizationsQuery(), initialData: loaderData });
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [switchingId, setSwitchingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [isCreating, setIsCreating] = useState(false);
 
   async function selectOrganization(id: string) {
     setSwitchingId(id);
-    setError(null);
     try {
       await switchOrganization(id);
       void navigate(`/orgs/${id}`);
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setSwitchingId(null);
     }
   }
@@ -49,13 +49,12 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setIsCreating(true);
-    setError(null);
     try {
       const org = await createOrganization({ name, taxId: "" });
       await queryClient.invalidateQueries({ queryKey: organizationsQuery().queryKey });
       await selectOrganization(org.id);
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsCreating(false);
     }
   }
@@ -74,7 +73,6 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
         <h1 className="mt-4 text-center text-xl font-semibold tracking-tight text-fg">
           {t("organizations.title")}
         </h1>
-        {error !== null && <p className="mt-2 text-center text-sm text-danger">{error}</p>}
 
         {organizations.length > 0 && (
           <ul className="mt-6 space-y-2">

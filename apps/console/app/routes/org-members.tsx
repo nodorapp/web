@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import {
@@ -35,7 +36,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
   const { data: invites } = useQuery({ ...orgInvitesQuery(orgId), initialData: loaderData.invites });
   const { data: roles } = useQuery({ ...assignableOrgRolesQuery(orgId), initialData: loaderData.roles });
 
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRoleId, setInviteRoleId] = useState(roles[0]?.id ?? "");
   const [isInviting, setIsInviting] = useState(false);
@@ -48,22 +49,22 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
   }
 
   async function handleRoleChange(userId: string, roleId: string) {
-    setError(null);
     try {
       await updateOrgMemberRole(orgId, userId, roleId);
       await refreshMembers();
+      toast.success(t("common.savedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
   async function handleRemove(userId: string) {
-    setError(null);
     try {
       await removeOrgMember(orgId, userId);
       await refreshMembers();
+      toast.success(t("common.removedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
@@ -71,25 +72,25 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
     e.preventDefault();
     if (inviteRoleId === "") return;
     setIsInviting(true);
-    setError(null);
     try {
       await createInvite(orgId, { email: inviteEmail, roleId: inviteRoleId });
       setInviteEmail("");
       await refreshInvites();
+      toast.success(t("common.sentSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsInviting(false);
     }
   }
 
   async function handleRevoke(inviteId: string) {
-    setError(null);
     try {
       await revokeInvite(orgId, inviteId);
       await refreshInvites();
+      toast.success(t("common.removedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
@@ -99,7 +100,6 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
         &larr; {t("common.back")}
       </Link>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("members.title")}</h1>
-      {error !== null && <p className="text-danger">{error}</p>}
 
       <ul className="mt-4 max-w-lg space-y-2">
         {members.map((member) => (

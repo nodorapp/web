@@ -7,6 +7,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ProjectsMap } from "../components/projects/ProjectsMap";
 import { StatCard } from "../components/ui/StatCard";
+import { useToast } from "../components/ui/Toast";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { createProject } from "../core/projects/projects-api";
 import { projectCategoriesQuery, projectsQuery } from "../core/projects/queries";
@@ -43,7 +44,7 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   const total = projects.length;
   const finished = projects.filter((p) => p.isFinished).length;
@@ -53,15 +54,15 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setIsCreating(true);
-    setError(null);
     try {
       await createProject(orgId, { name, categoryId: categoryId === "" ? null : categoryId });
       setName("");
       setCategoryId("");
       setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey });
+      toast.success(t("common.createdSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -135,7 +136,6 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
               </Button>
             </form>
           )}
-          {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
           <div className="mt-3 max-h-[24rem] overflow-y-auto rounded-xl border border-border bg-surface shadow-sm">
             {projects.length === 0 ? (

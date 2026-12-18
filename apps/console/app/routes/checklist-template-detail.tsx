@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ChecklistItemsEditor } from "../components/checklists/ChecklistItemsEditor";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { checklistTemplateQuery, checklistTemplatesQuery } from "../core/checklists/queries";
 import { archiveTemplate, updateTemplate } from "../core/checklists/templates-api";
@@ -32,36 +33,36 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
   const [name, setName] = useState(template.name);
   const [norm, setNorm] = useState(template.norm);
   const [items, setItems] = useState<string[]>(template.items.length > 0 ? template.items : [""]);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [isArchiving, setIsArchiving] = useState(false);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setIsSaving(true);
-    setError(null);
     try {
       const trimmedItems = items.map((item) => item.trim()).filter((item) => item !== "");
       // Edits create a new version with a new id (ADR-0027) — this one
       // becomes not-current, so move on to the version just created.
       const updated = await updateTemplate(templateId, { name, norm, items: trimmedItems });
       await queryClient.invalidateQueries({ queryKey: checklistTemplatesQuery(orgId).queryKey });
+      toast.success(t("common.savedSuccessfully"));
       void navigate(`/orgs/${orgId}/checklists/${updated.id}`, { replace: true });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsSaving(false);
     }
   }
 
   async function handleArchive() {
     setIsArchiving(true);
-    setError(null);
     try {
       await archiveTemplate(templateId);
       await queryClient.invalidateQueries({ queryKey: checklistTemplatesQuery(orgId).queryKey });
+      toast.success(t("common.savedSuccessfully"));
       void navigate(`/orgs/${orgId}/checklists`, { replace: true });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsArchiving(false);
     }
   }
@@ -85,7 +86,6 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
         </div>
       </div>
       {template.isMaster && <p className="mt-2 text-sm text-muted">{t("checklists.platformTemplateReadOnly")}</p>}
-      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       <form onSubmit={(e) => void handleSave(e)} className="mt-6 max-w-lg space-y-6">
         <div className="space-y-4 rounded-xl border border-border bg-surface p-5 shadow-sm">

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { createCheckoutLink } from "../core/billing/billing-api";
 import { plansQuery, subscriptionQuery } from "../core/billing/queries";
@@ -40,7 +41,7 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
   const { data: members } = useQuery({ ...orgMembersQuery(orgId), initialData: loaderData.members });
   const { data: me } = useQuery({ ...meQuery(), initialData: loaderData.me });
 
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [upgradingPlanId, setUpgradingPlanId] = useState<string | null>(null);
 
   function limitLabel(limit: number | null): string {
@@ -55,14 +56,13 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
 
   async function handleUpgrade(planId: string, billingCycle: "monthly" | "annual") {
     setUpgradingPlanId(planId);
-    setError(null);
     try {
       const checkoutUrl = await createCheckoutLink(orgId, { planId, billingCycle });
       // Just navigate, in a normal browser tab — there's no "in-app
       // browser" equivalent on web.
       window.open(checkoutUrl, "_blank", "noopener");
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setUpgradingPlanId(null);
     }
@@ -74,7 +74,6 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
         &larr; {t("common.back")}
       </Link>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">{t("billing.title")}</h1>
-      {error !== null && <p className="text-danger">{error}</p>}
 
       <h2 className="mt-6 text-lg font-semibold text-fg">{t("billing.currentPlan")}</h2>
       <div className="mt-2 max-w-lg rounded-lg border border-border bg-surface px-3 py-2">

@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { MinutePointsEditor } from "../components/minutes/MinutePointsEditor";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { createMinute } from "../core/minutes/minutes-api";
@@ -42,7 +43,7 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
   const [topic, setTopic] = useState("");
   const [points, setPoints] = useState<{ point: string; conclusion: string }[]>([]);
   const [participantIds, setParticipantIds] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isCreating, setIsCreating] = useState(false);
 
   function toggleParticipant(userId: string) {
@@ -52,7 +53,6 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setIsCreating(true);
-    setError(null);
     try {
       const trimmedPoints = points
         .map((p) => ({ point: p.point.trim(), conclusion: p.conclusion.trim() }))
@@ -73,8 +73,9 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
       setParticipantIds([]);
       setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: minutesQuery(projectId).queryKey });
+      toast.success(t("common.createdSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
     }
@@ -89,7 +90,6 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
           {t("minutes.newMinute")}
         </Button>
       </div>
-      {error !== null && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       {isFormOpen && (
         <form

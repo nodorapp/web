@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ToastProvider } from "../components/ui/Toast";
 import type { OrgMember } from "../core/organizations/members-api";
 import type { Profile } from "../core/organizations/profile-api";
 import type { Plan, Subscription } from "../core/billing/billing-api";
@@ -98,7 +99,9 @@ function renderBilling(loaderData: Route.ComponentProps["loaderData"]) {
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
-        <Billing {...props} />
+        <ToastProvider>
+          <Billing {...props} />
+        </ToastProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );

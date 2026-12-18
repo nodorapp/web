@@ -8,6 +8,7 @@ import { ProjectsMap } from "../components/projects/ProjectsMap";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { StatCard } from "../components/ui/StatCard";
+import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { formatDateTime } from "../core/datetime/format";
 import { useTimezone } from "../core/datetime/timezone";
@@ -79,7 +80,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   const [categoryId, setCategoryId] = useState(project.categoryId ?? "");
   const [newMemberUserId, setNewMemberUserId] = useState("");
   const [newMemberRoleId, setNewMemberRoleId] = useState(roles[0]?.id ?? "");
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isAddingMember, setIsAddingMember] = useState(false);
@@ -96,7 +97,6 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     setIsSaving(true);
-    setError(null);
     try {
       await updateProject(projectId, {
         name,
@@ -110,8 +110,9 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
       });
       await queryClient.invalidateQueries({ queryKey: projectQuery(projectId).queryKey });
       await queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey });
+      toast.success(t("common.savedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsSaving(false);
     }
@@ -121,13 +122,13 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
     e.preventDefault();
     if (progressPercent.trim() === "") return;
     setIsLoggingProgress(true);
-    setError(null);
     try {
       await addProgressSnapshot(projectId, { recordedOn: progressDate, percent: Number(progressPercent) });
       setProgressPercent("");
       await queryClient.invalidateQueries({ queryKey: projectProgressQuery(projectId).queryKey });
+      toast.success(t("common.savedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsLoggingProgress(false);
     }
@@ -135,13 +136,13 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
 
   async function handleDelete() {
     setIsDeleting(true);
-    setError(null);
     try {
       await deleteProject(projectId);
       await queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey });
+      toast.success(t("common.deletedSuccessfully"));
       void navigate(`/orgs/${orgId}/projects`, { replace: true });
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
       setIsDeleting(false);
     }
   }
@@ -150,7 +151,6 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
     e.preventDefault();
     if (newMemberUserId === "" || newMemberRoleId === "") return;
     setIsAddingMember(true);
-    setError(null);
     try {
       await addProjectMember(projectId, {
         userId: newMemberUserId,
@@ -159,30 +159,31 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
       });
       setNewMemberUserId("");
       await refreshMembers();
+      toast.success(t("common.savedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsAddingMember(false);
     }
   }
 
   async function handleRoleChange(userId: string, roleId: string) {
-    setError(null);
     try {
       await updateProjectMemberRole(projectId, userId, roleId);
       await refreshMembers();
+      toast.success(t("common.savedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
   async function handleRemoveMember(userId: string) {
-    setError(null);
     try {
       await removeProjectMember(projectId, userId);
       await refreshMembers();
+      toast.success(t("common.removedSuccessfully"));
     } catch (err: unknown) {
-      setError(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     }
   }
 
@@ -193,8 +194,6 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
 
   return (
     <>
-      {error !== null && <p className="text-danger">{error}</p>}
-
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={t("projectDetail.members")} value={String(members.length)} icon={Users} tone="neutral" />
         <StatCard
