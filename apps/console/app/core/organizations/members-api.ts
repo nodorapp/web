@@ -54,6 +54,8 @@ export interface Invite {
   id: string;
   email: string;
   roleId: string;
+  token: string;
+  createdAt: string;
   expiresAt: string;
 }
 
@@ -62,12 +64,20 @@ interface InviteResponse {
   email: string;
   role_id: string;
   token: string;
+  created_at: string;
   expires_at: string;
   accepted_at?: string;
 }
 
 function toInvite(data: InviteResponse): Invite {
-  return { id: data.id, email: data.email, roleId: data.role_id, expiresAt: data.expires_at };
+  return {
+    id: data.id,
+    email: data.email,
+    roleId: data.role_id,
+    token: data.token,
+    createdAt: data.created_at,
+    expiresAt: data.expires_at,
+  };
 }
 
 export async function listPendingInvites(organizationId: string): Promise<Invite[]> {

@@ -146,7 +146,16 @@
     "title": "Members",
     "inviteSomeone": "Invite someone",
     "invite": "Invite",
-    "pendingInvites": "Pending invites"
+    "pendingInvites": "Pending invites",
+    "description": "Manage who has access to this organization.",
+    "owner": "Owner",
+    "sent": "Sent {{time}}",
+    "expiresOn": "Expires {{date}}",
+    "expired": "Expired",
+    "pending": "Pending",
+    "copyLink": "Copy link",
+    "linkCopied": "Invite link copied.",
+    "confirmRemoveMember": "Remove {{name}} from this organization? They'll lose access immediately."
   },
   "orgSettings": {
     "title": "Organization Settings",

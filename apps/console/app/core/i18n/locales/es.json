@@ -146,7 +146,16 @@
     "title": "Miembros",
     "inviteSomeone": "Invitar a alguien",
     "invite": "Invitar",
-    "pendingInvites": "Invitaciones pendientes"
+    "pendingInvites": "Invitaciones pendientes",
+    "description": "Gestiona quién tiene acceso a esta organización.",
+    "owner": "Propietario",
+    "sent": "Enviada {{time}}",
+    "expiresOn": "Expira {{date}}",
+    "expired": "Expirada",
+    "pending": "Pendiente",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace de invitación copiado.",
+    "confirmRemoveMember": "¿Eliminar a {{name}} de esta organización? Perderá el acceso de inmediato."
   },
   "orgSettings": {
     "title": "Configuración de la organización",
