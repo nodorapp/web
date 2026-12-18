@@ -288,5 +288,15 @@
       "administrative": "Administrativo",
       "other": "Outro"
     }
+  },
+  "invite": {
+    "accepting": "Aceitando seu convite…",
+    "acceptingDescription": "Só um momento.",
+    "joined": "Você entrou em {{name}}",
+    "redirecting": "Levando você até lá…",
+    "invalidTitle": "Link de convite inválido",
+    "invalidDescription": "Este link está sem o token do convite.",
+    "errorTitle": "Não foi possível aceitar este convite",
+    "goHome": "Ir para o Nodora"
   }
 }

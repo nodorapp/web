@@ -52,3 +52,13 @@ export async function updateOrganization(
 export async function deleteOrganization(organizationId: string): Promise<void> {
   await apiFetch<void>(`/organizations/${organizationId}`, { method: "DELETE" });
 }
+
+// Redeems an invitation email's link (ADR-0012): the organization the
+// invite's token was for, now that this signed-in user has joined it.
+// AcceptInvite doesn't touch current_organization_id on its own (ADR-0037),
+// so the caller still has to switchOrganization to it afterward.
+export async function acceptInvite(token: string): Promise<OrganizationSummary> {
+  return toOrganization(
+    await apiFetch<OrganizationResponse>("/invites/accept", { method: "POST", body: { token } }),
+  );
+}

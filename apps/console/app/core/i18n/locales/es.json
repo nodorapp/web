@@ -288,5 +288,15 @@
       "administrative": "Administrativo",
       "other": "Otro"
     }
+  },
+  "invite": {
+    "accepting": "Aceptando tu invitación…",
+    "acceptingDescription": "Un momento.",
+    "joined": "Te has unido a {{name}}",
+    "redirecting": "Te estamos llevando allí…",
+    "invalidTitle": "Enlace de invitación inválido",
+    "invalidDescription": "A este enlace le falta el token de invitación.",
+    "errorTitle": "No pudimos aceptar esta invitación",
+    "goHome": "Ir a Nodora"
   }
 }

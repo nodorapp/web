@@ -288,5 +288,15 @@
       "administrative": "Administrative",
       "other": "Other"
     }
+  },
+  "invite": {
+    "accepting": "Accepting your invitation…",
+    "acceptingDescription": "Just a moment.",
+    "joined": "You've joined {{name}}",
+    "redirecting": "Taking you there now…",
+    "invalidTitle": "Invalid invite link",
+    "invalidDescription": "This link is missing its invite token.",
+    "errorTitle": "We couldn't accept this invitation",
+    "goHome": "Go to Nodora"
   }
 }

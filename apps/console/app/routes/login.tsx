@@ -6,6 +6,7 @@ import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { signInWithGoogle } from "../core/auth/auth";
 import { redirectIfAuthenticated } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { takePendingInviteToken } from "../core/organizations/pending-invite";
 import type { Route } from "./+types/login";
 
 export function meta(_: Route.MetaArgs) {
@@ -50,7 +51,10 @@ export default function Login() {
     setError(null);
     try {
       await signInWithGoogle();
-      void navigate("/", { replace: true });
+      const pendingInviteToken = takePendingInviteToken();
+      const destination =
+        pendingInviteToken !== null ? `/invite?token=${encodeURIComponent(pendingInviteToken)}` : "/";
+      void navigate(destination, { replace: true });
     } catch (err: unknown) {
       setError(isAppFailure(err) ? describeFailure(err) : t("login.genericError"));
       setIsSigningIn(false);

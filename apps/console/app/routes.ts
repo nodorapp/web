@@ -13,6 +13,9 @@ import { type RouteConfig, index, layout, route } from "@react-router/dev/routes
 export default [
   index("routes/home.tsx"),
   route("login", "routes/login.tsx"),
+  // Outside org-layout: the invitee isn't a member of the target
+  // organization yet, so there's no sidebar/org-switcher chrome to show.
+  route("invite", "routes/invite.tsx"),
   route("organizations", "routes/organizations.tsx"),
   layout("routes/org-layout.tsx", [
     route("orgs/:orgId", "routes/org-dashboard.tsx"),
