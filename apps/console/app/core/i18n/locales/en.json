@@ -78,10 +78,22 @@
     "titleLabel": "Title",
     "noTicketsYet": "No tickets yet.",
     "closed": "Closed",
-    "reply": "Reply",
     "send": "Send",
     "closeTicket": "Close ticket",
-    "noMessagesYet": "No messages yet."
+    "noMessagesYet": "No messages yet.",
+    "description": "Get help from Nodora support, with a conversation thread per request.",
+    "filter": {
+      "open": "Open",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "updated": "Updated {{time}}",
+    "open": "Open",
+    "supportAuthor": "Nodora Support",
+    "messagePlaceholder": "Write a message…",
+    "attachFiles": "Attach files",
+    "closeConfirmTitle": "Close this ticket?",
+    "closeConfirmDescription": "You won't be able to reply once it's closed. Nodora support can still be reached by opening a new ticket."
   },
   "checklists": {
     "title": "Checklists",

@@ -78,10 +78,22 @@
     "titleLabel": "Título",
     "noTicketsYet": "Aún no hay tickets.",
     "closed": "Cerrado",
-    "reply": "Respuesta",
     "send": "Enviar",
     "closeTicket": "Cerrar ticket",
-    "noMessagesYet": "Aún no hay mensajes."
+    "noMessagesYet": "Aún no hay mensajes.",
+    "description": "Obtén ayuda del soporte de Nodora, con un hilo de conversación por solicitud.",
+    "filter": {
+      "open": "Abiertos",
+      "closed": "Cerrados",
+      "all": "Todos"
+    },
+    "updated": "Actualizado {{time}}",
+    "open": "Abierto",
+    "supportAuthor": "Soporte de Nodora",
+    "messagePlaceholder": "Escribe un mensaje…",
+    "attachFiles": "Adjuntar archivos",
+    "closeConfirmTitle": "¿Cerrar este ticket?",
+    "closeConfirmDescription": "No podrás responder una vez cerrado. Puedes contactar de nuevo al soporte de Nodora abriendo un nuevo ticket."
   },
   "checklists": {
     "title": "Listas de verificación",

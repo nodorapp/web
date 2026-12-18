@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getTicket, listTicketMessages, listTickets } from "./tickets-api";
+import { getTicket, listTicketMessageMedia, listTicketMessages, listTickets } from "./tickets-api";
 
 export const ticketsQuery = (organizationId: string) =>
   queryOptions({
@@ -17,4 +17,10 @@ export const ticketMessagesQuery = (ticketId: string) =>
   queryOptions({
     queryKey: ["tickets", ticketId, "messages"] as const,
     queryFn: () => listTicketMessages(ticketId),
+  });
+
+export const ticketMessageMediaQuery = (messageId: string) =>
+  queryOptions({
+    queryKey: ["ticket-messages", messageId, "media"] as const,
+    queryFn: () => listTicketMessageMedia(messageId),
   });

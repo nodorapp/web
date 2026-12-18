@@ -78,10 +78,22 @@
     "titleLabel": "Título",
     "noTicketsYet": "Ainda não há chamados.",
     "closed": "Fechado",
-    "reply": "Resposta",
     "send": "Enviar",
     "closeTicket": "Fechar chamado",
-    "noMessagesYet": "Ainda não há mensagens."
+    "noMessagesYet": "Ainda não há mensagens.",
+    "description": "Obtenha ajuda do suporte da Nodora, com uma conversa por solicitação.",
+    "filter": {
+      "open": "Abertos",
+      "closed": "Fechados",
+      "all": "Todos"
+    },
+    "updated": "Atualizado {{time}}",
+    "open": "Aberto",
+    "supportAuthor": "Suporte Nodora",
+    "messagePlaceholder": "Escreva uma mensagem…",
+    "attachFiles": "Anexar arquivos",
+    "closeConfirmTitle": "Fechar este chamado?",
+    "closeConfirmDescription": "Você não poderá responder depois de fechado. É possível contatar o suporte da Nodora novamente abrindo um novo chamado."
   },
   "checklists": {
     "title": "Listas de verificação",
