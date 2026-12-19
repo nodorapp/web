@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "../components/ui/Toast";
 import type { OrgMember } from "../core/organizations/members-api";
 import type { Profile } from "../core/organizations/profile-api";
-import type { Plan, Subscription } from "../core/billing/billing-api";
+import { AssetTypePhotoReport, AssetTypeProject, AssetTypeStorageGB, AssetTypeUser, type Entitlement, type Plan, type Subscription } from "../core/billing/billing-api";
 import Billing from "./billing";
 import type { Route } from "./+types/billing";
 
@@ -63,6 +63,15 @@ function subscription(overrides: Partial<Subscription> = {}): Subscription {
     cancelAtPeriodEnd: false,
     ...overrides,
   };
+}
+
+function entitlements(): Entitlement[] {
+  return [
+    { assetType: AssetTypeProject, limit: 1, used: 0, allowed: true },
+    { assetType: AssetTypeUser, limit: 3, used: 1, allowed: true },
+    { assetType: AssetTypeStorageGB, limit: 1, used: 0, allowed: true },
+    { assetType: AssetTypePhotoReport, limit: 50, used: 0, allowed: true },
+  ];
 }
 
 function member(overrides: Partial<OrgMember> = {}): OrgMember {
@@ -129,6 +138,7 @@ describe("billing route", () => {
     renderBilling({
       subscription: subscription(),
       plans: [plan()],
+      entitlements: entitlements(),
       members: [member({ userId: "user-1", isOwner: false })],
       me: profile(),
     });
@@ -140,6 +150,7 @@ describe("billing route", () => {
     renderBilling({
       subscription: subscription({ planId: "plan-free" }),
       plans: [plan({ id: "plan-free", name: "Free" }), plan({ id: "plan-pro", name: "Pro" })],
+      entitlements: entitlements(),
       members: [member()],
       me: profile(),
     });
@@ -154,6 +165,7 @@ describe("billing route", () => {
     renderBilling({
       subscription: subscription({ planId: "plan-free" }),
       plans: [plan({ id: "plan-free", name: "Free" }), plan({ id: "plan-pro", name: "Pro" })],
+      entitlements: entitlements(),
       members: [member()],
       me: profile(),
     });
@@ -166,5 +178,57 @@ describe("billing route", () => {
       "_blank",
       "noopener",
     );
+  });
+
+  it("shows usage against each entitlement's limit", () => {
+    renderBilling({
+      subscription: subscription(),
+      plans: [plan()],
+      entitlements: [
+        { assetType: AssetTypeProject, limit: 1, used: 1, allowed: false },
+        { assetType: AssetTypeUser, limit: 3, used: 1, allowed: true },
+        { assetType: AssetTypeStorageGB, limit: null, used: 0, allowed: true },
+        { assetType: AssetTypePhotoReport, limit: 50, used: 0, allowed: true },
+      ],
+      members: [member()],
+      me: profile(),
+    });
+
+    expect(screen.getByText("1 / 1 projects")).toBeInTheDocument();
+    expect(screen.getByText("1 / 3 users")).toBeInTheDocument();
+    expect(screen.getByText("0 B / Unlimited")).toBeInTheDocument();
+  });
+
+  // usage_counters tracks storage in raw bytes (see billing.tsx's own
+  // formatBytes comment) — a limit/used pair in bytes must come out
+  // human-readable, not as a literal byte count.
+  it("formats storage usage in human-readable units, not raw bytes", () => {
+    renderBilling({
+      subscription: subscription(),
+      plans: [plan()],
+      entitlements: [
+        { assetType: AssetTypeProject, limit: 1, used: 0, allowed: true },
+        { assetType: AssetTypeUser, limit: 3, used: 0, allowed: true },
+        { assetType: AssetTypeStorageGB, limit: 1073741824, used: 10485760, allowed: true },
+        { assetType: AssetTypePhotoReport, limit: 50, used: 0, allowed: true },
+      ],
+      members: [member()],
+      me: profile(),
+    });
+
+    expect(screen.getByText("10 MB / 1 GB")).toBeInTheDocument();
+  });
+
+  it("marks the current plan and the popular plan separately", () => {
+    renderBilling({
+      subscription: subscription({ planId: "plan-free" }),
+      plans: [plan({ id: "plan-free", slug: "free", name: "Free" }), plan({ id: "plan-pro", slug: "pro", name: "Pro" })],
+      entitlements: entitlements(),
+      members: [member()],
+      me: profile(),
+    });
+
+    expect(screen.getByText("Current")).toBeInTheDocument();
+    expect(screen.getByText("Most popular")).toBeInTheDocument();
   });
 });

@@ -1,5 +1,12 @@
 import { apiFetch } from "../http/client";
 
+// Mirrors billing.AssetType* (api/internal/billing/domain.go) — the
+// fixed set GET /organizations/{id}/usage reports one entry per.
+export const AssetTypeProject = "project";
+export const AssetTypeUser = "user";
+export const AssetTypeStorageGB = "storage_gb";
+export const AssetTypePhotoReport = "photo_report";
+
 export interface Plan {
   id: string;
   slug: string;
@@ -72,6 +79,30 @@ function toSubscription(data: SubscriptionResponse): Subscription {
 
 export async function getSubscription(organizationId: string): Promise<Subscription> {
   return toSubscription(await apiFetch<SubscriptionResponse>(`/organizations/${organizationId}/subscription`));
+}
+
+export interface Entitlement {
+  assetType: string;
+  limit: number | null;
+  used: number;
+  allowed: boolean;
+}
+
+interface EntitlementResponse {
+  asset_type: string;
+  limit?: number;
+  used: number;
+  allowed: boolean;
+}
+
+function toEntitlement(data: EntitlementResponse): Entitlement {
+  return { assetType: data.asset_type, limit: data.limit ?? null, used: data.used, allowed: data.allowed };
+}
+
+/** `GET /organizations/{id}/usage` — this org's usage vs. its plan's limits, one entry per asset type. */
+export async function listEntitlements(organizationId: string): Promise<Entitlement[]> {
+  const data = await apiFetch<EntitlementResponse[]>(`/organizations/${organizationId}/usage`);
+  return data.map(toEntitlement);
 }
 
 /**

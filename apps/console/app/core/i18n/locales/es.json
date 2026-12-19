@@ -235,7 +235,23 @@
     "projectsLimit": "{{value}} proyectos",
     "usersLimit": "{{value}} usuarios",
     "storageLimit": "{{value}} GB de almacenamiento",
-    "photosLimit": "{{value}} fotos"
+    "photosLimit": "{{value}} fotos",
+    "description": "Gestiona la suscripción y el uso de tu organización.",
+    "popular": "Más popular",
+    "current": "Actual",
+    "perMonth": "mes",
+    "annualPrice": "o {{price}}/año",
+    "projectsUsage": "{{used}} / {{limit}} proyectos",
+    "usersUsage": "{{used}} / {{limit}} usuarios",
+    "storageUsage": "{{used}} / {{limit}}",
+    "photosUsage": "{{used}} / {{limit}} fotos",
+    "status": {
+      "active": "Activa",
+      "trialing": "Prueba",
+      "past_due": "Pago pendiente",
+      "canceled": "Cancelada",
+      "incomplete": "Incompleta"
+    }
   },
   "minutes": {
     "title": "Actas",

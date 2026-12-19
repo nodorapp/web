@@ -235,7 +235,23 @@
     "projectsLimit": "{{value}} projects",
     "usersLimit": "{{value}} users",
     "storageLimit": "{{value}} GB storage",
-    "photosLimit": "{{value}} photos"
+    "photosLimit": "{{value}} photos",
+    "description": "Manage your organization's subscription and usage.",
+    "popular": "Most popular",
+    "current": "Current",
+    "perMonth": "mo",
+    "annualPrice": "or {{price}}/yr",
+    "projectsUsage": "{{used}} / {{limit}} projects",
+    "usersUsage": "{{used}} / {{limit}} users",
+    "storageUsage": "{{used}} / {{limit}}",
+    "photosUsage": "{{used}} / {{limit}} photos",
+    "status": {
+      "active": "Active",
+      "trialing": "Trial",
+      "past_due": "Past due",
+      "canceled": "Canceled",
+      "incomplete": "Incomplete"
+    }
   },
   "minutes": {
     "title": "Minutes",

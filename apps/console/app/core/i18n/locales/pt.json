@@ -235,7 +235,23 @@
     "projectsLimit": "{{value}} projetos",
     "usersLimit": "{{value}} usuários",
     "storageLimit": "{{value}} GB de armazenamento",
-    "photosLimit": "{{value}} fotos"
+    "photosLimit": "{{value}} fotos",
+    "description": "Gerencie a assinatura e o uso da sua organização.",
+    "popular": "Mais popular",
+    "current": "Atual",
+    "perMonth": "mês",
+    "annualPrice": "ou {{price}}/ano",
+    "projectsUsage": "{{used}} / {{limit}} projetos",
+    "usersUsage": "{{used}} / {{limit}} usuários",
+    "storageUsage": "{{used}} / {{limit}}",
+    "photosUsage": "{{used}} / {{limit}} fotos",
+    "status": {
+      "active": "Ativa",
+      "trialing": "Teste",
+      "past_due": "Pagamento pendente",
+      "canceled": "Cancelada",
+      "incomplete": "Incompleta"
+    }
   },
   "minutes": {
     "title": "Atas",
