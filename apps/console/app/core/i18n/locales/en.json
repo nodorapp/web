@@ -20,7 +20,9 @@
     "revoke": "Revoke",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "edit": "Edit"
+    "edit": "Edit",
+    "yes": "Yes",
+    "no": "No"
   },
   "nav": {
     "dashboard": "Dashboard",

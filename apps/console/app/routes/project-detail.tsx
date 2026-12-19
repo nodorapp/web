@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { ProjectProgressChart } from "../components/projects/ProjectProgressChart";
 import { ProjectsMap } from "../components/projects/ProjectsMap";
+import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { StatCard } from "../components/ui/StatCard";
@@ -24,6 +25,7 @@ import { deleteProject, type ProjectAddress, updateProject } from "../core/proje
 import { addProgressSnapshot } from "../core/projects/progress-api";
 import {
   assignableProjectRolesQuery,
+  myProjectPermissionsQuery,
   projectCategoriesQuery,
   projectMembersQuery,
   projectProgressQuery,
@@ -44,15 +46,30 @@ export function meta(_: Route.MetaArgs) {
   return [{ title: "Project — Nodora Console" }];
 }
 
+// project/members/progress all gate on plain project membership
+// (projects.Service's FindMembership checks) — any member can load them.
+// assignableProjectRolesQuery alone requires 'project.manage_team'
+// (projects.Service.ListAssignableRoles), which only the "manager" role
+// carries — "collaborator"/"inspector"/"observer" don't. Fetching it
+// unconditionally alongside the rest used to 403 and crash this whole
+// page for any member who wasn't a manager, even though they had a
+// perfectly legitimate project role. Checking the viewer's own
+// permissions first (never 403s on its own) and only then deciding
+// whether to fetch roles at all avoids ever making the request that
+// would fail.
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  const [project, members, roles, progress] = await Promise.all([
+  const [project, members, progress, permissions] = await Promise.all([
     queryClient.ensureQueryData(projectQuery(params.projectId)),
     queryClient.ensureQueryData(projectMembersQuery(params.projectId)),
-    queryClient.ensureQueryData(assignableProjectRolesQuery(params.projectId)),
     queryClient.ensureQueryData(projectProgressQuery(params.projectId)),
+    queryClient.ensureQueryData(myProjectPermissionsQuery(params.projectId)),
   ]);
-  return { project, members, roles, progress };
+  const canManageTeam = permissions.includes("project.manage_team");
+  const roles = canManageTeam
+    ? await queryClient.ensureQueryData(assignableProjectRolesQuery(params.projectId))
+    : [];
+  return { project, members, roles, progress, permissions };
 }
 
 export default function ProjectDetail({ params, loaderData }: Route.ComponentProps) {
@@ -61,13 +78,25 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   const { orgId, projectId } = params;
   const { data: project } = useQuery({ ...projectQuery(projectId), initialData: loaderData.project });
   const { data: members } = useQuery({ ...projectMembersQuery(projectId), initialData: loaderData.members });
-  const { data: roles } = useQuery({ ...assignableProjectRolesQuery(projectId), initialData: loaderData.roles });
+  const { data: permissions } = useQuery({
+    ...myProjectPermissionsQuery(projectId),
+    initialData: loaderData.permissions,
+  });
+  const canManageTeam = permissions.includes("project.manage_team");
+  const canUpdateProject = permissions.includes("project.update");
+  const canDeleteProject = permissions.includes("project.delete");
+  const canLogProgress = permissions.includes("project.log_progress");
+  const { data: roles } = useQuery({
+    ...assignableProjectRolesQuery(projectId),
+    initialData: loaderData.roles,
+    enabled: canManageTeam,
+  });
   const { data: progress } = useQuery({ ...projectProgressQuery(projectId), initialData: loaderData.progress });
   const { data: categories } = useQuery(projectCategoriesQuery());
   // The org's own members are the only pool this console can pick a new
   // project member from — there's no user directory/search endpoint, and
   // linking an external organization (ADR-0030) isn't built in this phase.
-  const { data: orgMembers } = useQuery(orgMembersQuery(orgId));
+  const { data: orgMembers } = useQuery({ ...orgMembersQuery(orgId), enabled: canManageTeam });
 
   const navigate = useNavigate();
   const [name, setName] = useState(project.name);
@@ -232,31 +261,33 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
           ) : (
             <p className="mt-3 text-sm text-muted">{t("projectDetail.noProgressYet")}</p>
           )}
-          <form onSubmit={(e) => void handleLogProgress(e)} className="mt-4 flex items-end gap-2">
-            <label className="text-sm">
-              <span className="font-medium text-fg">{t("projectDetail.recordedOn")}</span>
-              <input
-                type="date"
-                value={progressDate}
-                onChange={(e) => setProgressDate(e.target.value)}
-                className="mt-1 block rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </label>
-            <label className="text-sm">
-              <span className="font-medium text-fg">{t("projectDetail.percentComplete")}</span>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                value={progressPercent}
-                onChange={(e) => setProgressPercent(e.target.value)}
-                className="mt-1 block w-24 rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </label>
-            <Button type="submit" disabled={isLoggingProgress || progressPercent.trim() === ""}>
-              {t("projectDetail.logProgress")}
-            </Button>
-          </form>
+          {canLogProgress && (
+            <form onSubmit={(e) => void handleLogProgress(e)} className="mt-4 flex items-end gap-2">
+              <label className="text-sm">
+                <span className="font-medium text-fg">{t("projectDetail.recordedOn")}</span>
+                <input
+                  type="date"
+                  value={progressDate}
+                  onChange={(e) => setProgressDate(e.target.value)}
+                  className="mt-1 block rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="text-sm">
+                <span className="font-medium text-fg">{t("projectDetail.percentComplete")}</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={progressPercent}
+                  onChange={(e) => setProgressPercent(e.target.value)}
+                  className="mt-1 block w-24 rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <Button type="submit" disabled={isLoggingProgress || progressPercent.trim() === ""}>
+                {t("projectDetail.logProgress")}
+              </Button>
+            </form>
+          )}
         </div>
 
         <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
@@ -289,6 +320,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
           <Settings className="h-4 w-4" strokeWidth={2} />
           {t("projectDetail.settings")}
         </h2>
+        {canUpdateProject ? (
         <form onSubmit={(e) => void handleSaveSettings(e)} className="mt-4 max-w-xl space-y-4">
           <div className="space-y-3">
             <label className="block text-sm">
@@ -408,16 +440,38 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
             </label>
           </div>
 
-          <div className="flex items-center justify-between border-t border-border pt-4">
+          <div className="border-t border-border pt-4">
             <Button type="submit" disabled={isSaving}>
               {t("common.save")}
             </Button>
+          </div>
+        </form>
+        ) : (
+          <dl className="mt-4 max-w-xl space-y-2 text-sm">
+            <div>
+              <dt className="text-muted">{t("common.name")}</dt>
+              <dd className="text-fg">{project.name}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">{t("projectDetail.category")}</dt>
+              <dd className="text-fg">
+                {categories?.find((c) => c.id === project.categoryId)?.label ?? t("projectDetail.noCategory")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted">{t("projectDetail.finished")}</dt>
+              <dd className="text-fg">{project.isFinished ? t("common.yes") : t("common.no")}</dd>
+            </div>
+          </dl>
+        )}
+        {canDeleteProject && (
+          <div className="mt-4 flex justify-end border-t border-border pt-4">
             <Button type="button" variant="danger" onClick={() => setDeleteConfirmOpen(true)} disabled={isDeleting}>
               <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
               {t("projectDetail.deleteProject")}
             </Button>
           </div>
-        </form>
+        )}
       </div>
 
       <ConfirmDialog
@@ -447,34 +501,40 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
                 <p className="text-sm text-muted">{member.email}</p>
               </div>
               <div className="flex items-center gap-2">
-                <select
-                  value={member.roleId}
-                  onChange={(e) => void handleRoleChange(member.userId, e.target.value)}
-                  className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                >
-                  {roles.map((role) => (
-                    <option key={role.id} value={role.id}>
-                      {role.name}
-                    </option>
-                  ))}
-                </select>
-                <Button
-                  type="button"
-                  variant="danger"
-                  onClick={() => setMemberPendingRemoval(member)}
-                  disabled={members.length <= 1}
-                  title={members.length <= 1 ? t("projectDetail.lastMemberCannotBeRemoved") : undefined}
-                >
-                  <UserMinus className="h-3.5 w-3.5" strokeWidth={2} />
-                  {t("common.remove")}
-                </Button>
+                {canManageTeam ? (
+                  <>
+                    <select
+                      value={member.roleId}
+                      onChange={(e) => void handleRoleChange(member.userId, e.target.value)}
+                      className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    >
+                      {roles.map((role) => (
+                        <option key={role.id} value={role.id}>
+                          {role.name}
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      type="button"
+                      variant="danger"
+                      onClick={() => setMemberPendingRemoval(member)}
+                      disabled={members.length <= 1}
+                      title={members.length <= 1 ? t("projectDetail.lastMemberCannotBeRemoved") : undefined}
+                    >
+                      <UserMinus className="h-3.5 w-3.5" strokeWidth={2} />
+                      {t("common.remove")}
+                    </Button>
+                  </>
+                ) : (
+                  <Badge variant="neutral">{member.roleName}</Badge>
+                )}
               </div>
             </li>
           ))}
           {members.length === 0 && <p className="text-sm text-muted">{t("projectDetail.noMembersYet")}</p>}
         </ul>
 
-        {addableOrgMembers.length > 0 && (
+        {canManageTeam && addableOrgMembers.length > 0 && (
           <form onSubmit={(e) => void handleAddMember(e)} className="mt-4 flex items-end gap-2 border-t border-border pt-4">
             <label className="flex-1 text-sm">
               <span className="font-medium text-fg">{t("projectDetail.addMember")}</span>

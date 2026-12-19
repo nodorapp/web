@@ -10,7 +10,7 @@ import { requireAuth } from "../core/auth/guards";
 import { supportedLanguages, type SupportedLanguage } from "../core/i18n/i18n";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { deleteOrganization, updateOrganization } from "../core/organizations/organizations-api";
-import { organizationQuery, organizationsQuery } from "../core/organizations/queries";
+import { myOrgPermissionsQuery, organizationQuery, organizationsQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/org-settings";
 
@@ -24,17 +24,27 @@ export function meta(_: Route.MetaArgs) {
   return [{ title: "Organization Settings — Nodora Console" }];
 }
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  return queryClient.ensureQueryData(organizationQuery(params.orgId));
+  const [organization, permissions] = await Promise.all([
+    queryClient.ensureQueryData(organizationQuery(params.orgId)),
+    queryClient.ensureQueryData(myOrgPermissionsQuery(params.orgId)),
+  ]);
+  return { organization, permissions };
 }
 
 export default function OrgSettings({ params, loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
   const { data: organization } = useQuery({
     ...organizationQuery(params.orgId),
-    initialData: loaderData,
+    initialData: loaderData.organization,
   });
+  const { data: permissions } = useQuery({
+    ...myOrgPermissionsQuery(params.orgId),
+    initialData: loaderData.permissions,
+  });
+  const canUpdate = permissions.includes("organization.update");
+  const canDelete = permissions.includes("organization.delete");
   const navigate = useNavigate();
   const [name, setName] = useState(organization.name);
   const [taxId, setTaxId] = useState(organization.taxId);
@@ -96,123 +106,141 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
         </div>
       </div>
 
-      <form onSubmit={(e) => void handleSave(e)}>
+      {canUpdate ? (
+        <form onSubmit={(e) => void handleSave(e)}>
+          <div className="mt-6 max-w-lg rounded-xl border border-border bg-surface p-5 shadow-sm">
+            <h2 className="text-sm font-semibold text-fg">{t("orgSettings.general")}</h2>
+            <div className="mt-3 space-y-3">
+              <label className="block text-sm">
+                <span className="text-muted">{t("common.name")}</span>
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="text-muted">{t("orgSettings.taxId")}</span>
+                <input
+                  value={taxId}
+                  onChange={(e) => setTaxId(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="mt-6 max-w-lg rounded-xl border border-border bg-surface p-5 shadow-sm">
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+              <Palette className="h-4 w-4" strokeWidth={2} />
+              {t("orgSettings.branding")}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{t("orgSettings.brandingDescription")}</p>
+            <div className="mt-3 space-y-3">
+              <label className="block text-sm">
+                <span className="text-muted">{t("orgSettings.logoUrl")}</span>
+                <input
+                  type="url"
+                  value={logoUrl}
+                  onChange={(e) => setLogoUrl(e.target.value)}
+                  placeholder="https://example.com/logo.png"
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="text-muted">{t("orgSettings.accentColor")}</span>
+                <div className="mt-1 flex items-center gap-2">
+                  <span
+                    className="h-7 w-7 shrink-0 rounded-md border border-border"
+                    style={{ backgroundColor: accentColor || "transparent" }}
+                  />
+                  <input
+                    value={accentColor}
+                    onChange={(e) => setAccentColor(e.target.value)}
+                    placeholder="#6366f1"
+                    className="block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div className="mt-6 max-w-lg rounded-xl border border-border bg-surface p-5 shadow-sm">
+            <h2 className="text-sm font-semibold text-fg">{t("orgSettings.orgDefaults")}</h2>
+            <p className="mt-1 text-sm text-muted">{t("orgSettings.orgDefaultsDescription")}</p>
+            <div className="mt-3 space-y-3">
+              <label className="block text-sm">
+                <span className="text-muted">{t("orgSettings.defaultTimezone")}</span>
+                <select
+                  value={defaultTimezone}
+                  onChange={(e) => setDefaultTimezone(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                >
+                  <option value="">{t("orgSettings.noDefault")}</option>
+                  {allTimezones.map((tz) => (
+                    <option key={tz} value={tz}>
+                      {tz.replace(/_/g, " ")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-sm">
+                <span className="text-muted">{t("orgSettings.defaultLanguage")}</span>
+                <select
+                  value={defaultLanguage}
+                  onChange={(e) => setDefaultLanguage(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                >
+                  <option value="">{t("orgSettings.noDefault")}</option>
+                  {supportedLanguages.map((lang) => (
+                    <option key={lang} value={lang}>
+                      {languageLabels[lang]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <Button type="submit" disabled={isSaving} className="mt-6">
+            {t("common.save")}
+          </Button>
+        </form>
+      ) : (
         <div className="mt-6 max-w-lg rounded-xl border border-border bg-surface p-5 shadow-sm">
           <h2 className="text-sm font-semibold text-fg">{t("orgSettings.general")}</h2>
-          <div className="mt-3 space-y-3">
-            <label className="block text-sm">
-              <span className="text-muted">{t("common.name")}</span>
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="text-muted">{t("orgSettings.taxId")}</span>
-              <input
-                value={taxId}
-                onChange={(e) => setTaxId(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </label>
-          </div>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div>
+              <dt className="text-muted">{t("common.name")}</dt>
+              <dd className="text-fg">{organization.name}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">{t("orgSettings.taxId")}</dt>
+              <dd className="text-fg">{organization.taxId === "" ? "—" : organization.taxId}</dd>
+            </div>
+          </dl>
         </div>
+      )}
 
-        <div className="mt-6 max-w-lg rounded-xl border border-border bg-surface p-5 shadow-sm">
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
-            <Palette className="h-4 w-4" strokeWidth={2} />
-            {t("orgSettings.branding")}
+      {canDelete && (
+        <div className="mt-6 max-w-lg rounded-xl border border-danger/30 bg-danger/5 p-5 shadow-sm">
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-danger">
+            <AlertTriangle className="h-4 w-4" strokeWidth={2} />
+            {t("orgSettings.dangerZone")}
           </h2>
-          <p className="mt-1 text-sm text-muted">{t("orgSettings.brandingDescription")}</p>
-          <div className="mt-3 space-y-3">
-            <label className="block text-sm">
-              <span className="text-muted">{t("orgSettings.logoUrl")}</span>
-              <input
-                type="url"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                placeholder="https://example.com/logo.png"
-                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="text-muted">{t("orgSettings.accentColor")}</span>
-              <div className="mt-1 flex items-center gap-2">
-                <span
-                  className="h-7 w-7 shrink-0 rounded-md border border-border"
-                  style={{ backgroundColor: accentColor || "transparent" }}
-                />
-                <input
-                  value={accentColor}
-                  onChange={(e) => setAccentColor(e.target.value)}
-                  placeholder="#6366f1"
-                  className="block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </div>
-            </label>
-          </div>
+          <p className="mt-2 text-sm text-muted">{t("orgSettings.deleteWarning")}</p>
+          <Button
+            type="button"
+            variant="danger"
+            onClick={() => setConfirmingDelete(true)}
+            disabled={isDeleting}
+            className="mt-3"
+          >
+            {t("orgSettings.deleteOrganization")}
+          </Button>
         </div>
-
-        <div className="mt-6 max-w-lg rounded-xl border border-border bg-surface p-5 shadow-sm">
-          <h2 className="text-sm font-semibold text-fg">{t("orgSettings.orgDefaults")}</h2>
-          <p className="mt-1 text-sm text-muted">{t("orgSettings.orgDefaultsDescription")}</p>
-          <div className="mt-3 space-y-3">
-            <label className="block text-sm">
-              <span className="text-muted">{t("orgSettings.defaultTimezone")}</span>
-              <select
-                value={defaultTimezone}
-                onChange={(e) => setDefaultTimezone(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="">{t("orgSettings.noDefault")}</option>
-                {allTimezones.map((tz) => (
-                  <option key={tz} value={tz}>
-                    {tz.replace(/_/g, " ")}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-sm">
-              <span className="text-muted">{t("orgSettings.defaultLanguage")}</span>
-              <select
-                value={defaultLanguage}
-                onChange={(e) => setDefaultLanguage(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="">{t("orgSettings.noDefault")}</option>
-                {supportedLanguages.map((lang) => (
-                  <option key={lang} value={lang}>
-                    {languageLabels[lang]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </div>
-
-        <Button type="submit" disabled={isSaving} className="mt-6">
-          {t("common.save")}
-        </Button>
-      </form>
-
-      <div className="mt-6 max-w-lg rounded-xl border border-danger/30 bg-danger/5 p-5 shadow-sm">
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold text-danger">
-          <AlertTriangle className="h-4 w-4" strokeWidth={2} />
-          {t("orgSettings.dangerZone")}
-        </h2>
-        <p className="mt-2 text-sm text-muted">{t("orgSettings.deleteWarning")}</p>
-        <Button
-          type="button"
-          variant="danger"
-          onClick={() => setConfirmingDelete(true)}
-          disabled={isDeleting}
-          className="mt-3"
-        >
-          {t("orgSettings.deleteOrganization")}
-        </Button>
-      </div>
+      )}
 
       <ConfirmDialog
         open={confirmingDelete}

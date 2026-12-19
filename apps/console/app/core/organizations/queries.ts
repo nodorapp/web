@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { listMyOrgPermissions } from "../rbac/permissions-api";
 import { listAssignableOrgRoles } from "../rbac/roles-api";
 import { listOrgMembers, listPendingInvites } from "./members-api";
 import { getOrganization, listMyOrganizations } from "./organizations-api";
@@ -43,4 +44,10 @@ export const assignableOrgRolesQuery = (organizationId: string) =>
   queryOptions({
     queryKey: ["organizations", organizationId, "roles", "assignable"] as const,
     queryFn: () => listAssignableOrgRoles(organizationId),
+  });
+
+export const myOrgPermissionsQuery = (organizationId: string) =>
+  queryOptions({
+    queryKey: ["organizations", organizationId, "permissions", "mine"] as const,
+    queryFn: () => listMyOrgPermissions(organizationId),
   });

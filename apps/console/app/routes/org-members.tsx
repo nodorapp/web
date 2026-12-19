@@ -19,7 +19,12 @@ import {
   revokeInvite,
   updateOrgMemberRole,
 } from "../core/organizations/members-api";
-import { assignableOrgRolesQuery, orgInvitesQuery, orgMembersQuery } from "../core/organizations/queries";
+import {
+  assignableOrgRolesQuery,
+  myOrgPermissionsQuery,
+  orgInvitesQuery,
+  orgMembersQuery,
+} from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/org-members";
 
@@ -27,30 +32,32 @@ export function meta(_: Route.MetaArgs) {
   return [{ title: "Members — Nodora Console" }];
 }
 
-// Listing members needs only membership (any member can call it); seeing
-// pending invites and assignable roles both need 'member.invite' or
-// 'role.manage' (rbac/http/handlers.go's listAssignableRoles, organizations
-// .Service.ListPendingInvites) — permissions a plain "member" role doesn't
-// carry. Fetching those two with the member list, unconditionally, used to
-// fail this whole page for any non-admin/non-owner viewer: a real member
-// of the organization, just not one who can invite or reassign roles,
-// could never even see who else was in it. canManageMembers downgrades
-// that from a page-level failure into "hide the controls this viewer
-// can't use anyway" — see the component below.
+// Listing members needs only membership (any member can call it).
+// Inviting, reassigning a role, and revoking an invite all require
+// 'member.invite'; removing a member requires the separate 'member.
+// remove' (organizations.Service.CreateInvite/UpdateMemberRole/
+// RevokeInvite/RemoveMember) — permissions a plain "member" role carries
+// neither of. This used to fetch pending invites and assignable roles
+// unconditionally alongside the member list, so a 403 on either crashed
+// the whole page for any non-admin/non-owner viewer — a real member of
+// the organization, just not one who can invite or reassign roles,
+// could never even see who else was in it. Checking the viewer's own
+// permissions first (a call that never 403s on its own) and only then
+// deciding whether to fetch invites/roles at all avoids ever making the
+// request that would fail.
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  const members = await queryClient.ensureQueryData(orgMembersQuery(params.orgId));
-  const [invitesResult, rolesResult] = await Promise.allSettled([
-    queryClient.ensureQueryData(orgInvitesQuery(params.orgId)),
-    queryClient.ensureQueryData(assignableOrgRolesQuery(params.orgId)),
+  const [members, permissions] = await Promise.all([
+    queryClient.ensureQueryData(orgMembersQuery(params.orgId)),
+    queryClient.ensureQueryData(myOrgPermissionsQuery(params.orgId)),
   ]);
-  const canManageMembers = invitesResult.status === "fulfilled" && rolesResult.status === "fulfilled";
-  return {
-    members,
-    invites: invitesResult.status === "fulfilled" ? invitesResult.value : [],
-    roles: rolesResult.status === "fulfilled" ? rolesResult.value : [],
-    canManageMembers,
-  };
+  const canInvite = permissions.includes("member.invite");
+  const canRemove = permissions.includes("member.remove");
+  const [invites, roles] = await Promise.all([
+    canInvite ? queryClient.ensureQueryData(orgInvitesQuery(params.orgId)) : Promise.resolve([]),
+    canInvite ? queryClient.ensureQueryData(assignableOrgRolesQuery(params.orgId)) : Promise.resolve([]),
+  ]);
+  return { members, invites, roles, canInvite, canRemove };
 }
 
 function initials(label: string): string {
@@ -61,17 +68,18 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
   const { t, i18n } = useTranslation();
   const orgId = params.orgId;
   const timezone = useTimezone();
-  const canManageMembers = loaderData.canManageMembers;
+  const canInvite = loaderData.canInvite;
+  const canRemove = loaderData.canRemove;
   const { data: members } = useQuery({ ...orgMembersQuery(orgId), initialData: loaderData.members });
   const { data: invites } = useQuery({
     ...orgInvitesQuery(orgId),
     initialData: loaderData.invites,
-    enabled: canManageMembers,
+    enabled: canInvite,
   });
   const { data: roles } = useQuery({
     ...assignableOrgRolesQuery(orgId),
     initialData: loaderData.roles,
-    enabled: canManageMembers,
+    enabled: canInvite,
   });
   const roleNameById = new Map(roles.map((role) => [role.id, role.name]));
 
@@ -157,7 +165,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-fg">{t("members.title")}</h1>
           <p className="text-sm text-muted">
-            {canManageMembers ? t("members.description") : t("members.viewOnlyNote")}
+            {canInvite || canRemove ? t("members.description") : t("members.viewOnlyNote")}
           </p>
         </div>
       </div>
@@ -181,7 +189,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {canManageMembers ? (
+              {canInvite ? (
                 <select
                   value={member.roleId}
                   disabled={member.isOwner}
@@ -197,7 +205,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
               ) : (
                 <Badge variant="neutral">{member.roleName}</Badge>
               )}
-              {canManageMembers && !member.isOwner && (
+              {canRemove && !member.isOwner && (
                 <Button type="button" variant="danger" onClick={() => setMemberPendingRemoval(member)}>
                   <UserMinus className="h-3.5 w-3.5" strokeWidth={2} />
                   {t("common.remove")}
@@ -208,7 +216,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
         ))}
       </ul>
 
-      {canManageMembers && (
+      {canInvite && (
         <div className="mt-8 max-w-2xl rounded-xl border border-border bg-surface p-5 shadow-sm">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
             <UserPlus className="h-4 w-4" strokeWidth={2} />
@@ -247,7 +255,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
         </div>
       )}
 
-      {canManageMembers && invites.length > 0 && (
+      {canInvite && invites.length > 0 && (
         <>
           <h2 className="mt-8 text-lg font-semibold text-fg">{t("members.pendingInvites")}</h2>
           <ul className="mt-2 max-w-2xl space-y-2">

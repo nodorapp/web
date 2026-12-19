@@ -23,21 +23,30 @@ import { Link, NavLink, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { logout } from "../../core/auth/auth";
 import { switchOrganization } from "../../core/organizations/active-org";
-import { meQuery, organizationsQuery } from "../../core/organizations/queries";
+import { meQuery, myOrgPermissionsQuery, organizationsQuery } from "../../core/organizations/queries";
 import { projectQuery } from "../../core/projects/queries";
 import { LanguageSwitcher } from "../ui/LanguageSwitcher";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { TimezoneSwitcher } from "../ui/TimezoneSwitcher";
 
-function navItems(orgId: string, t: (key: string) => string) {
-  return [
+// canAccessSettings: the settings screen has nothing on it a viewer
+// without 'organization.update' or 'organization.delete' could do
+// (org-settings.tsx falls back to a read-only summary with no save
+// button for everyone else) — so rather than link to a page that's
+// empty for most members, the nav item itself only shows up for
+// whoever actually has something to do there.
+function navItems(orgId: string, t: (key: string) => string, canAccessSettings: boolean) {
+  const items = [
     { to: `/orgs/${orgId}`, label: t("nav.dashboard"), icon: LayoutDashboard, end: true },
     { to: `/orgs/${orgId}/tickets`, label: t("nav.tickets"), icon: Ticket, end: false },
     { to: `/orgs/${orgId}/checklists`, label: t("nav.checklists"), icon: ClipboardList, end: false },
     { to: `/orgs/${orgId}/members`, label: t("nav.members"), icon: Users, end: false },
     { to: `/orgs/${orgId}/billing`, label: t("nav.billing"), icon: CreditCard, end: false },
-    { to: `/orgs/${orgId}/settings`, label: t("nav.settings"), icon: Settings, end: false },
   ];
+  if (canAccessSettings) {
+    items.push({ to: `/orgs/${orgId}/settings`, label: t("nav.settings"), icon: Settings, end: false });
+  }
+  return items;
 }
 
 function projectNavItems(orgId: string, projectId: string, t: (key: string) => string) {
@@ -63,6 +72,10 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
   const { t } = useTranslation();
   const { data: organizations } = useQuery(organizationsQuery());
   const { data: me } = useQuery(meQuery());
+  const { data: myPermissions } = useQuery(myOrgPermissionsQuery(orgId));
+  const canAccessSettings = Boolean(
+    myPermissions?.includes("organization.update") || myPermissions?.includes("organization.delete"),
+  );
   const [isSwitching, setIsSwitching] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isOrgMenuOpen, setIsOrgMenuOpen] = useState(false);
@@ -213,7 +226,7 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
         )}
 
         <nav className="mt-4 flex-1 space-y-0.5 px-3">
-          {navItems(orgId, t).map(({ to, label, icon: Icon, end }) => (
+          {navItems(orgId, t, canAccessSettings).map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
