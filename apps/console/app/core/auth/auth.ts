@@ -6,7 +6,12 @@ import { getOrCreateDeviceId } from "./token-store";
 
 /** High-level auth actions, mirroring mobile's `AuthRepositoryImpl.signInWithGoogle()`. */
 
-export async function signInWithGoogle(): Promise<void> {
+/**
+ * Returns whether this login cancelled a pending account deletion still
+ * within its 30-day grace period (ADR-0042) — the caller decides what,
+ * if anything, to tell the user about it (see routes/login.tsx).
+ */
+export async function signInWithGoogle(): Promise<{ accountReactivated: boolean }> {
   const googleResult = await signInWithGooglePopup();
 
   const deviceId = getOrCreateDeviceId();
@@ -16,6 +21,7 @@ export async function signInWithGoogle(): Promise<void> {
   });
 
   setAuthenticated(session);
+  return { accountReactivated: session.accountReactivated };
 }
 
 export async function logout(): Promise<void> {

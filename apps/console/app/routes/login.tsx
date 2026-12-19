@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { LanguageSwitcher } from "../components/ui/LanguageSwitcher";
 import { ThemeToggle } from "../components/ui/ThemeToggle";
+import { useToast } from "../components/ui/Toast";
 import { signInWithGoogle } from "../core/auth/auth";
 import { redirectIfAuthenticated } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -43,6 +44,7 @@ function GoogleMark() {
 export default function Login() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const toast = useToast();
   const [error, setError] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
 
@@ -50,7 +52,8 @@ export default function Login() {
     setIsSigningIn(true);
     setError(null);
     try {
-      await signInWithGoogle();
+      const { accountReactivated } = await signInWithGoogle();
+      if (accountReactivated) toast.success(t("login.accountReactivated"));
       const pendingInviteToken = takePendingInviteToken();
       const destination =
         pendingInviteToken !== null ? `/invite?token=${encodeURIComponent(pendingInviteToken)}` : "/";

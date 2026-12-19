@@ -14,6 +14,7 @@ import {
   Shield,
   Tag,
   Ticket,
+  User,
   Users,
   X,
 } from "lucide-react";
@@ -297,10 +298,18 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
 
           {isMenuOpen && (
             <div className="absolute bottom-full left-3 right-3 mb-1 overflow-hidden rounded-md border border-border bg-surface shadow-sm">
+              <Link
+                to={`/orgs/${orgId}/account`}
+                onClick={() => setIsMenuOpen(false)}
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-fg hover:bg-bg"
+              >
+                <User className="h-4 w-4" strokeWidth={2} />
+                {t("nav.myAccount")}
+              </Link>
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-fg hover:bg-bg"
+                className="flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-sm text-fg hover:bg-bg"
               >
                 <LogOut className="h-4 w-4" strokeWidth={2} />
                 {t("common.signOut")}

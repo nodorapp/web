@@ -33,7 +33,8 @@
     "settings": "Configurações",
     "platformAdmin": "Administração da plataforma",
     "projectCategories": "Categorias de projeto",
-    "allOrganizations": "Todas as organizações"
+    "allOrganizations": "Todas as organizações",
+    "myAccount": "Minha conta"
   },
   "theme": {
     "switchToLight": "Mudar para tema claro",
@@ -44,7 +45,8 @@
     "subtitle": "Use sua conta do Google para continuar ao console.",
     "signInWithGoogle": "Entrar com o Google",
     "signingIn": "Entrando…",
-    "genericError": "Falha ao entrar."
+    "genericError": "Falha ao entrar.",
+    "accountReactivated": "Bem-vindo de volta — a exclusão da sua conta foi cancelada."
   },
   "organizations": {
     "title": "Escolha uma organização",
@@ -329,5 +331,17 @@
   },
   "orgLayout": {
     "accessLost": "Você não tem mais acesso a essa organização."
+  },
+  "account": {
+    "title": "Conta",
+    "description": "Seu perfil e a exclusão permanente da sua conta.",
+    "profile": "Perfil",
+    "deleteAccount": "Excluir conta",
+    "dangerZone": "Zona de risco",
+    "deleteWarning": "Excluir sua conta encerra sua sessão em todos os dispositivos imediatamente. Você tem 30 dias para cancelar isso simplesmente entrando novamente. Depois disso, sua conta é anonimizada permanentemente e não pode ser recuperada.",
+    "confirmDeleteTitle": "Excluir sua conta?",
+    "confirmDeleteDescription": "Sua sessão será encerrada em todos os dispositivos imediatamente. Entrar novamente em até 30 dias cancela isso. Após 30 dias, sua conta é anonimizada permanentemente e não pode ser recuperada.",
+    "deletedTitle": "Conta excluída",
+    "deletedDescription": "Você tem 30 dias para desfazer isso entrando novamente. Depois disso, é permanente."
   }
 }

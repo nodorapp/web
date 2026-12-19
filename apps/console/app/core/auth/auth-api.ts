@@ -5,11 +5,14 @@ import { apiFetch } from "../http/client";
 interface BackendSession {
   accessToken: string;
   refreshToken: string;
+  /** True when this login cancelled a pending account deletion still within its 30-day grace period (ADR-0042). */
+  accountReactivated: boolean;
 }
 
 interface LoginResponse {
   access_token: string;
   refresh_token: string;
+  account_reactivated: boolean;
 }
 
 interface SessionSummary {
@@ -32,7 +35,11 @@ export async function login(params: {
     },
   });
 
-  return { accessToken: data.access_token, refreshToken: data.refresh_token };
+  return {
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token,
+    accountReactivated: data.account_reactivated,
+  };
 }
 
 /** `GET /auth/sessions` — this user's active sessions across devices. */

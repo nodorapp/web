@@ -33,7 +33,8 @@
     "settings": "Settings",
     "platformAdmin": "Platform admin",
     "projectCategories": "Project categories",
-    "allOrganizations": "All organizations"
+    "allOrganizations": "All organizations",
+    "myAccount": "My account"
   },
   "theme": {
     "switchToLight": "Switch to light theme",
@@ -44,7 +45,8 @@
     "subtitle": "Use your Google account to continue to the console.",
     "signInWithGoogle": "Sign in with Google",
     "signingIn": "Signing in…",
-    "genericError": "Sign-in failed."
+    "genericError": "Sign-in failed.",
+    "accountReactivated": "Welcome back — your account deletion was cancelled."
   },
   "organizations": {
     "title": "Choose an organization",
@@ -329,5 +331,17 @@
   },
   "orgLayout": {
     "accessLost": "You no longer have access to that organization."
+  },
+  "account": {
+    "title": "Account",
+    "description": "Your profile, and permanently deleting your account.",
+    "profile": "Profile",
+    "deleteAccount": "Delete account",
+    "dangerZone": "Danger zone",
+    "deleteWarning": "Deleting your account signs you out everywhere immediately. You have 30 days to cancel this by simply signing back in — after that, your account is permanently anonymized and can't be recovered.",
+    "confirmDeleteTitle": "Delete your account?",
+    "confirmDeleteDescription": "You'll be signed out everywhere immediately. Signing back in within 30 days cancels this. After 30 days, your account is permanently anonymized and can't be recovered.",
+    "deletedTitle": "Account deleted",
+    "deletedDescription": "You have 30 days to undo this by signing back in. After that, it's permanent."
   }
 }

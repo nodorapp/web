@@ -49,6 +49,23 @@ export async function getMyProfile(): Promise<Profile> {
  * reason (ADR-0037: a low-frequency action, so the extra round trip to
  * read the current profile first isn't a real cost).
  */
+/**
+ * Starts ADR-0042's account-deletion flow: immediate soft-delete plus a
+ * logout everywhere, with a 30-day grace period during which signing
+ * back in cancels it. The caller is still responsible for signing out
+ * locally afterward (see core/auth/auth.ts's logout()) — this only talks
+ * to the backend.
+ *
+ * On a 409 (the caller owns an organization that still has other
+ * members), the backend's JSON body's "message" already names every
+ * blocking organization in plain language — apiFetch's generic
+ * `AppFailure` already surfaces that string, so no special handling is
+ * needed here beyond letting it propagate.
+ */
+export async function deleteMyAccount(): Promise<void> {
+  await apiFetch<void>("/me", { method: "DELETE" });
+}
+
 export async function updateMyProfile(fields: {
   displayName: string;
   phone: string;

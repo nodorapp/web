@@ -20,6 +20,11 @@ export default [
   layout("routes/org-layout.tsx", [
     route("orgs/:orgId", "routes/org-dashboard.tsx"),
     route("orgs/:orgId/settings", "routes/org-settings.tsx"),
+    // Account-level, not org-scoped (the user's own profile and account
+    // deletion, ADR-0042) — nested here anyway for the shared AppShell
+    // chrome, the same reasoning as project-categories below. Reached
+    // from the sidebar's own user menu, not from org navigation.
+    route("orgs/:orgId/account", "routes/account-settings.tsx"),
     route("orgs/:orgId/members", "routes/org-members.tsx"),
     route("orgs/:orgId/projects", "routes/projects-list.tsx"),
     route("orgs/:orgId/billing", "routes/billing.tsx"),

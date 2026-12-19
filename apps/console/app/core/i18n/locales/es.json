@@ -33,7 +33,8 @@
     "settings": "Configuración",
     "platformAdmin": "Administración de plataforma",
     "projectCategories": "Categorías de proyecto",
-    "allOrganizations": "Todas las organizaciones"
+    "allOrganizations": "Todas las organizaciones",
+    "myAccount": "Mi cuenta"
   },
   "theme": {
     "switchToLight": "Cambiar a tema claro",
@@ -44,7 +45,8 @@
     "subtitle": "Usa tu cuenta de Google para continuar a la consola.",
     "signInWithGoogle": "Iniciar sesión con Google",
     "signingIn": "Iniciando sesión…",
-    "genericError": "Error al iniciar sesión."
+    "genericError": "Error al iniciar sesión.",
+    "accountReactivated": "Bienvenido de nuevo — se canceló la eliminación de tu cuenta."
   },
   "organizations": {
     "title": "Elige una organización",
@@ -329,5 +331,17 @@
   },
   "orgLayout": {
     "accessLost": "Ya no tienes acceso a esa organización."
+  },
+  "account": {
+    "title": "Cuenta",
+    "description": "Tu perfil y la eliminación permanente de tu cuenta.",
+    "profile": "Perfil",
+    "deleteAccount": "Eliminar cuenta",
+    "dangerZone": "Zona de peligro",
+    "deleteWarning": "Eliminar tu cuenta cierra tu sesión en todos los dispositivos de inmediato. Tienes 30 días para cancelarlo simplemente volviendo a iniciar sesión; después de eso, tu cuenta se anonimiza de forma permanente y no se puede recuperar.",
+    "confirmDeleteTitle": "¿Eliminar tu cuenta?",
+    "confirmDeleteDescription": "Se cerrará tu sesión en todos los dispositivos de inmediato. Volver a iniciar sesión dentro de 30 días cancela esto. Después de 30 días, tu cuenta se anonimiza de forma permanente y no se puede recuperar.",
+    "deletedTitle": "Cuenta eliminada",
+    "deletedDescription": "Tienes 30 días para deshacer esto iniciando sesión de nuevo. Después de eso, es permanente."
   }
 }
