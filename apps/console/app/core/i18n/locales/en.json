@@ -22,7 +22,8 @@
     "closeMenu": "Close menu",
     "edit": "Edit",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "phone": "Phone"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -342,6 +343,13 @@
     "confirmDeleteTitle": "Delete your account?",
     "confirmDeleteDescription": "You'll be signed out everywhere immediately. Signing back in within 30 days cancels this. After 30 days, your account is permanently anonymized and can't be recovered.",
     "deletedTitle": "Account deleted",
-    "deletedDescription": "You have 30 days to undo this by signing back in. After that, it's permanent."
+    "deletedDescription": "You have 30 days to undo this by signing back in. After that, it's permanent.",
+    "avatarUrl": "Avatar URL",
+    "profileDescription": "How your name and photo show up to teammates.",
+    "sessions": "Active sessions",
+    "sessionsDescription": "Devices currently signed in to your account.",
+    "thisDevice": "This device",
+    "lastActive": "Last active {{when}}",
+    "signOutDevice": "Sign out"
   }
 }

@@ -22,7 +22,8 @@
     "closeMenu": "Fechar menu",
     "edit": "Editar",
     "yes": "Sim",
-    "no": "Não"
+    "no": "Não",
+    "phone": "Telefone"
   },
   "nav": {
     "dashboard": "Painel",
@@ -342,6 +343,13 @@
     "confirmDeleteTitle": "Excluir sua conta?",
     "confirmDeleteDescription": "Sua sessão será encerrada em todos os dispositivos imediatamente. Entrar novamente em até 30 dias cancela isso. Após 30 dias, sua conta é anonimizada permanentemente e não pode ser recuperada.",
     "deletedTitle": "Conta excluída",
-    "deletedDescription": "Você tem 30 dias para desfazer isso entrando novamente. Depois disso, é permanente."
+    "deletedDescription": "Você tem 30 dias para desfazer isso entrando novamente. Depois disso, é permanente.",
+    "avatarUrl": "URL do avatar",
+    "profileDescription": "Como seu nome e foto aparecem para a equipe.",
+    "sessions": "Sessões ativas",
+    "sessionsDescription": "Dispositivos com sessão iniciada na sua conta no momento.",
+    "thisDevice": "Este dispositivo",
+    "lastActive": "Ativo pela última vez {{when}}",
+    "signOutDevice": "Encerrar sessão"
   }
 }

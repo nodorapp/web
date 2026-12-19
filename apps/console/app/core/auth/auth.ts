@@ -42,7 +42,7 @@ async function revokeCurrentSessionBestEffort(): Promise<void> {
   try {
     const deviceId = getOrCreateDeviceId();
     const sessions = await authApi.listSessions();
-    const current = sessions.find((s) => s.device_id === deviceId);
+    const current = sessions.find((s) => s.deviceId === deviceId);
     if (current !== undefined) {
       await authApi.revokeSession(current.id);
     }

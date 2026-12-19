@@ -15,9 +15,34 @@ interface LoginResponse {
   account_reactivated: boolean;
 }
 
-interface SessionSummary {
+/** One active, signed-in device (ADR-0022) — the account page's session list is this, verbatim. */
+export interface Session {
+  id: string;
+  deviceId: string;
+  deviceName: string;
+  platform: string;
+  lastUsedAt: string;
+  createdAt: string;
+}
+
+interface SessionResponse {
   id: string;
   device_id: string;
+  device_name: string;
+  platform: string;
+  last_used_at: string;
+  created_at: string;
+}
+
+function toSession(data: SessionResponse): Session {
+  return {
+    id: data.id,
+    deviceId: data.device_id,
+    deviceName: data.device_name,
+    platform: data.platform,
+    lastUsedAt: data.last_used_at,
+    createdAt: data.created_at,
+  };
 }
 
 /** `POST /auth/login` — exchanges a Firebase ID token for the backend's own session (ADR-0029). */
@@ -43,8 +68,9 @@ export async function login(params: {
 }
 
 /** `GET /auth/sessions` — this user's active sessions across devices. */
-export function listSessions(): Promise<SessionSummary[]> {
-  return apiFetch<SessionSummary[]>("/auth/sessions");
+export async function listSessions(): Promise<Session[]> {
+  const data = await apiFetch<SessionResponse[]>("/auth/sessions");
+  return data.map(toSession);
 }
 
 /** `DELETE /auth/sessions/{id}` — revokes one session. Responds 204. */
