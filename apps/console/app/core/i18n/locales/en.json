@@ -251,7 +251,14 @@
       "past_due": "Past due",
       "canceled": "Canceled",
       "incomplete": "Incomplete"
-    }
+    },
+    "switchToMonthly": "Switch to monthly billing",
+    "switchToAnnual": "Switch to annual billing",
+    "cancelPlan": "Cancel plan",
+    "confirmCancelTitle": "Cancel your plan?",
+    "confirmCancelDescription": "Your plan will stay active until the end of the current billing period, then move to the Free plan.",
+    "cancelSucceeded": "Your plan will be canceled at the end of the billing period.",
+    "billingCycleChanged": "Billing cycle updated."
   },
   "minutes": {
     "title": "Minutes",

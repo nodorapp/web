@@ -251,7 +251,14 @@
       "past_due": "Pago pendiente",
       "canceled": "Cancelada",
       "incomplete": "Incompleta"
-    }
+    },
+    "switchToMonthly": "Cambiar a facturación mensual",
+    "switchToAnnual": "Cambiar a facturación anual",
+    "cancelPlan": "Cancelar plan",
+    "confirmCancelTitle": "¿Cancelar tu plan?",
+    "confirmCancelDescription": "Tu plan seguirá activo hasta el final del período de facturación actual y luego pasará al plan gratuito.",
+    "cancelSucceeded": "Tu plan se cancelará al final del período de facturación.",
+    "billingCycleChanged": "Ciclo de facturación actualizado."
   },
   "minutes": {
     "title": "Actas",

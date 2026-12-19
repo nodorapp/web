@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import {
@@ -12,6 +13,8 @@ import {
   AssetTypeProject,
   AssetTypeStorageGB,
   AssetTypeUser,
+  cancelSubscription,
+  changeBillingCycle,
   createCheckoutLink,
   type Entitlement,
   type Plan,
@@ -71,6 +74,9 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
 
   const toast = useToast();
   const [upgradingPlanId, setUpgradingPlanId] = useState<string | null>(null);
+  const [changingCycle, setChangingCycle] = useState<"monthly" | "annual" | null>(null);
+  const [isCanceling, setIsCanceling] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   function limitLabel(limit: number | null): string {
     return limit === null ? t("billing.unlimited") : String(limit);
@@ -102,6 +108,32 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
       toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setUpgradingPlanId(null);
+    }
+  }
+
+  async function handleChangeCycle(billingCycle: "monthly" | "annual") {
+    setChangingCycle(billingCycle);
+    try {
+      await changeBillingCycle(orgId, billingCycle);
+      toast.success(t("billing.billingCycleChanged"));
+    } catch (err: unknown) {
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+    } finally {
+      setChangingCycle(null);
+    }
+  }
+
+  async function handleCancel() {
+    setConfirmingCancel(false);
+    setIsCanceling(true);
+    try {
+      await cancelSubscription(orgId);
+      toast.success(t("billing.cancelSucceeded"));
+      await queryClient.invalidateQueries({ queryKey: subscriptionQuery(orgId).queryKey });
+    } catch (err: unknown) {
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+    } finally {
+      setIsCanceling(false);
     }
   }
 
@@ -207,10 +239,56 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
                   )}
                 </div>
               )}
+
+              {isOwner && isCurrent && plan.slug !== "free" && (
+                <div className="mt-4 flex flex-col gap-2">
+                  {plan.annualPriceCents !== null && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={changingCycle !== null}
+                        onClick={() => void handleChangeCycle("monthly")}
+                      >
+                        {t("billing.switchToMonthly")}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={changingCycle !== null}
+                        onClick={() => void handleChangeCycle("annual")}
+                      >
+                        {t("billing.switchToAnnual")}
+                      </Button>
+                    </>
+                  )}
+                  {!subscription.cancelAtPeriodEnd && (
+                    <Button
+                      type="button"
+                      variant="danger"
+                      disabled={isCanceling}
+                      onClick={() => setConfirmingCancel(true)}
+                    >
+                      {t("billing.cancelPlan")}
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
       </div>
+
+      <ConfirmDialog
+        open={confirmingCancel}
+        title={t("billing.confirmCancelTitle")}
+        description={t("billing.confirmCancelDescription")}
+        confirmLabel={t("billing.cancelPlan")}
+        cancelLabel={t("common.cancel")}
+        variant="danger"
+        onConfirm={() => void handleCancel()}
+        onCancel={() => setConfirmingCancel(false)}
+      />
     </div>
   );
 }

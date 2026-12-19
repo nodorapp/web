@@ -10,12 +10,16 @@ import { AssetTypePhotoReport, AssetTypeProject, AssetTypeStorageGB, AssetTypeUs
 import Billing from "./billing";
 import type { Route } from "./+types/billing";
 
-const { createCheckoutLink } = vi.hoisted(() => ({
+const { createCheckoutLink, cancelSubscription, changeBillingCycle } = vi.hoisted(() => ({
   createCheckoutLink: vi.fn<() => Promise<string>>(),
+  cancelSubscription: vi.fn<() => Promise<void>>(),
+  changeBillingCycle: vi.fn<() => Promise<void>>(),
 }));
 vi.mock("../core/billing/billing-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../core/billing/billing-api")>()),
   createCheckoutLink,
+  cancelSubscription,
+  changeBillingCycle,
 }));
 
 // organizations/queries pulls in listOrgMembers and getMyProfile for the
@@ -127,6 +131,10 @@ const originalOpen = window.open;
 describe("billing route", () => {
   beforeEach(() => {
     createCheckoutLink.mockReset();
+    cancelSubscription.mockReset();
+    changeBillingCycle.mockReset();
+    cancelSubscription.mockResolvedValue(undefined);
+    changeBillingCycle.mockResolvedValue(undefined);
     window.open = vi.fn();
   });
 
@@ -230,5 +238,66 @@ describe("billing route", () => {
 
     expect(screen.getByText("Current")).toBeInTheDocument();
     expect(screen.getByText("Most popular")).toBeInTheDocument();
+  });
+
+  it("offers cancel and billing-cycle actions on the current paid plan, but not on the free plan", () => {
+    renderBilling({
+      subscription: subscription({ planId: "plan-pro" }),
+      plans: [plan({ id: "plan-free", slug: "free", name: "Free", annualPriceCents: null }), plan({ id: "plan-pro", slug: "pro", name: "Pro" })],
+      entitlements: entitlements(),
+      members: [member()],
+      me: profile(),
+    });
+
+    expect(screen.getByRole("button", { name: "Cancel plan" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch to monthly billing" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch to annual billing" })).toBeInTheDocument();
+  });
+
+  it("hides the cancel button once the subscription is already scheduled to cancel", () => {
+    renderBilling({
+      subscription: subscription({ planId: "plan-pro", cancelAtPeriodEnd: true }),
+      plans: [plan({ id: "plan-free", slug: "free", name: "Free" }), plan({ id: "plan-pro", slug: "pro", name: "Pro" })],
+      entitlements: entitlements(),
+      members: [member()],
+      me: profile(),
+    });
+
+    expect(screen.queryByRole("button", { name: "Cancel plan" })).not.toBeInTheDocument();
+  });
+
+  it("cancels the subscription only after the confirmation dialog is accepted", async () => {
+    const user = userEvent.setup();
+    renderBilling({
+      subscription: subscription({ planId: "plan-pro" }),
+      plans: [plan({ id: "plan-free", slug: "free", name: "Free" }), plan({ id: "plan-pro", slug: "pro", name: "Pro" })],
+      entitlements: entitlements(),
+      members: [member()],
+      me: profile(),
+    });
+
+    await user.click(screen.getByRole("button", { name: "Cancel plan" }));
+    expect(cancelSubscription).not.toHaveBeenCalled();
+
+    // The open ConfirmDialog has its own "Cancel plan" confirm button,
+    // rendered alongside the plan card's — the dialog's is the last one.
+    const cancelButtons = screen.getAllByRole("button", { name: "Cancel plan" });
+    await user.click(cancelButtons[cancelButtons.length - 1]);
+    expect(cancelSubscription).toHaveBeenCalledWith("org-1");
+  });
+
+  it("changes the billing cycle when a switch button is clicked", async () => {
+    const user = userEvent.setup();
+    renderBilling({
+      subscription: subscription({ planId: "plan-pro" }),
+      plans: [plan({ id: "plan-free", slug: "free", name: "Free" }), plan({ id: "plan-pro", slug: "pro", name: "Pro" })],
+      entitlements: entitlements(),
+      members: [member()],
+      me: profile(),
+    });
+
+    await user.click(screen.getByRole("button", { name: "Switch to annual billing" }));
+
+    expect(changeBillingCycle).toHaveBeenCalledWith("org-1", "annual");
   });
 });

@@ -124,3 +124,27 @@ export async function createCheckoutLink(
   );
   return data.checkout_url;
 }
+
+/**
+ * Schedules the organization's current paid subscription to end at the
+ * close of its billing period (not immediately) — requires
+ * `billing.manage`, same gate as createCheckoutLink. Stripe is the
+ * source of truth; the subscription's cancelAtPeriodEnd only reflects
+ * the change once its own webhook round-trips back to this backend.
+ */
+export async function cancelSubscription(organizationId: string): Promise<void> {
+  await apiFetch<void>(`/organizations/${organizationId}/subscription/cancel`, { method: "POST" });
+}
+
+/**
+ * Moves the organization's current paid subscription onto the same
+ * plan's other billing cycle (monthly <-> annual) — a proration on the
+ * existing Stripe subscription, not a new checkout (see the backend's
+ * own ChangeBillingCycle for why that distinction matters).
+ */
+export async function changeBillingCycle(organizationId: string, billingCycle: "monthly" | "annual"): Promise<void> {
+  await apiFetch<void>(`/organizations/${organizationId}/subscription/billing-cycle`, {
+    method: "POST",
+    body: { billing_cycle: billingCycle },
+  });
+}

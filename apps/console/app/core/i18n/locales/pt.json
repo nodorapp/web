@@ -251,7 +251,14 @@
       "past_due": "Pagamento pendente",
       "canceled": "Cancelada",
       "incomplete": "Incompleta"
-    }
+    },
+    "switchToMonthly": "Mudar para faturamento mensal",
+    "switchToAnnual": "Mudar para faturamento anual",
+    "cancelPlan": "Cancelar plano",
+    "confirmCancelTitle": "Cancelar seu plano?",
+    "confirmCancelDescription": "Seu plano permanecerá ativo até o fim do período de faturamento atual e depois mudará para o plano gratuito.",
+    "cancelSucceeded": "Seu plano será cancelado ao fim do período de faturamento.",
+    "billingCycleChanged": "Ciclo de faturamento atualizado."
   },
   "minutes": {
     "title": "Atas",
