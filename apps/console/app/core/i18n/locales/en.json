@@ -30,7 +30,8 @@
     "billing": "Billing",
     "settings": "Settings",
     "platformAdmin": "Platform admin",
-    "projectCategories": "Project categories"
+    "projectCategories": "Project categories",
+    "allOrganizations": "All organizations"
   },
   "theme": {
     "switchToLight": "Switch to light theme",
@@ -155,12 +156,28 @@
     "pending": "Pending",
     "copyLink": "Copy link",
     "linkCopied": "Invite link copied.",
-    "confirmRemoveMember": "Remove {{name}} from this organization? They'll lose access immediately."
+    "confirmRemoveMember": "Remove {{name}} from this organization? They'll lose access immediately.",
+    "viewOnlyNote": "You can view members, but only an owner or admin can invite, reassign roles, or remove someone."
   },
   "orgSettings": {
     "title": "Organization Settings",
     "taxId": "Tax ID",
-    "deleteOrganization": "Delete organization"
+    "deleteOrganization": "Delete organization",
+    "description": "Name, tax details, and irreversible actions for this organization.",
+    "general": "General",
+    "dangerZone": "Danger zone",
+    "deleteWarning": "Deleting this organization removes it and every project, ticket, and checklist in it for all members immediately. This can't be undone.",
+    "confirmDeleteTitle": "Delete {{name}}?",
+    "confirmDeleteDescription": "This permanently removes the organization and everything in it for every member. This can't be undone.",
+    "branding": "Branding",
+    "brandingDescription": "Used on this organization's emails (invites, receipts, welcome messages).",
+    "logoUrl": "Logo URL",
+    "accentColor": "Accent color",
+    "orgDefaults": "Organization defaults",
+    "orgDefaultsDescription": "A new member starts with these until they set their own preference.",
+    "defaultTimezone": "Default timezone",
+    "defaultLanguage": "Default language",
+    "noDefault": "No organization default"
   },
   "projectDetail": {
     "observations": "Observations",
@@ -307,5 +324,8 @@
     "invalidDescription": "This link is missing its invite token.",
     "errorTitle": "We couldn't accept this invitation",
     "goHome": "Go to Nodora"
+  },
+  "orgLayout": {
+    "accessLost": "You no longer have access to that organization."
   }
 }

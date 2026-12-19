@@ -30,7 +30,8 @@
     "billing": "Faturamento",
     "settings": "Configurações",
     "platformAdmin": "Administração da plataforma",
-    "projectCategories": "Categorias de projeto"
+    "projectCategories": "Categorias de projeto",
+    "allOrganizations": "Todas as organizações"
   },
   "theme": {
     "switchToLight": "Mudar para tema claro",
@@ -155,12 +156,28 @@
     "pending": "Pendente",
     "copyLink": "Copiar link",
     "linkCopied": "Link do convite copiado.",
-    "confirmRemoveMember": "Remover {{name}} desta organização? Ele(a) perderá o acesso imediatamente."
+    "confirmRemoveMember": "Remover {{name}} desta organização? Ele(a) perderá o acesso imediatamente.",
+    "viewOnlyNote": "Você pode ver os membros, mas somente um proprietário ou administrador pode convidar, reatribuir funções ou remover alguém."
   },
   "orgSettings": {
     "title": "Configurações da organização",
     "taxId": "CNPJ/CPF",
-    "deleteOrganization": "Excluir organização"
+    "deleteOrganization": "Excluir organização",
+    "description": "Nome, dados fiscais e ações irreversíveis desta organização.",
+    "general": "Geral",
+    "dangerZone": "Zona de risco",
+    "deleteWarning": "Excluir esta organização a remove, junto com todos os seus projetos, tickets e checklists, para todos os membros imediatamente. Essa ação não pode ser desfeita.",
+    "confirmDeleteTitle": "Excluir {{name}}?",
+    "confirmDeleteDescription": "Isso remove permanentemente a organização e todo o seu conteúdo para todos os membros. Essa ação não pode ser desfeita.",
+    "branding": "Marca",
+    "brandingDescription": "Usado nos e-mails desta organização (convites, recibos, mensagens de boas-vindas).",
+    "logoUrl": "URL do logotipo",
+    "accentColor": "Cor de destaque",
+    "orgDefaults": "Padrões da organização",
+    "orgDefaultsDescription": "Um novo membro começa com esses valores até definir sua própria preferência.",
+    "defaultTimezone": "Fuso horário padrão",
+    "defaultLanguage": "Idioma padrão",
+    "noDefault": "Sem padrão da organização"
   },
   "projectDetail": {
     "observations": "Observações",
@@ -307,5 +324,8 @@
     "invalidDescription": "Este link está sem o token do convite.",
     "errorTitle": "Não foi possível aceitar este convite",
     "goHome": "Ir para o Nodora"
+  },
+  "orgLayout": {
+    "accessLost": "Você não tem mais acesso a essa organização."
   }
 }

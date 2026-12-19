@@ -1,11 +1,15 @@
 import {
   ArrowLeft,
+  Building2,
+  Check,
+  ChevronDown,
   ClipboardList,
   CreditCard,
   FolderKanban,
   LayoutDashboard,
   LogOut,
   Menu,
+  Plus,
   Settings,
   Shield,
   Tag,
@@ -61,6 +65,7 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
   const { data: me } = useQuery(meQuery());
   const [isSwitching, setIsSwitching] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isOrgMenuOpen, setIsOrgMenuOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // `useParams` reads the full matched route tree for the current URL,
@@ -78,6 +83,7 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
   const currentOrg = organizations?.find((org) => org.id === orgId);
 
   async function handleSwitch(nextOrgId: string) {
+    setIsOrgMenuOpen(false);
     if (nextOrgId === orgId) return;
     setIsSwitching(true);
     try {
@@ -125,24 +131,51 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
           </button>
         </div>
 
-        <div className="px-3">
-          {organizations !== undefined && organizations.length > 1 ? (
-            <select
-              value={orgId}
-              disabled={isSwitching}
-              onChange={(e) => void handleSwitch(e.target.value)}
-              className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+        <div className="relative px-3">
+          <button
+            type="button"
+            onClick={() => setIsOrgMenuOpen((open) => !open)}
+            disabled={isSwitching}
+            aria-haspopup="menu"
+            aria-expanded={isOrgMenuOpen}
+            className="flex w-full items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5 text-left text-sm font-medium text-fg hover:bg-bg disabled:opacity-50"
+          >
+            <Building2 className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+            <span className="min-w-0 flex-1 truncate">{currentOrg?.name ?? ""}</span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+          </button>
+
+          {isOrgMenuOpen && (
+            <div
+              role="menu"
+              className="absolute left-3 right-3 top-full z-10 mt-1 overflow-hidden rounded-md border border-border bg-surface shadow-sm"
             >
-              {organizations.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.name}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <p className="truncate rounded-md px-2.5 py-1.5 text-sm font-medium text-muted">
-              {currentOrg?.name ?? ""}
-            </p>
+              <ul className="max-h-60 overflow-y-auto py-1">
+                {(organizations ?? []).map((org) => (
+                  <li key={org.id}>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void handleSwitch(org.id)}
+                      className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-fg hover:bg-bg"
+                    >
+                      <span className="w-4 shrink-0">
+                        {org.id === orgId && <Check className="h-4 w-4 text-primary" strokeWidth={2} />}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{org.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                to="/organizations"
+                onClick={() => setIsOrgMenuOpen(false)}
+                className="flex items-center gap-2 border-t border-border px-3 py-2 text-sm font-medium text-primary hover:bg-bg"
+              >
+                <Plus className="h-4 w-4 shrink-0" strokeWidth={2} />
+                {t("nav.allOrganizations")}
+              </Link>
+            </div>
           )}
         </div>
 

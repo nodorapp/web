@@ -27,14 +27,30 @@ export function meta(_: Route.MetaArgs) {
   return [{ title: "Members — Nodora Console" }];
 }
 
+// Listing members needs only membership (any member can call it); seeing
+// pending invites and assignable roles both need 'member.invite' or
+// 'role.manage' (rbac/http/handlers.go's listAssignableRoles, organizations
+// .Service.ListPendingInvites) — permissions a plain "member" role doesn't
+// carry. Fetching those two with the member list, unconditionally, used to
+// fail this whole page for any non-admin/non-owner viewer: a real member
+// of the organization, just not one who can invite or reassign roles,
+// could never even see who else was in it. canManageMembers downgrades
+// that from a page-level failure into "hide the controls this viewer
+// can't use anyway" — see the component below.
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  const [members, invites, roles] = await Promise.all([
-    queryClient.ensureQueryData(orgMembersQuery(params.orgId)),
+  const members = await queryClient.ensureQueryData(orgMembersQuery(params.orgId));
+  const [invitesResult, rolesResult] = await Promise.allSettled([
     queryClient.ensureQueryData(orgInvitesQuery(params.orgId)),
     queryClient.ensureQueryData(assignableOrgRolesQuery(params.orgId)),
   ]);
-  return { members, invites, roles };
+  const canManageMembers = invitesResult.status === "fulfilled" && rolesResult.status === "fulfilled";
+  return {
+    members,
+    invites: invitesResult.status === "fulfilled" ? invitesResult.value : [],
+    roles: rolesResult.status === "fulfilled" ? rolesResult.value : [],
+    canManageMembers,
+  };
 }
 
 function initials(label: string): string {
@@ -45,9 +61,18 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
   const { t, i18n } = useTranslation();
   const orgId = params.orgId;
   const timezone = useTimezone();
+  const canManageMembers = loaderData.canManageMembers;
   const { data: members } = useQuery({ ...orgMembersQuery(orgId), initialData: loaderData.members });
-  const { data: invites } = useQuery({ ...orgInvitesQuery(orgId), initialData: loaderData.invites });
-  const { data: roles } = useQuery({ ...assignableOrgRolesQuery(orgId), initialData: loaderData.roles });
+  const { data: invites } = useQuery({
+    ...orgInvitesQuery(orgId),
+    initialData: loaderData.invites,
+    enabled: canManageMembers,
+  });
+  const { data: roles } = useQuery({
+    ...assignableOrgRolesQuery(orgId),
+    initialData: loaderData.roles,
+    enabled: canManageMembers,
+  });
   const roleNameById = new Map(roles.map((role) => [role.id, role.name]));
 
   const toast = useToast();
@@ -131,7 +156,9 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
         </div>
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-fg">{t("members.title")}</h1>
-          <p className="text-sm text-muted">{t("members.description")}</p>
+          <p className="text-sm text-muted">
+            {canManageMembers ? t("members.description") : t("members.viewOnlyNote")}
+          </p>
         </div>
       </div>
 
@@ -154,19 +181,23 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <select
-                value={member.roleId}
-                disabled={member.isOwner}
-                onChange={(e) => void handleRoleChange(member.userId, e.target.value)}
-                className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
-              >
-                {roles.map((role) => (
-                  <option key={role.id} value={role.id}>
-                    {role.name}
-                  </option>
-                ))}
-              </select>
-              {!member.isOwner && (
+              {canManageMembers ? (
+                <select
+                  value={member.roleId}
+                  disabled={member.isOwner}
+                  onChange={(e) => void handleRoleChange(member.userId, e.target.value)}
+                  className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
+                >
+                  {roles.map((role) => (
+                    <option key={role.id} value={role.id}>
+                      {role.name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Badge variant="neutral">{member.roleName}</Badge>
+              )}
+              {canManageMembers && !member.isOwner && (
                 <Button type="button" variant="danger" onClick={() => setMemberPendingRemoval(member)}>
                   <UserMinus className="h-3.5 w-3.5" strokeWidth={2} />
                   {t("common.remove")}
@@ -177,44 +208,46 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
         ))}
       </ul>
 
-      <div className="mt-8 max-w-2xl rounded-xl border border-border bg-surface p-5 shadow-sm">
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
-          <UserPlus className="h-4 w-4" strokeWidth={2} />
-          {t("members.inviteSomeone")}
-        </h2>
-        <form onSubmit={(e) => void handleInvite(e)} className="mt-3 flex items-end gap-2">
-          <label className="flex-1 text-sm">
-            <span className="text-muted">{t("common.email")}</span>
-            <input
-              type="email"
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-              required
-              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
-          <label className="text-sm">
-            <span className="text-muted">{t("common.role")}</span>
-            <select
-              value={inviteRoleId}
-              onChange={(e) => setInviteRoleId(e.target.value)}
-              className="mt-1 block rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            >
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button type="submit" disabled={isInviting}>
-            <Mail className="h-3.5 w-3.5" strokeWidth={2} />
-            {t("members.invite")}
-          </Button>
-        </form>
-      </div>
+      {canManageMembers && (
+        <div className="mt-8 max-w-2xl rounded-xl border border-border bg-surface p-5 shadow-sm">
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+            <UserPlus className="h-4 w-4" strokeWidth={2} />
+            {t("members.inviteSomeone")}
+          </h2>
+          <form onSubmit={(e) => void handleInvite(e)} className="mt-3 flex items-end gap-2">
+            <label className="flex-1 text-sm">
+              <span className="text-muted">{t("common.email")}</span>
+              <input
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                required
+                className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <label className="text-sm">
+              <span className="text-muted">{t("common.role")}</span>
+              <select
+                value={inviteRoleId}
+                onChange={(e) => setInviteRoleId(e.target.value)}
+                className="mt-1 block rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              >
+                {roles.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button type="submit" disabled={isInviting}>
+              <Mail className="h-3.5 w-3.5" strokeWidth={2} />
+              {t("members.invite")}
+            </Button>
+          </form>
+        </div>
+      )}
 
-      {invites.length > 0 && (
+      {canManageMembers && invites.length > 0 && (
         <>
           <h2 className="mt-8 text-lg font-semibold text-fg">{t("members.pendingInvites")}</h2>
           <ul className="mt-2 max-w-2xl space-y-2">

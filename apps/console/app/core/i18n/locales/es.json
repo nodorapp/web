@@ -30,7 +30,8 @@
     "billing": "Facturación",
     "settings": "Configuración",
     "platformAdmin": "Administración de plataforma",
-    "projectCategories": "Categorías de proyecto"
+    "projectCategories": "Categorías de proyecto",
+    "allOrganizations": "Todas las organizaciones"
   },
   "theme": {
     "switchToLight": "Cambiar a tema claro",
@@ -155,12 +156,28 @@
     "pending": "Pendiente",
     "copyLink": "Copiar enlace",
     "linkCopied": "Enlace de invitación copiado.",
-    "confirmRemoveMember": "¿Eliminar a {{name}} de esta organización? Perderá el acceso de inmediato."
+    "confirmRemoveMember": "¿Eliminar a {{name}} de esta organización? Perderá el acceso de inmediato.",
+    "viewOnlyNote": "Puedes ver los miembros, pero solo un propietario o administrador puede invitar, reasignar roles o eliminar a alguien."
   },
   "orgSettings": {
     "title": "Configuración de la organización",
     "taxId": "NIF/CIF",
-    "deleteOrganization": "Eliminar organización"
+    "deleteOrganization": "Eliminar organización",
+    "description": "Nombre, datos fiscales y acciones irreversibles de esta organización.",
+    "general": "General",
+    "dangerZone": "Zona de peligro",
+    "deleteWarning": "Eliminar esta organización la borra, junto con todos sus proyectos, tickets y checklists, para todos los miembros de inmediato. Esta acción no se puede deshacer.",
+    "confirmDeleteTitle": "¿Eliminar {{name}}?",
+    "confirmDeleteDescription": "Esto elimina la organización y todo su contenido para todos los miembros de forma permanente. Esta acción no se puede deshacer.",
+    "branding": "Marca",
+    "brandingDescription": "Se usa en los correos de esta organización (invitaciones, recibos, mensajes de bienvenida).",
+    "logoUrl": "URL del logotipo",
+    "accentColor": "Color de acento",
+    "orgDefaults": "Valores predeterminados de la organización",
+    "orgDefaultsDescription": "Un miembro nuevo empieza con estos valores hasta que configure su propia preferencia.",
+    "defaultTimezone": "Zona horaria predeterminada",
+    "defaultLanguage": "Idioma predeterminado",
+    "noDefault": "Sin valor predeterminado de la organización"
   },
   "projectDetail": {
     "observations": "Observaciones",
@@ -307,5 +324,8 @@
     "invalidDescription": "A este enlace le falta el token de invitación.",
     "errorTitle": "No pudimos aceptar esta invitación",
     "goHome": "Ir a Nodora"
+  },
+  "orgLayout": {
+    "accessLost": "Ya no tienes acceso a esa organización."
   }
 }
