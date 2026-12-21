@@ -146,7 +146,11 @@
     "progress": "{{checked}}/{{total}} revisados",
     "issuesCount_one": "{{count}} problema",
     "issuesCount_other": "{{count}} problemas",
-    "passedCount": "{{passed}}/{{total}} aprovados"
+    "passedCount": "{{passed}}/{{total}} aprovados",
+    "exportPdf": "Exportar PDF",
+    "exporting": "Exportando…",
+    "downloadPdf": "Baixar PDF",
+    "exportFailed": "Falha ao exportar o PDF."
   },
   "members": {
     "title": "Membros",
@@ -258,7 +262,15 @@
     "confirmCancelTitle": "Cancelar seu plano?",
     "confirmCancelDescription": "Seu plano permanecerá ativo até o fim do período de faturamento atual e depois mudará para o plano gratuito.",
     "cancelSucceeded": "Seu plano será cancelado ao fim do período de faturamento.",
-    "billingCycleChanged": "Ciclo de faturamento atualizado."
+    "billingCycleChanged": "Ciclo de faturamento atualizado.",
+    "purchaseHistory": "Histórico de compras",
+    "noPurchases": "Ainda não há compras.",
+    "downloadReceipt": "Baixar recibo",
+    "purchasableType": {
+      "subscription_invoice": "Renovação da assinatura",
+      "checklist_template": "Modelo de checklist premium",
+      "storage_addon": "Complemento de armazenamento"
+    }
   },
   "minutes": {
     "title": "Atas",

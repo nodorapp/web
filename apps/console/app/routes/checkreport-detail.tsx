@@ -1,16 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, XCircle } from "lucide-react";
-import { useState } from "react";
+import { CheckCircle2, Download, FileDown, XCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ListRowCard } from "../components/ui/ListRowCard";
 import { useToast } from "../components/ui/Toast";
-import { fillCheckReportItem, finishCheckReport } from "../core/checklists/checkreports-api";
+import {
+  exportCheckReportPDF,
+  fillCheckReportItem,
+  finishCheckReport,
+} from "../core/checklists/checkreports-api";
 import { checkReportQuery, checkReportsQuery } from "../core/checklists/queries";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { getJobDownloadUrl } from "../core/jobs/jobs-api";
+import { jobQuery } from "../core/jobs/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/checkreport-detail";
 
@@ -31,6 +37,28 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
   const toast = useToast();
   const [savingItemId, setSavingItemId] = useState<string | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
+  const [exportJobId, setExportJobId] = useState<string | null>(null);
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+
+  const { data: exportJob } = useQuery({
+    ...jobQuery(exportJobId ?? ""),
+    enabled: exportJobId !== null,
+  });
+
+  // Fires once per completed job: fetches the presigned download URL as
+  // soon as polling (jobQuery's own refetchInterval) sees it land, rather
+  // than re-fetching it on every subsequent poll/render.
+  useEffect(() => {
+    if (exportJob?.status !== "completed") return;
+    let cancelled = false;
+    void getJobDownloadUrl(exportJob.id).then((url) => {
+      if (!cancelled) setDownloadUrl(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [exportJob?.status, exportJob?.id]);
 
   // Per-item autosave, triggered on every checkbox/comment change — no
   // success toast here, since one would fire for every single item and
@@ -60,6 +88,29 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
       setIsFinishing(false);
     }
   }
+
+  async function handleExportPDF() {
+    setIsExporting(true);
+    setDownloadUrl(null);
+    try {
+      const { jobId } = await exportCheckReportPDF(checkReportId);
+      setExportJobId(jobId);
+    } catch (err: unknown) {
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
+  useEffect(() => {
+    if (exportJob?.status === "failed") {
+      toast.error(exportJob.errorMessage || t("checkReports.exportFailed"));
+      setExportJobId(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exportJob?.status]);
+
+  const isExportPolling = exportJobId !== null && exportJob?.status !== "failed" && downloadUrl === null;
 
   return (
     <>
@@ -147,12 +198,42 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
         )}
       </ul>
 
-      {!report.isFinished && (
-        <Button type="button" className="mt-6" onClick={() => void handleFinish()} disabled={isFinishing}>
-          <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
-          {t("checkReports.finishCheckReport")}
-        </Button>
-      )}
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        {!report.isFinished && (
+          <Button type="button" onClick={() => void handleFinish()} disabled={isFinishing}>
+            <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
+            {t("checkReports.finishCheckReport")}
+          </Button>
+        )}
+
+        {downloadUrl !== null ? (
+          // A real <a>, not a Button + window.open: a presigned URL is
+          // ready well after the "Export PDF" click that started this
+          // (it arrives via polling, not synchronously), and some
+          // browsers treat a script-opened window by then as no longer
+          // tied to a user gesture and silently block it. A genuine link
+          // click is never subject to that.
+          <a
+            href={downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-bg"
+          >
+            <Download className="h-4 w-4" strokeWidth={2} />
+            {t("checkReports.downloadPdf")}
+          </a>
+        ) : (
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => void handleExportPDF()}
+            disabled={isExporting || isExportPolling}
+          >
+            <FileDown className="h-4 w-4" strokeWidth={2} />
+            {isExporting || isExportPolling ? t("checkReports.exporting") : t("checkReports.exportPdf")}
+          </Button>
+        )}
+      </div>
     </>
   );
 }
