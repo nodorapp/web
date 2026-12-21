@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { FileText, Plus, Settings2, Upload, X } from "lucide-react";
+import { Download, FileDown, FileText, Plus, Settings2, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -8,8 +8,9 @@ import { useToast } from "../components/ui/Toast";
 import { ObservationRow } from "../components/observations/ObservationRow";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { useJobPdfExport } from "../core/jobs/useJobPdfExport";
 import { uploadObservationPhoto } from "../core/observations/media-api";
-import { createObservation } from "../core/observations/observations-api";
+import { createObservation, exportObservationsPDF } from "../core/observations/observations-api";
 import { observationClassificationsQuery, observationsQuery } from "../core/observations/queries";
 import { orgMembersQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
@@ -47,6 +48,18 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   const toast = useToast();
   const [isCreating, setIsCreating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { isExporting, isPolling: isExportPolling, downloadUrl, exportPdf } = useJobPdfExport(
+    () => exportObservationsPDF(projectId),
+    (message) => toast.error(message || t("observations.exportFailed")),
+  );
+
+  async function handleExportPDF() {
+    try {
+      await exportPdf();
+    } catch (err: unknown) {
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+    }
+  }
 
   function handlePickPhotos(e: React.ChangeEvent<HTMLInputElement>) {
     setPhotos((current) => [...current, ...Array.from(e.target.files ?? [])]);
@@ -108,6 +121,30 @@ export default function ObservationsList({ params, loaderData }: Route.Component
             <Settings2 className="h-3.5 w-3.5" strokeWidth={2} />
             {t("observations.manageClassifications")}
           </Link>
+          {downloadUrl !== null ? (
+            // Only reached if useJobPdfExport's own pre-opened tab somehow
+            // couldn't be opened — the normal path redirects that tab
+            // directly once the job completes, with no second click needed.
+            <a
+              href={downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-bg"
+            >
+              <Download className="h-4 w-4" strokeWidth={2} />
+              {t("observations.downloadPdf")}
+            </a>
+          ) : (
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={() => void handleExportPDF()}
+              disabled={isExporting || isExportPolling}
+            >
+              <FileDown className="h-4 w-4" strokeWidth={2} />
+              {isExporting || isExportPolling ? t("observations.exporting") : t("observations.exportPdf")}
+            </Button>
+          )}
           <Button onClick={() => setIsFormOpen((open) => !open)}>
             <Plus className="h-4 w-4" strokeWidth={2} />
             {t("observations.newObservation")}

@@ -322,7 +322,11 @@
     "uploading": "Uploading…",
     "manageClassifications": "Manage classifications",
     "createdBy": "By {{creator}} · {{date}}",
-    "newObservation": "New observation"
+    "newObservation": "New observation",
+    "exportPdf": "Export PDF",
+    "exporting": "Exporting…",
+    "downloadPdf": "Download PDF",
+    "exportFailed": "Exporting the PDF failed."
   },
   "observationClassifications": {
     "title": "Observation classifications",
