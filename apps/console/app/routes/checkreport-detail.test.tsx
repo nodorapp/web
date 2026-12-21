@@ -66,19 +66,47 @@ function renderCheckReportDetail(loaderData: CheckReport) {
 }
 
 describe("checkreport-detail route — PDF export (ADR-0044)", () => {
+  let fakeTab: { closed: boolean; close: () => void; location: { href: string } };
+
   beforeEach(() => {
     exportCheckReportPDF.mockReset();
     fillCheckReportItem.mockReset();
     finishCheckReport.mockReset();
     getJob.mockReset();
     getJobDownloadUrl.mockReset();
+
+    fakeTab = { closed: false, close: vi.fn(), location: { href: "" } };
+    vi.spyOn(window, "open").mockReturnValue(fakeTab as unknown as Window);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("exports then shows a real download link (not a scripted window.open) once the job completes", async () => {
+  it("opens a tab on click (not after the job resolves) and redirects it once the job completes", async () => {
+    exportCheckReportPDF.mockResolvedValue({ jobId: "job-1" });
+    getJob.mockResolvedValue(job({ status: "completed" }));
+    getJobDownloadUrl.mockResolvedValue("https://example.test/report-1.pdf");
+
+    renderCheckReportDetail(report());
+
+    await userEvent.click(screen.getByRole("button", { name: /Export PDF/ }));
+
+    // window.open happens synchronously inside the click, before the job
+    // (or even its POST) has resolved — this is what keeps it from being
+    // treated as an untrusted, blockable popup.
+    expect(window.open).toHaveBeenCalledWith("", "_blank");
+
+    await vi.waitFor(() => {
+      expect(fakeTab.location.href).toBe("https://example.test/report-1.pdf");
+    });
+    expect(exportCheckReportPDF).toHaveBeenCalledWith("report-1");
+    expect(getJobDownloadUrl).toHaveBeenCalledWith("job-1");
+    expect(screen.queryByRole("link", { name: /Download PDF/ })).not.toBeInTheDocument();
+  });
+
+  it("falls back to a download link if the tab could not be pre-opened", async () => {
+    vi.mocked(window.open).mockReturnValue(null);
     exportCheckReportPDF.mockResolvedValue({ jobId: "job-1" });
     getJob.mockResolvedValue(job({ status: "completed" }));
     getJobDownloadUrl.mockResolvedValue("https://example.test/report-1.pdf");
@@ -90,11 +118,9 @@ describe("checkreport-detail route — PDF export (ADR-0044)", () => {
     const downloadLink = await screen.findByRole("link", { name: /Download PDF/ });
     expect(downloadLink).toHaveAttribute("href", "https://example.test/report-1.pdf");
     expect(downloadLink).toHaveAttribute("target", "_blank");
-    expect(exportCheckReportPDF).toHaveBeenCalledWith("report-1");
-    expect(getJobDownloadUrl).toHaveBeenCalledWith("job-1");
   });
 
-  it("shows an error toast when the job fails", async () => {
+  it("closes the pending tab and shows an error toast when the job fails", async () => {
     exportCheckReportPDF.mockResolvedValue({ jobId: "job-1" });
     getJob.mockResolvedValue(job({ status: "failed", errorMessage: "rendering blew up" }));
 
@@ -103,6 +129,7 @@ describe("checkreport-detail route — PDF export (ADR-0044)", () => {
     await userEvent.click(screen.getByRole("button", { name: /Export PDF/ }));
 
     expect(await screen.findByText("rendering blew up")).toBeInTheDocument();
+    expect(fakeTab.close).toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: /Download PDF/ })).not.toBeInTheDocument();
   });
 });

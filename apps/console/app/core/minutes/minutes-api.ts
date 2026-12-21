@@ -118,3 +118,14 @@ export async function finishMinute(minuteId: string): Promise<void> {
 export async function signMinute(minuteId: string): Promise<void> {
   await apiFetch<void>(`/minutes/${minuteId}/sign`, { method: "POST" });
 }
+
+/** Enqueues a minute_pdf_export job (ADR-0044) for this minute.
+ * idempotency_key is generated here (not server-side) so a retried click
+ * reuses the same key instead of double-enqueuing. */
+export async function exportMinutePDF(minuteId: string): Promise<{ jobId: string }> {
+  const data = await apiFetch<{ job_id: string }>(`/minutes/${minuteId}/export`, {
+    method: "POST",
+    body: { idempotency_key: crypto.randomUUID() },
+  });
+  return { jobId: data.job_id };
+}

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Download, FileDown, XCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
@@ -15,8 +15,7 @@ import {
 import { checkReportQuery, checkReportsQuery } from "../core/checklists/queries";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
-import { getJobDownloadUrl } from "../core/jobs/jobs-api";
-import { jobQuery } from "../core/jobs/queries";
+import { useJobPdfExport } from "../core/jobs/useJobPdfExport";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/checkreport-detail";
 
@@ -37,28 +36,10 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
   const toast = useToast();
   const [savingItemId, setSavingItemId] = useState<string | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
-  const [exportJobId, setExportJobId] = useState<string | null>(null);
-  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
-  const [isExporting, setIsExporting] = useState(false);
-
-  const { data: exportJob } = useQuery({
-    ...jobQuery(exportJobId ?? ""),
-    enabled: exportJobId !== null,
-  });
-
-  // Fires once per completed job: fetches the presigned download URL as
-  // soon as polling (jobQuery's own refetchInterval) sees it land, rather
-  // than re-fetching it on every subsequent poll/render.
-  useEffect(() => {
-    if (exportJob?.status !== "completed") return;
-    let cancelled = false;
-    void getJobDownloadUrl(exportJob.id).then((url) => {
-      if (!cancelled) setDownloadUrl(url);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [exportJob?.status, exportJob?.id]);
+  const { isExporting, isPolling: isExportPolling, downloadUrl, exportPdf } = useJobPdfExport(
+    () => exportCheckReportPDF(checkReportId),
+    (message) => toast.error(message || t("checkReports.exportFailed")),
+  );
 
   // Per-item autosave, triggered on every checkbox/comment change — no
   // success toast here, since one would fire for every single item and
@@ -90,27 +71,12 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
   }
 
   async function handleExportPDF() {
-    setIsExporting(true);
-    setDownloadUrl(null);
     try {
-      const { jobId } = await exportCheckReportPDF(checkReportId);
-      setExportJobId(jobId);
+      await exportPdf();
     } catch (err: unknown) {
       toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
-    } finally {
-      setIsExporting(false);
     }
   }
-
-  useEffect(() => {
-    if (exportJob?.status === "failed") {
-      toast.error(exportJob.errorMessage || t("checkReports.exportFailed"));
-      setExportJobId(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exportJob?.status]);
-
-  const isExportPolling = exportJobId !== null && exportJob?.status !== "failed" && downloadUrl === null;
 
   return (
     <>
@@ -207,12 +173,9 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
         )}
 
         {downloadUrl !== null ? (
-          // A real <a>, not a Button + window.open: a presigned URL is
-          // ready well after the "Export PDF" click that started this
-          // (it arrives via polling, not synchronously), and some
-          // browsers treat a script-opened window by then as no longer
-          // tied to a user gesture and silently block it. A genuine link
-          // click is never subject to that.
+          // Only reached if useJobPdfExport's own pre-opened tab somehow
+          // couldn't be opened — the normal path redirects that tab
+          // directly once the job completes, with no second click needed.
           <a
             href={downloadUrl}
             target="_blank"

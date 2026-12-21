@@ -298,7 +298,11 @@
     "movePointUp": "Mover ponto para cima",
     "movePointDown": "Mover ponto para baixo",
     "removePoint": "Remover ponto",
-    "saveNewVersion": "Salvar (nova versão)"
+    "saveNewVersion": "Salvar (nova versão)",
+    "exportPdf": "Exportar PDF",
+    "exporting": "Exportando…",
+    "downloadPdf": "Baixar PDF",
+    "exportFailed": "Falha ao exportar o PDF."
   },
   "observations": {
     "title": "Observações",
