@@ -148,3 +148,47 @@ export async function changeBillingCycle(organizationId: string, billingCycle: "
     body: { billing_cycle: billingCycle },
   });
 }
+
+// Mirrors billing.Purchasable* (api/internal/billing/domain.go).
+export const PurchasableSubscriptionInvoice = "subscription_invoice";
+export const PurchasableChecklistTemplate = "checklist_template";
+export const PurchasableStorageAddon = "storage_addon";
+
+export interface Purchase {
+  id: string;
+  purchasableType: string;
+  amountCents: number;
+  currency: string;
+  status: string;
+  createdAt: string;
+  /** Stripe's own downloadable receipt/invoice PDF, or null when not yet known. */
+  receiptUrl: string | null;
+}
+
+interface PurchaseResponse {
+  id: string;
+  purchasable_type: string;
+  amount_cents: number;
+  currency: string;
+  status: string;
+  created_at: string;
+  receipt_url?: string;
+}
+
+function toPurchase(data: PurchaseResponse): Purchase {
+  return {
+    id: data.id,
+    purchasableType: data.purchasable_type,
+    amountCents: data.amount_cents,
+    currency: data.currency,
+    status: data.status,
+    createdAt: data.created_at,
+    receiptUrl: data.receipt_url ?? null,
+  };
+}
+
+/** `GET /organizations/{id}/purchases` — this org's full purchase ledger, most recent first. */
+export async function listPurchases(organizationId: string): Promise<Purchase[]> {
+  const data = await apiFetch<PurchaseResponse[]>(`/organizations/${organizationId}/purchases`);
+  return data.map(toPurchase);
+}

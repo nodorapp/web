@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, CreditCard, FolderKanban, HardDrive, Image, Star, Users } from "lucide-react";
+import { Check, CreditCard, Download, FolderKanban, HardDrive, Image, Receipt, Star, Users } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -18,8 +18,9 @@ import {
   createCheckoutLink,
   type Entitlement,
   type Plan,
+  type Purchase,
 } from "../core/billing/billing-api";
-import { entitlementsQuery, plansQuery, subscriptionQuery } from "../core/billing/queries";
+import { entitlementsQuery, plansQuery, purchasesQuery, subscriptionQuery } from "../core/billing/queries";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { meQuery, orgMembersQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
@@ -31,14 +32,15 @@ export function meta(_: Route.MetaArgs) {
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  const [subscription, plans, entitlements, members, me] = await Promise.all([
+  const [subscription, plans, entitlements, purchases, members, me] = await Promise.all([
     queryClient.ensureQueryData(subscriptionQuery(params.orgId)),
     queryClient.ensureQueryData(plansQuery()),
     queryClient.ensureQueryData(entitlementsQuery(params.orgId)),
+    queryClient.ensureQueryData(purchasesQuery(params.orgId)),
     queryClient.ensureQueryData(orgMembersQuery(params.orgId)),
     queryClient.ensureQueryData(meQuery()),
   ]);
-  return { subscription, plans, entitlements, members, me };
+  return { subscription, plans, entitlements, purchases, members, me };
 }
 
 function formatPrice(cents: number): string {
@@ -69,6 +71,7 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
   });
   const { data: plans } = useQuery({ ...plansQuery(), initialData: loaderData.plans });
   const { data: entitlements } = useQuery({ ...entitlementsQuery(orgId), initialData: loaderData.entitlements });
+  const { data: purchases } = useQuery({ ...purchasesQuery(orgId), initialData: loaderData.purchases });
   const { data: members } = useQuery({ ...orgMembersQuery(orgId), initialData: loaderData.members });
   const { data: me } = useQuery({ ...meQuery(), initialData: loaderData.me });
 
@@ -279,6 +282,9 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
         })}
       </div>
 
+      <h2 className="mt-8 text-lg font-semibold text-fg">{t("billing.purchaseHistory")}</h2>
+      <PurchaseHistory purchases={purchases} />
+
       <ConfirmDialog
         open={confirmingCancel}
         title={t("billing.confirmCancelTitle")}
@@ -289,6 +295,62 @@ export default function Billing({ params, loaderData }: Route.ComponentProps) {
         onConfirm={() => void handleCancel()}
         onCancel={() => setConfirmingCancel(false)}
       />
+    </div>
+  );
+}
+
+const purchasableTypeLabelKey: Record<string, string> = {
+  subscription_invoice: "billing.purchasableType.subscription_invoice",
+  checklist_template: "billing.purchasableType.checklist_template",
+  storage_addon: "billing.purchasableType.storage_addon",
+};
+
+function formatDate(iso: string, locale: string): string {
+  return new Date(iso).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
+}
+
+function PurchaseHistory({ purchases }: { purchases: Purchase[] }) {
+  const { t, i18n } = useTranslation();
+
+  if (purchases.length === 0) {
+    return (
+      <div className="mt-2 max-w-3xl rounded-xl border border-border bg-surface p-5 text-sm text-muted shadow-sm">
+        {t("billing.noPurchases")}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-2 max-w-3xl divide-y divide-border rounded-xl border border-border bg-surface shadow-sm">
+      {purchases.map((purchase) => (
+        <div key={purchase.id} className="flex items-center justify-between gap-3 p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Receipt className="h-4 w-4" strokeWidth={2} />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-fg">
+                {t(purchasableTypeLabelKey[purchase.purchasableType] ?? "billing.purchasableType.subscription_invoice")}
+              </p>
+              <p className="text-xs text-muted">{formatDate(purchase.createdAt, i18n.language)}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <p className="text-sm font-semibold text-fg">{formatPrice(purchase.amountCents)}</p>
+            {purchase.receiptUrl && (
+              <a
+                href={purchase.receiptUrl}
+                target="_blank"
+                rel="noopener"
+                className="flex items-center gap-1 text-sm text-primary underline hover:no-underline"
+              >
+                <Download className="h-3.5 w-3.5" strokeWidth={2} />
+                {t("billing.downloadReceipt")}
+              </a>
+            )}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

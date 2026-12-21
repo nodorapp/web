@@ -103,3 +103,14 @@ export async function fillCheckReportItem(
 export async function finishCheckReport(checkReportId: string): Promise<void> {
   await apiFetch<void>(`/checklists/${checkReportId}/finish`, { method: "POST" });
 }
+
+/** Enqueues a checklist_pdf_export job (ADR-0044) for this check report.
+ * idempotency_key is generated here (not server-side) so a retried click
+ * reuses the same key instead of double-enqueuing. */
+export async function exportCheckReportPDF(checkReportId: string): Promise<{ jobId: string }> {
+  const data = await apiFetch<{ job_id: string }>(`/checklists/${checkReportId}/export`, {
+    method: "POST",
+    body: { idempotency_key: crypto.randomUUID() },
+  });
+  return { jobId: data.job_id };
+}

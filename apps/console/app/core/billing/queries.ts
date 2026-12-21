@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getSubscription, listEntitlements, listPlans } from "./billing-api";
+import { getSubscription, listEntitlements, listPlans, listPurchases } from "./billing-api";
 
 export const plansQuery = () =>
   queryOptions({
@@ -17,4 +17,10 @@ export const entitlementsQuery = (organizationId: string) =>
   queryOptions({
     queryKey: ["organizations", organizationId, "usage"] as const,
     queryFn: () => listEntitlements(organizationId),
+  });
+
+export const purchasesQuery = (organizationId: string) =>
+  queryOptions({
+    queryKey: ["organizations", organizationId, "purchases"] as const,
+    queryFn: () => listPurchases(organizationId),
   });

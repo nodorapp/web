@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "../components/ui/Toast";
 import type { OrgMember } from "../core/organizations/members-api";
 import type { Profile } from "../core/organizations/profile-api";
-import { AssetTypePhotoReport, AssetTypeProject, AssetTypeStorageGB, AssetTypeUser, type Entitlement, type Plan, type Subscription } from "../core/billing/billing-api";
+import { AssetTypePhotoReport, AssetTypeProject, AssetTypeStorageGB, AssetTypeUser, type Entitlement, type Plan, type Purchase, type Subscription } from "../core/billing/billing-api";
 import Billing from "./billing";
 import type { Route } from "./+types/billing";
 
@@ -78,6 +78,19 @@ function entitlements(): Entitlement[] {
   ];
 }
 
+function purchase(overrides: Partial<Purchase> = {}): Purchase {
+  return {
+    id: "purchase-1",
+    purchasableType: "subscription_invoice",
+    amountCents: 4900,
+    currency: "usd",
+    status: "succeeded",
+    createdAt: "2026-01-15T00:00:00Z",
+    receiptUrl: null,
+    ...overrides,
+  };
+}
+
 function member(overrides: Partial<OrgMember> = {}): OrgMember {
   return {
     userId: "user-1",
@@ -104,11 +117,14 @@ function profile(overrides: Partial<Profile> = {}): Profile {
   };
 }
 
-function renderBilling(loaderData: Route.ComponentProps["loaderData"]) {
-  currentMembers = loaderData.members;
-  currentProfile = loaderData.me;
+type LoaderData = Route.ComponentProps["loaderData"];
+
+function renderBilling(loaderData: Omit<LoaderData, "purchases"> & Partial<Pick<LoaderData, "purchases">>) {
+  const fullLoaderData: LoaderData = { purchases: [], ...loaderData };
+  currentMembers = fullLoaderData.members;
+  currentProfile = fullLoaderData.me;
   const queryClient = new QueryClient();
-  const props = { params: { orgId: "org-1" }, loaderData } as Route.ComponentProps;
+  const props = { params: { orgId: "org-1" }, loaderData: fullLoaderData } as Route.ComponentProps;
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
@@ -299,5 +315,40 @@ describe("billing route", () => {
     await user.click(screen.getByRole("button", { name: "Switch to annual billing" }));
 
     expect(changeBillingCycle).toHaveBeenCalledWith("org-1", "annual");
+  });
+
+  it("shows an empty state when there's no purchase history", () => {
+    renderBilling({
+      subscription: subscription(),
+      plans: [plan()],
+      entitlements: entitlements(),
+      members: [member()],
+      me: profile(),
+    });
+
+    expect(screen.getByText("No purchases yet.")).toBeInTheDocument();
+  });
+
+  it("lists each purchase with its amount, and only links to a receipt when one exists", () => {
+    renderBilling({
+      subscription: subscription(),
+      plans: [plan()],
+      entitlements: entitlements(),
+      members: [member()],
+      me: profile(),
+      purchases: [
+        purchase({ id: "purchase-1", amountCents: 1234, receiptUrl: "https://stripe.test/receipt-1.pdf" }),
+        purchase({ id: "purchase-2", purchasableType: "storage_addon", amountCents: 567, receiptUrl: null }),
+      ],
+    });
+
+    expect(screen.getByText("Subscription renewal")).toBeInTheDocument();
+    expect(screen.getByText("Storage add-on")).toBeInTheDocument();
+    expect(screen.getByText("$12.34")).toBeInTheDocument();
+    expect(screen.getByText("$5.67")).toBeInTheDocument();
+
+    const receiptLinks = screen.getAllByRole("link", { name: "Download receipt" });
+    expect(receiptLinks).toHaveLength(1);
+    expect(receiptLinks[0]).toHaveAttribute("href", "https://stripe.test/receipt-1.pdf");
   });
 });
