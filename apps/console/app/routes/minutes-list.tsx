@@ -7,9 +7,10 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { MinutePointsEditor } from "../components/minutes/MinutePointsEditor";
 import { useToast } from "../components/ui/Toast";
+import { ExportPdfButton } from "../components/jobs/ExportPdfButton";
 import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
-import { createMinute } from "../core/minutes/minutes-api";
+import { createMinute, exportMinutePDF } from "../core/minutes/minutes-api";
 import { minutesQuery } from "../core/minutes/queries";
 import { meQuery } from "../core/organizations/queries";
 import { projectMembersQuery } from "../core/projects/queries";
@@ -149,10 +150,13 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
       ) : (
         <ul className="mt-4 max-w-lg space-y-2">
           {minutes.map((minute) => (
-            <li key={minute.id}>
+            <li
+              key={minute.id}
+              className="flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-bg"
+            >
               <Link
                 to={`/orgs/${orgId}/projects/${projectId}/minutes/${minute.id}`}
-                className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-bg"
+                className="flex min-w-0 flex-1 items-center gap-3"
               >
                 <CalendarCheck className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
                 <span className="min-w-0 flex-1">
@@ -169,6 +173,13 @@ export default function MinutesList({ params, loaderData }: Route.ComponentProps
                 </Badge>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
               </Link>
+              <ExportPdfButton
+                exportFn={() => exportMinutePDF(minute.id)}
+                exportLabel={t("minutes.exportPdf")}
+                exportingLabel={t("minutes.exporting")}
+                downloadLabel={t("minutes.downloadPdf")}
+                errorFallback={t("minutes.exportFailed")}
+              />
             </li>
           ))}
         </ul>

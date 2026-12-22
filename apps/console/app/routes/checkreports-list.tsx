@@ -6,8 +6,9 @@ import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
+import { ExportPdfButton } from "../components/jobs/ExportPdfButton";
 import { requireAuth } from "../core/auth/guards";
-import { createCheckReport } from "../core/checklists/checkreports-api";
+import { createCheckReport, exportCheckReportPDF } from "../core/checklists/checkreports-api";
 import { checkReportsQuery, checklistTemplatesQuery } from "../core/checklists/queries";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { queryClient } from "../core/query-client";
@@ -117,10 +118,13 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
       ) : (
         <ul className="mt-4 max-w-lg space-y-2">
           {checkReports.map((report) => (
-            <li key={report.id}>
+            <li
+              key={report.id}
+              className="flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-bg"
+            >
               <Link
                 to={`/orgs/${orgId}/projects/${projectId}/checkreports/${report.id}`}
-                className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-bg"
+                className="flex min-w-0 flex-1 items-center gap-3"
               >
                 <ClipboardCheck className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
                 <span className="min-w-0 flex-1">
@@ -157,6 +161,13 @@ export default function CheckReportsList({ params, loaderData }: Route.Component
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
               </Link>
+              <ExportPdfButton
+                exportFn={() => exportCheckReportPDF(report.id)}
+                exportLabel={t("checkReports.exportPdf")}
+                exportingLabel={t("checkReports.exporting")}
+                downloadLabel={t("checkReports.downloadPdf")}
+                errorFallback={t("checkReports.exportFailed")}
+              />
             </li>
           ))}
         </ul>
