@@ -1,0 +1,103 @@
+# Plan de arranque — Web/Marketing (SEO-first)
+
+> Para la sesión local, dentro de `nodorapp/web`, carpeta `apps/marketing`. Leer primero
+> ADR-0038 y ADR-0045. SEO es el único canal por ahora — nada de esto se pospone a "después del
+> lanzamiento", debe estar bien desde el primer deploy.
+
+**Decidido con el usuario (2026-12-22):** los 3 idiomas (`es`/`pt`/`en`) se lanzan a la vez,
+por paridad con mobile/console (ya trilingües) — no español primero. Esto reestructura las
+fases de contenido (Fase 1 en adelante) por **tipo de página**, no por idioma: cada página
+nueva se escribe en los 3 idiomas antes de pasar a la siguiente, en vez de completar todo el
+sitio en español y luego traducir en bloque.
+
+**Decidido con el usuario, mismo día:** esta sesión cubre solo la Fase 0 (fundaciones
+técnicas). Las páginas reales de contenido (Fase 1 en adelante) quedan para otra sesión —
+investigación de keywords/copy sigue siendo trabajo de contenido, no de esta sesión.
+
+## Fase 0 — Fundaciones técnicas (antes de cualquier página de contenido)
+
+- [x] `apps/marketing` Astro, i18n routing nativo (`es`/`pt`/`en`, prefijo de path, `en` también
+      prefijado — `i18n.routing.prefixDefaultLocale: true`). Páginas reales por idioma en
+      `src/pages/{en,es,pt}/index.astro` en vez de una ruta dinámica `[locale]`: una ruta
+      dinámica que coincide con los códigos de locale configurados choca con el ruteo i18n
+      interno de Astro (building falla con "conflicts with higher priority route" para cada
+      locale salvo el default) — carpetas literales por locale es el patrón que Astro
+      realmente espera para sitios estáticos. Cada archivo de página es una envoltura de 2
+      líneas; la lógica real vive en `src/components/pages/HomePage.astro` (una por tipo de
+      página, no por idioma).
+- [x] `@astrojs/sitemap` configurado, un sitemap cubriendo todos los locales (con el bloque
+      `i18n` de la integración, así que cada URL ya trae sus `<xhtml:link>` de hreflang
+      también dentro del sitemap, no solo en el `<head>`). La home "/" (selector de idioma,
+      ver abajo) queda excluida vía `filter` — no es contenido indexable.
+- [x] `robots.txt` del marketing (`public/robots.txt`): permitir todo, enlaza
+      `sitemap-index.xml`. `robots.txt` separado en `apps/console/public/robots.txt`: negar
+      todo — y además un `<meta name="robots" content="noindex, nofollow">` fijo en
+      `apps/console/app/root.tsx` (cinturón y tirantes: el subdominio de consola no debe
+      indexarse nunca, con o sin `robots.txt`).
+- [x] Componente `<Seo />` compartido (`src/components/Seo.astro`): title, meta description,
+      canonical (autoreferenciado por defecto), hreflang completo + `x-default`, Open Graph,
+      Twitter card, JSON-LD por página. Ninguna página escribe su propio `<head>` a mano —
+      `Layout.astro` es el único que lo invoca.
+- [x] Content Collections: `pages`, `verticals`, `legal` (`src/content.config.ts`), con el
+      schema de frontmatter de ADR-0045 (incluye `hreflangGroup` para generar hreflang
+      automático vía `src/lib/seo.ts#getHreflangAlternates`). **Gotcha no documentado en
+      ADR-0045:** el `glob` loader de Astro genera el id de cada entrada pasando el nombre de
+      archivo por `github-slugger`, que borra puntos — `home.en.md` se convertía en `homeen`,
+      fusionando slug y locale. Se pasa un `generateId` propio que conserva el nombre de
+      archivo tal cual (menos la extensión), para que la convención `[slug].[locale]` de
+      ADR-0045 sobreviva como id real de la entrada (`src/lib/entry-id.ts` la parsea de vuelta).
+- [x] JSON-LD `Organization` sitewide (`src/lib/json-ld.ts#organizationJsonLd`, emitido siempre
+      desde `Layout.astro`) + builders para `SoftwareApplication`/`Product`/`FAQPage` según
+      `structuredDataType` del frontmatter de cada página.
+- [x] Fuentes self-hosted con `font-display: swap`: `@fontsource-variable/inter` (no Google
+      Fonts CDN — mismo Inter que usa console, pero self-hosted aquí como pide ADR-0045).
+      `astro:assets` para imágenes: establecido como convención (sin imágenes reales todavía
+      en esta fase — llegan con el contenido real).
+- [ ] Deploy a Cloudflare Pages, dominio `usenodora.com` apuntando ahí. **Pendiente, fuera de
+      esta sesión:** crear el proyecto en el dashboard de Cloudflare y apuntar el DNS del
+      dominio — build command `pnpm --filter marketing run build`, output directory
+      `apps/marketing/dist`. No hace falta adapter de Astro (sitio 100% estático, sin SSR).
+- [ ] Google Search Console: verificar propiedad, enviar sitemap. **Pendiente, fuera de esta
+      sesión** (requiere acceso a la cuenta de Google/Search Console del usuario).
+- [x] GA4: mecanismo instalado (`src/components/Analytics.astro`), inerte sin
+      `PUBLIC_GA4_MEASUREMENT_ID` — mismo patrón que `PUBLIC_CONSOLE_URL`/Firebase en
+      `apps/console`. **Pendiente a mano:** crear la propiedad GA4 real y llenar la env var;
+      sin eso el snippet simplemente no se emite, nada se rompe.
+
+## Fase 1 — Páginas core (home, producto, precios, legal, contacto — ×3 idiomas desde el día uno)
+
+- [ ] Home: reemplazar el placeholder de Fase 0 (`src/content/pages/home.{en,es,pt}.md`) con
+      copy real en los 3 idiomas a la vez.
+- [ ] Producto/cómo-funciona, precios — mismo patrón: entrada nueva en `pages`, ×3 idiomas,
+      mismo `hreflangGroup` entre las tres.
+- [ ] Privacy policy, terms of service (colección `legal`) — pueden ser traducciones más
+      delgadas (ADR-0045: aquí importa más la exactitud que el pulido SEO), pero igual ×3
+      idiomas, no solo español.
+- [ ] Contacto/about.
+- [ ] Verificar con Lighthouse/PageSpeed Insights que cada página core cumple el baseline de
+      performance antes de seguir — más barato corregirlo ahora que una vez que haya 18 páginas.
+
+## Fase 2 — Verticales (construcción, minería, caminos — ×3 idiomas)
+
+- [ ] Landing de construcción, minería, caminos (colección `verticals`) — cada una con su
+      propio `hreflangGroup`, keyword objetivo distinto por idioma (investigación de keywords
+      es trabajo de contenido, no de esta sesión — pero la estructura ya está lista para
+      recibirlo), en los 3 idiomas antes de pasar a la siguiente vertical.
+- [ ] `FAQPage` JSON-LD en cada vertical si tiene sección de preguntas frecuentes
+      (`structuredDataType: FAQPage` + `faqPageJsonLd` de `src/lib/json-ld.ts`, ya construido
+      en Fase 0, sin consumidor real todavía).
+
+## Fase 3 — Verificación
+
+- [ ] Auditoría completa de Lighthouse (performance, SEO, accesibilidad) en las 18 páginas
+      finales (6 páginas × 3 idiomas).
+- [ ] Validar structured data con la herramienta de Google (Rich Results Test) por tipo de
+      página.
+- [ ] Confirmar en Search Console que el sitemap se indexó sin errores, y que
+      `app.usenodora.com` no aparece indexado.
+
+## Diferido (fuera de este bootstrap)
+
+- Blog/contenido editorial (decisión explícita de dejarlo para después)
+- Variantes regionales de español (`es-MX`/`es-CO`/`es-DO`)
+- CMS headless (mientras el volumen de contenido sea el de hoy, markdown en el repo basta)

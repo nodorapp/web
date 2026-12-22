@@ -1,0 +1,47 @@
+---
+// ADR-0045: the one place that writes SEO <head> tags — title, meta
+// description, canonical, full hreflang alternates, Open Graph, Twitter
+// card, and any page-specific JSON-LD. No page in this app hand-rolls its
+// own version of any of this.
+import { getXDefaultHref, type HreflangAlternate } from "../lib/seo";
+
+interface Props {
+  title: string;
+  description: string;
+  alternates?: HreflangAlternate[];
+  /** Overrides the default (the current URL) — only needed when a page's
+   * canonical points somewhere other than itself. */
+  canonical?: string;
+  /** Path or URL to an OG/Twitter preview image. */
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { title, description, alternates = [], canonical, ogImage, jsonLd } = Astro.props;
+
+const canonicalUrl = canonical ?? Astro.url.href;
+const xDefaultHref = getXDefaultHref(alternates);
+const ogImageUrl = ogImage ? new URL(ogImage, Astro.site ?? Astro.url).href : undefined;
+const jsonLdBlocks = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+
+{alternates.map((alt) => <link rel="alternate" hreflang={alt.locale} href={alt.href} />)}
+{xDefaultHref && <link rel="alternate" hreflang="x-default" href={xDefaultHref} />}
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Nodora" />
+{ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+
+<meta name="twitter:card" content={ogImageUrl ? "summary_large_image" : "summary"} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+
+{jsonLdBlocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}

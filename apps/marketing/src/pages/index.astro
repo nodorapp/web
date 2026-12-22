@@ -1,15 +1,46 @@
 ---
+// Handles "/" ourselves: with `i18n.routing.prefixDefaultLocale: true`
+// (ADR-0045 — even `en` gets a path prefix), Astro does not auto-redirect
+// the bare root. This is a real, crawlable page (not a JS-only redirect,
+// which search engines handle poorly) — noindexed and excluded from the
+// sitemap (astro.config.mjs) because it isn't content, just a chooser.
+// The inline script is progressive enhancement for human visitors only.
 import Layout from "../layouts/Layout.astro";
+import { defaultLocale, localeNames, locales } from "../i18n/config";
 
-// Where the console lives — separate app/subdomain per ADR-0038. A public
-// env var so this is set per environment without a code change.
-const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/login";
+const links = locales.map((locale) => ({ locale, href: `/${locale}/` }));
 ---
 
-<Layout title="Nodora">
-	<main>
-		<h1>Nodora</h1>
-		<p>Phase 0 skeleton — the real marketing page lands with Phase 0's follow-ups.</p>
-		<a href={consoleUrl}>Sign in to the console</a>
+<Layout
+	title="Nodora"
+	description="Nodora — choose your language / elige tu idioma / escolha seu idioma."
+	locale={defaultLocale}
+	alternates={links}
+	robots="noindex"
+>
+	<main class="mx-auto max-w-md px-6 py-16 text-center">
+		<h1 class="text-2xl font-semibold">Nodora</h1>
+		<p class="mt-2 text-muted">Choose your language / Elige tu idioma / Escolha seu idioma</p>
+		<ul class="mt-6 flex flex-col gap-3">
+			{links.map(({ locale, href }) => (
+				<li>
+					<a
+						class="block rounded-md border border-border px-4 py-2 hover:bg-surface"
+						href={href}
+						hreflang={locale}
+						lang={locale}
+					>
+						{localeNames[locale]}
+					</a>
+				</li>
+			))}
+		</ul>
 	</main>
 </Layout>
+
+<script define:vars={{ defaultLocale }}>
+	const browserLocale = (navigator.language || defaultLocale).slice(0, 2).toLowerCase();
+	const supported = ["en", "es", "pt"];
+	const target = supported.includes(browserLocale) ? browserLocale : defaultLocale;
+	window.location.replace(`/${target}/`);
+</script>

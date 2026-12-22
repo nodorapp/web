@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "@nodora/ui/tokens.css";
+
+/* ADR-0045: self-hosted, not a Google Fonts CDN call — one less
+   render-blocking cross-origin request, and this package's own
+   @font-face rules already set font-display: swap per unicode subset. */
+@import "@fontsource-variable/inter";
+
+@theme {
+	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+		"Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/* Same convention as apps/console/app/app.css: colors/radii come from
+   @nodora/ui's tokens, toggled by a `.dark` ancestor class — nothing here
+   needs its own dark-mode rule. */
+html,
+body {
+	margin: 0;
+	width: 100%;
+	min-height: 100%;
+	@apply bg-bg text-fg font-sans;
+}

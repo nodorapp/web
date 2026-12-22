@@ -45,6 +45,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* ADR-0045: the console is entirely behind login and has nothing
+            to rank for — blanket noindex, paired with public/robots.txt's
+            own disallow-all. */}
+        <meta name="robots" content="noindex, nofollow" />
         <Meta />
         <Links />
         <script dangerouslySetInnerHTML={{ __html: noFlashThemeScript }} />

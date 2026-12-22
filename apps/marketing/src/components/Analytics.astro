@@ -1,0 +1,24 @@
+---
+// ADR-0045: GA4, paired with Search Console. Inert without a real
+// measurement ID — like PUBLIC_CONSOLE_URL and console's Sentry/Firebase
+// setup, this wires the mechanism now and stays a no-op until the actual
+// GA4 property is created and PUBLIC_GA4_MEASUREMENT_ID is filled in
+// (manual step, outside this session — see apps/marketing/.env.example).
+const measurementId = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID;
+---
+
+{
+  measurementId && (
+    <>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`} />
+      <script define:vars={{ measurementId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag("js", new Date());
+        gtag("config", measurementId);
+      </script>
+    </>
+  )
+}

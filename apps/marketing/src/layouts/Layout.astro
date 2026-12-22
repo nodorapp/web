@@ -1,31 +1,64 @@
 ---
+import Analytics from "../components/Analytics.astro";
+import Seo from "../components/Seo.astro";
+import { localeNames } from "../i18n/config";
+import { t } from "../i18n/ui";
+import type { Locale } from "../lib/entry-id";
+import { organizationJsonLd } from "../lib/json-ld";
+import type { HreflangAlternate } from "../lib/seo";
+import "../styles/global.css";
+
 interface Props {
-	title?: string;
+  title: string;
+  description: string;
+  locale: Locale;
+  alternates?: HreflangAlternate[];
+  canonical?: string;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** e.g. "noindex" for the root locale-picker page — every real page omits this. */
+  robots?: string;
 }
 
-const { title = "Nodora" } = Astro.props;
+const { title, description, locale, alternates = [], canonical, ogImage, jsonLd, robots } = Astro.props;
+
+const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/login";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
+		{robots && <meta name="robots" content={robots} />}
+		<Seo title={title} description={description} alternates={alternates} canonical={canonical} ogImage={ogImage} jsonLd={jsonLd} />
+		<script type="application/ld+json" set:html={JSON.stringify(organizationJsonLd())} />
+		<Analytics />
 	</head>
 	<body>
+		<header class="border-b border-border">
+			<nav class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
+				<a class="font-semibold text-fg" href={`/${locale}/`}>Nodora</a>
+				<ul class="flex items-center gap-3 text-sm text-muted" aria-label={t(locale, "nav.language")}>
+					{alternates.map((alt) => (
+						<li>
+							<a class="hover:text-fg" href={alt.href} hreflang={alt.locale} lang={alt.locale}>
+								{localeNames[alt.locale]}
+							</a>
+						</li>
+					))}
+				</ul>
+				<a
+					class="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover"
+					href={consoleUrl}
+				>
+					{t(locale, "nav.signIn")}
+				</a>
+			</nav>
+		</header>
 		<slot />
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
