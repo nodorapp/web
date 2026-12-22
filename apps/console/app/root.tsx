@@ -7,10 +7,12 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 
 import { ToastProvider } from "./components/ui/Toast";
 import i18n from "./core/i18n/i18n";
+import { initAnalytics, trackPageView } from "./core/monitoring/analytics";
 import { captureException, initSentry } from "./core/monitoring/sentry";
 import { queryClient } from "./core/query-client";
 import type { Route } from "./+types/root";
@@ -20,6 +22,11 @@ import "./app.css";
 // the very first render is still reported. No-ops until VITE_SENTRY_DSN
 // is set (see core/monitoring/sentry.ts).
 initSentry();
+
+// Also as early as possible. No-ops until VITE_FIREBASE_MEASUREMENT_ID is
+// set (see core/monitoring/analytics.ts) — async only because of its own
+// isSupported() check, nothing here needs to await it.
+void initAnalytics();
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -72,6 +79,14 @@ export default function App() {
       document.documentElement.lang = lng;
     });
   }, []);
+
+  // Analytics only auto-logs the very first page_view (initAnalytics'
+  // own comment) — this is what makes every later client-side route
+  // change show up too.
+  const location = useLocation();
+  useEffect(() => {
+    trackPageView(location.pathname + location.search);
+  }, [location.pathname, location.search]);
 
   return (
     <QueryClientProvider client={queryClient}>

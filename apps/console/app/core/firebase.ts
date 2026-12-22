@@ -17,11 +17,14 @@ import {
 // directly from the call that opened it). The Firebase project is the
 // same one mobile already uses (ADR-0029); only a Web app registration
 // is new here.
+// measurementId is optional (core/monitoring/analytics.ts no-ops without
+// it, ADR-0015) — everything else here is required for sign-in itself.
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 const googleProvider = new GoogleAuthProvider();
@@ -30,11 +33,21 @@ const googleProvider = new GoogleAuthProvider();
 // reasoning as mobile's `firebaseAuth` getter in `modules.dart`, and it
 // also means a module that merely imports this file (e.g. a route's
 // `clientLoader`, or a unit test) never pays Firebase's init cost or
-// needs a real config to do so.
+// needs a real config to do so. Shared with core/monitoring/analytics.ts
+// (initializeApp throws if called a second time for the same default
+// app), which is why this one instance is exported rather than each
+// caller making its own.
+let appInstance: ReturnType<typeof initializeApp> | null = null;
+
+export function firebaseApp(): ReturnType<typeof initializeApp> {
+  appInstance ??= initializeApp(firebaseConfig);
+  return appInstance;
+}
+
 let authInstance: Auth | null = null;
 
 function firebaseAuth(): Auth {
-  authInstance ??= getAuth(initializeApp(firebaseConfig));
+  authInstance ??= getAuth(firebaseApp());
   return authInstance;
 }
 
