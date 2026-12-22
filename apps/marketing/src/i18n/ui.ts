@@ -26,6 +26,7 @@ const ui = {
     "pricing.feature.photos": "Photo uploads",
     "pricing.feature.customClassifications": "Custom observation classifications",
     "pricing.feature.whitelabelReports": "White-label PDF reports",
+    "faq.heading": "Frequently asked questions",
   },
   es: {
     "nav.signIn": "Iniciar sesión en la consola",
@@ -49,6 +50,7 @@ const ui = {
     "pricing.feature.photos": "Fotos",
     "pricing.feature.customClassifications": "Clasificaciones de observación personalizadas",
     "pricing.feature.whitelabelReports": "Reportes en PDF de marca blanca",
+    "faq.heading": "Preguntas frecuentes",
   },
   pt: {
     "nav.signIn": "Entrar no console",
@@ -72,6 +74,7 @@ const ui = {
     "pricing.feature.photos": "Fotos",
     "pricing.feature.customClassifications": "Classificações de observação personalizadas",
     "pricing.feature.whitelabelReports": "Relatórios em PDF com marca própria",
+    "faq.heading": "Perguntas frequentes",
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 

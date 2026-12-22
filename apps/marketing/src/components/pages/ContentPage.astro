@@ -6,6 +6,7 @@
 // pages/PricingPage.astro) because it needs structured plan data, not
 // just prose.
 import { render } from "astro:content";
+import { t } from "../../i18n/ui";
 import Layout from "../../layouts/Layout.astro";
 import { getLocalizedEntry } from "../../lib/content";
 import type { Locale } from "../../lib/entry-id";
@@ -25,7 +26,7 @@ if (!entry) {
   throw new Error(`No "${slug}" entry (or fallback) found in "${collection}" for locale "${locale}"`);
 }
 
-const { title, metaDescription, canonical, hreflangGroup, structuredDataType, ogImage } = entry.data;
+const { title, metaDescription, canonical, hreflangGroup, structuredDataType, ogImage, faq } = entry.data;
 const alternates = await getHreflangAlternates(collection, hreflangGroup);
 const { Content } = await render(entry);
 
@@ -35,15 +36,9 @@ const jsonLd =
     : structuredDataType === "Product"
       ? productJsonLd({ name: title, description: metaDescription })
       : structuredDataType === "FAQPage"
-        ? faqPageJsonLd(
-            // An FAQ page's own h3 question / following-paragraph answer
-            // pairs aren't available as structured data from the
-            // markdown render — none of this app's Phase 1 pages use
-            // `FAQPage` yet (Phase 2's verticals will), so this stays a
-            // deliberate no-op (empty mainEntity) rather than a guess at
-            // a shape nothing exercises yet.
-            []
-          )
+        ? // The same `faq` frontmatter array drives both this JSON-LD and
+          // the visible section below — one source, so they can't drift.
+          faqPageJsonLd(faq ?? [])
         : undefined;
 ---
 
@@ -61,6 +56,20 @@ const jsonLd =
 			<h1 class="text-3xl font-semibold text-fg">{title}</h1>
 			<Content />
 		</article>
+
+		{faq && faq.length > 0 && (
+			<section class="mt-12">
+				<h2 class="text-xl font-semibold text-fg">{t(locale, "faq.heading")}</h2>
+				<dl class="mt-4 space-y-6">
+					{faq.map((item) => (
+						<div>
+							<dt class="font-medium text-fg">{item.question}</dt>
+							<dd class="mt-1 text-muted">{item.answer}</dd>
+						</div>
+					))}
+				</dl>
+			</section>
+		)}
 	</main>
 </Layout>
 

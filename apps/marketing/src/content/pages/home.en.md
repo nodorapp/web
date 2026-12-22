@@ -25,6 +25,12 @@ project, not buried in a shared folder of photos and PDFs.
   the same project each see their own scoped view, with roles that control exactly what they can
   do.
 
+## Built for your industry
+
+- [Construction](/en/construction/) — QA/QC checklists, punch lists, and site minutes.
+- [Mining](/en/mining/) — safety checklists, incident observations, and shift minutes.
+- [Road projects](/en/roads/) — inspection checklists by segment, field issues, and progress minutes.
+
 ## From the field to the office, same day
 
 The field team works from a phone that keeps working without signal — every checklist,

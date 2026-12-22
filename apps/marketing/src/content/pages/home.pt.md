@@ -26,6 +26,12 @@ projeto, em vez de perdido numa pasta compartilhada de fotos e PDFs.
   colaboram no mesmo projeto têm cada um sua própria visão delimitada, com papéis que controlam
   exatamente o que cada um pode fazer.
 
+## Feito para a sua indústria
+
+- [Construção](/pt/construcao/) — checklists de qualidade, apontamentos e atas de obra.
+- [Mineração](/pt/mineracao/) — checklists de segurança, incidentes e atas de turno.
+- [Rodovias](/pt/rodovias/) — checklists de inspeção por trecho, apontamentos de campo e atas de avanço.
+
 ## Do campo para o escritório, no mesmo dia
 
 A equipe de campo trabalha num celular que continua funcionando sem sinal — cada checklist,

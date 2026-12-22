@@ -17,6 +17,10 @@ const seoSchema = z.object({
     .enum(["Organization", "SoftwareApplication", "Product", "FAQPage", "none"])
     .default("none"),
   ogImage: z.string().optional(),
+  // Only meaningful when structuredDataType is "FAQPage" — the single
+  // source for both the visible FAQ section and its JSON-LD (see
+  // ContentPage.astro), so the two can't drift out of sync with each other.
+  faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional(),
 });
 
 function seoCollection(base: string) {

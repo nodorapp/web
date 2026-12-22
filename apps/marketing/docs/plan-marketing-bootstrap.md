@@ -102,13 +102,23 @@ aquí para una sola página.
 
 ## Fase 2 — Verticales (construcción, minería, caminos — ×3 idiomas)
 
-- [ ] Landing de construcción, minería, caminos (colección `verticals`) — cada una con su
-      propio `hreflangGroup`, keyword objetivo distinto por idioma (investigación de keywords
-      es trabajo de contenido, no de esta sesión — pero la estructura ya está lista para
-      recibirlo), en los 3 idiomas antes de pasar a la siguiente vertical.
-- [ ] `FAQPage` JSON-LD en cada vertical si tiene sección de preguntas frecuentes
-      (`structuredDataType: FAQPage` + `faqPageJsonLd` de `src/lib/json-ld.ts`, ya construido
-      en Fase 0, sin consumidor real todavía).
+- [x] Landing de construcción, minería y caminos (colección `verticals`), ×3 idiomas cada una.
+      **Slug localizado por idioma, no solo el `hreflangGroup`:** cada traducción tiene su
+      propia URL con la palabra clave real del idioma —
+      `/en/construction/` ↔ `/es/construccion/` ↔ `/pt/construcao/`,
+      `/en/mining/` ↔ `/es/mineria/` ↔ `/pt/mineracao/`,
+      `/en/roads/` ↔ `/es/caminos/` ↔ `/pt/rodovias/` — vinculadas entre sí por
+      `hreflangGroup` (`construction`/`mining`/`roads`), no por compartir slug. `src/lib/seo.ts`
+      ya soportaba esto sin cambios: el hreflang se arma desde el grupo, no desde el nombre de
+      archivo. Enlazadas desde home (antes quedaban huérfanas, sin ningún enlace interno
+      apuntando a ellas — malo para SEO) con una sección "Built for your industry" por idioma.
+- [x] `FAQPage` JSON-LD en cada vertical, con una sección de FAQ real (3-4 preguntas por
+      vertical, sobre checklist propio, funcionamiento sin señal, colaboración multi-organización
+      y precio). **Diseño resuelto como estaba pendiente desde la Fase 1:** el schema de
+      `content.config.ts` gana un campo `faq` (`{question, answer}[]`), y
+      `ContentPage.astro` lo usa como única fuente tanto para la sección visible (nueva, antes
+      no existía render de FAQ) como para `faqPageJsonLd()` — ya no hay dos copias del mismo
+      contenido que puedan desincronizarse, el problema que la nota de la Fase 1 dejó señalado.
 
 ## Fase 3 — Verificación
 

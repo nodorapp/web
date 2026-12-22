@@ -26,6 +26,12 @@ consola organizada por proyecto, no perdido en una carpeta compartida de fotos y
   colaboran en el mismo proyecto ven cada uno su propia vista acotada, con roles que controlan
   exactamente qué puede hacer cada quién.
 
+## Hecho para tu industria
+
+- [Construcción](/es/construccion/) — checklists de calidad, hallazgos y minutas de obra.
+- [Minería](/es/mineria/) — checklists de seguridad, incidentes y minutas de turno.
+- [Caminos](/es/caminos/) — checklists de inspección por tramo, hallazgos de campo y minutas de avance.
+
 ## Del campo a la oficina, el mismo día
 
 El equipo de campo trabaja desde un teléfono que sigue funcionando sin señal — cada checklist,
