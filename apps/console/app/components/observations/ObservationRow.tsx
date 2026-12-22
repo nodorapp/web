@@ -101,7 +101,7 @@ export function ObservationRow({
   }
 
   return (
-    <ListRowCard className="p-5">
+    <ListRowCard className={`p-5 ${isSelected ? "border-primary/50 ring-1 ring-primary/30" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base font-semibold text-fg">
@@ -118,13 +118,16 @@ export function ObservationRow({
             {observation.createdFrom === "mobile" ? t("observations.fromMobile") : t("observations.fromWeb")}
           </Badge>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <input
-            type="checkbox"
-            checked={isSelected}
-            onChange={onToggleSelect}
-            aria-label={t("observations.selectForExport")}
-          />
+        <div className="flex shrink-0 items-center gap-4">
+          <label className="flex cursor-pointer items-center gap-1.5 text-sm text-muted select-none">
+            <input
+              type="checkbox"
+              checked={isSelected}
+              onChange={onToggleSelect}
+              className="h-4 w-4 cursor-pointer rounded border-border accent-primary"
+            />
+            {t("observations.select")}
+          </label>
           <button
             type="button"
             onClick={() => setIsEditing((value) => !value)}

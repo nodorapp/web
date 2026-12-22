@@ -66,7 +66,7 @@ function renderMinuteDetail(loaderData: Minute) {
 }
 
 describe("minute-detail route — PDF export (ADR-0044)", () => {
-  let fakeTab: { closed: boolean; close: () => void; location: { href: string } };
+  let fakeTab: { closed: boolean; close: () => void; location: { href: string }; document: { write: () => void; close: () => void } };
 
   beforeEach(() => {
     exportMinutePDF.mockReset();
@@ -76,7 +76,7 @@ describe("minute-detail route — PDF export (ADR-0044)", () => {
     getJob.mockReset();
     getJobDownloadUrl.mockReset();
 
-    fakeTab = { closed: false, close: vi.fn(), location: { href: "" } };
+    fakeTab = { closed: false, close: vi.fn(), location: { href: "" }, document: { write: vi.fn(), close: vi.fn() } };
     vi.spyOn(window, "open").mockReturnValue(fakeTab as unknown as Window);
   });
 

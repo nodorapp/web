@@ -329,9 +329,11 @@
     "exportFailed": "Falha ao exportar o PDF.",
     "search": "Buscar observações…",
     "selectAll": "Selecionar tudo",
+    "selectedCount_one": "{{count}} selecionada",
+    "selectedCount_other": "{{count}} selecionadas",
     "clearSelection": "Limpar seleção",
     "selectAtLeastOne": "Selecione pelo menos uma observação para exportar",
-    "selectForExport": "Selecionar para exportar",
+    "select": "Selecionar",
     "noSearchResults": "Nenhuma observação corresponde à sua busca.",
     "photoUploadFailed_one": "Observação criada, mas a foto não pôde ser anexada. Adicione-a novamente no painel de edição da observação.",
     "photoUploadFailed_other": "Observação criada, mas {{failed}} de {{total}} fotos não puderam ser anexadas. Adicione-as novamente no painel de edição da observação."

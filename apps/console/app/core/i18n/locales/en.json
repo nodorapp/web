@@ -329,9 +329,11 @@
     "exportFailed": "Exporting the PDF failed.",
     "search": "Search observations…",
     "selectAll": "Select all",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
     "clearSelection": "Clear selection",
     "selectAtLeastOne": "Select at least one observation to export",
-    "selectForExport": "Select for export",
+    "select": "Select",
     "noSearchResults": "No observations match your search.",
     "photoUploadFailed_one": "Observation created, but the photo failed to attach. Add it again from the observation's Edit panel.",
     "photoUploadFailed_other": "Observation created, but {{failed}} of {{total}} photos failed to attach. Add them again from the observation's Edit panel."

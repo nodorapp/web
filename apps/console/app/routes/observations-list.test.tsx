@@ -81,7 +81,7 @@ function renderObservationsList(observations: Observation[] = []) {
 }
 
 describe("observations-list route — PDF export (ADR-0044)", () => {
-  let fakeTab: { closed: boolean; close: () => void; location: { href: string } };
+  let fakeTab: { closed: boolean; close: () => void; location: { href: string }; document: { write: () => void; close: () => void } };
 
   beforeEach(() => {
     exportObservationsPDF.mockReset();
@@ -89,7 +89,7 @@ describe("observations-list route — PDF export (ADR-0044)", () => {
     getJob.mockReset();
     getJobDownloadUrl.mockReset();
 
-    fakeTab = { closed: false, close: vi.fn(), location: { href: "" } };
+    fakeTab = { closed: false, close: vi.fn(), location: { href: "" }, document: { write: vi.fn(), close: vi.fn() } };
     vi.spyOn(window, "open").mockReturnValue(fakeTab as unknown as Window);
   });
 
@@ -107,13 +107,16 @@ describe("observations-list route — PDF export (ADR-0044)", () => {
     const exportButton = screen.getByRole("button", { name: /Export PDF/ });
     expect(exportButton).toBeDisabled();
 
-    const checkboxes = screen.getAllByRole("checkbox", { name: "Select for export" });
+    const checkboxes = screen.getAllByRole("checkbox", { name: "Select" });
     await userEvent.click(checkboxes[0]);
     expect(exportButton).toBeEnabled();
 
     await userEvent.click(exportButton);
 
     expect(window.open).toHaveBeenCalledWith("", "_blank");
+    // The tab shows a loading page immediately, never a blank window
+    // while the job is still running.
+    expect(fakeTab.document.write).toHaveBeenCalledWith(expect.stringContaining("Generating your PDF"));
     await vi.waitFor(() => {
       expect(fakeTab.location.href).toBe("https://example.test/project-1-observations.pdf");
     });
@@ -144,7 +147,7 @@ describe("observations-list route — PDF export (ADR-0044)", () => {
     getJobDownloadUrl.mockResolvedValue("https://example.test/project-1-observations.pdf");
 
     renderObservationsList([observationFixture()]);
-    await userEvent.click(screen.getByRole("checkbox", { name: "Select for export" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select" }));
     await userEvent.click(screen.getByRole("button", { name: /Export PDF/ }));
 
     const downloadLink = await screen.findByRole("link", { name: /Download PDF/ });
@@ -157,7 +160,7 @@ describe("observations-list route — PDF export (ADR-0044)", () => {
     getJob.mockResolvedValue(job({ status: "failed", errorMessage: "rendering blew up" }));
 
     renderObservationsList([observationFixture()]);
-    await userEvent.click(screen.getByRole("checkbox", { name: "Select for export" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select" }));
     await userEvent.click(screen.getByRole("button", { name: /Export PDF/ }));
 
     expect(await screen.findByText("rendering blew up")).toBeInTheDocument();

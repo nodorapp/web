@@ -3,6 +3,7 @@ import { Download, FileDown, FileText, Plus, Search, Settings2, Upload, X } from
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
 import { ObservationRow } from "../components/observations/ObservationRow";
@@ -299,8 +300,8 @@ export default function ObservationsList({ params, loaderData }: Route.Component
         </p>
       ) : (
         <>
-          <div className="mt-4 flex max-w-2xl flex-wrap items-center gap-3">
-            <div className="relative max-w-xs flex-1">
+          <div className="mt-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-3 shadow-sm">
+            <div className="relative min-w-[12rem] flex-1">
               <Search
                 className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
                 strokeWidth={2}
@@ -310,23 +311,24 @@ export default function ObservationsList({ params, loaderData }: Route.Component
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("observations.search")}
-                className="w-full rounded-md border border-border bg-surface py-1.5 pl-8 pr-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="w-full rounded-md border border-border bg-bg py-1.5 pl-8 pr-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
-            <button
-              type="button"
-              onClick={() => setSelectedIds(new Set(filtered.map((o) => o.id)))}
-              className="text-sm text-muted underline hover:text-fg"
-            >
-              {t("observations.selectAll")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedIds(new Set())}
-              className="text-sm text-muted underline hover:text-fg"
-            >
-              {t("observations.clearSelection")}
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              {selectedIds.size > 0 && (
+                <Badge variant="primary">{t("observations.selectedCount", { count: selectedIds.size })}</Badge>
+              )}
+              <Button
+                variant="ghost"
+                type="button"
+                onClick={() => setSelectedIds(new Set(filtered.map((o) => o.id)))}
+              >
+                {t("observations.selectAll")}
+              </Button>
+              <Button variant="ghost" type="button" onClick={() => setSelectedIds(new Set())}>
+                {t("observations.clearSelection")}
+              </Button>
+            </div>
           </div>
 
           {filtered.length === 0 ? (
