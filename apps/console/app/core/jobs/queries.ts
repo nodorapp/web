@@ -14,4 +14,10 @@ export const jobQuery = (jobId: string) =>
       const status = query.state.data?.status;
       return status === "completed" || status === "failed" ? false : POLL_INTERVAL_MS;
     },
+    // useJobPdfExport opens the PDF in a new tab the instant export
+    // starts, which backgrounds this tab in most browsers — without this,
+    // refetchInterval pauses the moment that happens (TanStack Query's
+    // default), so the poll that's supposed to redirect the new tab to
+    // the finished PDF never runs until this tab regains focus.
+    refetchIntervalInBackground: true,
   });
