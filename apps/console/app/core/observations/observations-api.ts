@@ -96,12 +96,17 @@ export async function hideObservation(observationId: string): Promise<void> {
 }
 
 /** Enqueues an observations_pdf_export job (ADR-0044) for this project's
- * observation log. idempotency_key is generated here (not server-side)
- * so a retried click reuses the same key instead of double-enqueuing. */
-export async function exportObservationsPDF(projectId: string): Promise<{ jobId: string }> {
+ * observation log — just observationIds if given (console's own
+ * selection UI), or the whole log if it's empty. idempotency_key is
+ * generated here (not server-side) so a retried click reuses the same
+ * key instead of double-enqueuing. */
+export async function exportObservationsPDF(
+  projectId: string,
+  observationIds: string[] = [],
+): Promise<{ jobId: string }> {
   const data = await apiFetch<{ job_id: string }>(`/projects/${projectId}/observations/export`, {
     method: "POST",
-    body: { idempotency_key: crypto.randomUUID() },
+    body: { idempotency_key: crypto.randomUUID(), observation_ids: observationIds },
   });
   return { jobId: data.job_id };
 }

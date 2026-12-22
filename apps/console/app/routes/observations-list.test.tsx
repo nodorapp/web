@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "../components/ui/Toast";
 import type { ObservationClassification } from "../core/observations/classifications-api";
 import type { Job } from "../core/jobs/jobs-api";
+import type { Observation } from "../core/observations/observations-api";
 import type { OrgMember } from "../core/organizations/members-api";
 import ObservationsList from "./observations-list";
 import type { Route } from "./+types/observations-list";
@@ -38,13 +39,32 @@ function job(overrides: Partial<Job> = {}): Job {
   return { id: "job-1", status: "completed", errorMessage: "", ...overrides };
 }
 
-function renderObservationsList() {
+function observationFixture(overrides: Partial<Observation> = {}): Observation {
+  return {
+    id: "obs-1",
+    projectId: "project-1",
+    sequenceNumber: 1,
+    kind: "field_note",
+    comment: "Crack near column B3",
+    classificationId: null,
+    latitude: null,
+    longitude: null,
+    status: "open",
+    isHidden: false,
+    createdFrom: "web",
+    createdBy: "user-1",
+    createdAt: "2026-12-01T10:00:00Z",
+    ...overrides,
+  };
+}
+
+function renderObservationsList(observations: Observation[] = []) {
   const queryClient = new QueryClient();
   const loaderData: {
-    observations: never[];
+    observations: Observation[];
     classifications: ObservationClassification[];
     members: OrgMember[];
-  } = { observations: [], classifications: [], members: [] };
+  } = { observations, classifications: [], members: [] };
   const props = {
     params: { orgId: "org-1", projectId: "project-1" },
     loaderData,
@@ -77,22 +97,44 @@ describe("observations-list route — PDF export (ADR-0044)", () => {
     vi.restoreAllMocks();
   });
 
-  it("opens a tab on click and redirects it once the job completes", async () => {
+  it("is disabled until an observation is checked, then exports just the checked ones", async () => {
     exportObservationsPDF.mockResolvedValue({ jobId: "job-1" });
     getJob.mockResolvedValue(job({ status: "completed" }));
     getJobDownloadUrl.mockResolvedValue("https://example.test/project-1-observations.pdf");
 
-    renderObservationsList();
+    renderObservationsList([observationFixture({ id: "obs-1" }), observationFixture({ id: "obs-2", sequenceNumber: 2 })]);
 
-    await userEvent.click(screen.getByRole("button", { name: /Export PDF/ }));
+    const exportButton = screen.getByRole("button", { name: /Export PDF/ });
+    expect(exportButton).toBeDisabled();
+
+    const checkboxes = screen.getAllByRole("checkbox", { name: "Select for export" });
+    await userEvent.click(checkboxes[0]);
+    expect(exportButton).toBeEnabled();
+
+    await userEvent.click(exportButton);
 
     expect(window.open).toHaveBeenCalledWith("", "_blank");
-
     await vi.waitFor(() => {
       expect(fakeTab.location.href).toBe("https://example.test/project-1-observations.pdf");
     });
-    expect(exportObservationsPDF).toHaveBeenCalledWith("project-1");
+    expect(exportObservationsPDF).toHaveBeenCalledWith("project-1", ["obs-1"]);
     expect(getJobDownloadUrl).toHaveBeenCalledWith("job-1");
+  });
+
+  it("'select all' checks every currently-filtered observation, not ones hidden by search", async () => {
+    exportObservationsPDF.mockResolvedValue({ jobId: "job-1" });
+    getJob.mockResolvedValue(job({ status: "completed" }));
+
+    renderObservationsList([
+      observationFixture({ id: "obs-1", comment: "crack in beam" }),
+      observationFixture({ id: "obs-2", sequenceNumber: 2, comment: "roof leak" }),
+    ]);
+
+    await userEvent.type(screen.getByPlaceholderText("Search observations…"), "crack");
+    await userEvent.click(screen.getByRole("button", { name: "Select all" }));
+    await userEvent.click(screen.getByRole("button", { name: /Export PDF/ }));
+
+    expect(exportObservationsPDF).toHaveBeenCalledWith("project-1", ["obs-1"]);
   });
 
   it("falls back to a download link if the tab could not be pre-opened", async () => {
@@ -101,8 +143,8 @@ describe("observations-list route — PDF export (ADR-0044)", () => {
     getJob.mockResolvedValue(job({ status: "completed" }));
     getJobDownloadUrl.mockResolvedValue("https://example.test/project-1-observations.pdf");
 
-    renderObservationsList();
-
+    renderObservationsList([observationFixture()]);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select for export" }));
     await userEvent.click(screen.getByRole("button", { name: /Export PDF/ }));
 
     const downloadLink = await screen.findByRole("link", { name: /Download PDF/ });
@@ -114,12 +156,31 @@ describe("observations-list route — PDF export (ADR-0044)", () => {
     exportObservationsPDF.mockResolvedValue({ jobId: "job-1" });
     getJob.mockResolvedValue(job({ status: "failed", errorMessage: "rendering blew up" }));
 
-    renderObservationsList();
-
+    renderObservationsList([observationFixture()]);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select for export" }));
     await userEvent.click(screen.getByRole("button", { name: /Export PDF/ }));
 
     expect(await screen.findByText("rendering blew up")).toBeInTheDocument();
     expect(fakeTab.close).toHaveBeenCalled();
+  });
+});
+
+describe("observations-list route — search", () => {
+  it("matches by comment, classification, or creator name", async () => {
+    renderObservationsList([
+      observationFixture({ id: "obs-1", comment: "crack in beam", createdBy: "user-1" }),
+      observationFixture({ id: "obs-2", sequenceNumber: 2, comment: "roof leak", createdBy: "user-2" }),
+    ]);
+
+    const search = screen.getByPlaceholderText("Search observations…");
+
+    await userEvent.type(search, "crack");
+    expect(screen.getByText("crack in beam")).toBeInTheDocument();
+    expect(screen.queryByText("roof leak")).not.toBeInTheDocument();
+
+    await userEvent.clear(search);
+    await userEvent.type(search, "nothing matches this");
+    expect(screen.getByText("No observations match your search.")).toBeInTheDocument();
   });
 });
 

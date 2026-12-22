@@ -27,11 +27,15 @@ export function ObservationRow({
   projectId,
   classifications,
   creatorName,
+  isSelected,
+  onToggleSelect,
 }: {
   observation: Observation;
   projectId: string;
   classifications: ObservationClassification[];
   creatorName: string;
+  isSelected: boolean;
+  onToggleSelect: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const timezone = useTimezone();
@@ -114,14 +118,22 @@ export function ObservationRow({
             {observation.createdFrom === "mobile" ? t("observations.fromMobile") : t("observations.fromWeb")}
           </Badge>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsEditing((value) => !value)}
-          className="flex shrink-0 items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
-        >
-          <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
-          {t("common.edit")}
-        </button>
+        <div className="flex shrink-0 items-center gap-3">
+          <input
+            type="checkbox"
+            checked={isSelected}
+            onChange={onToggleSelect}
+            aria-label={t("observations.selectForExport")}
+          />
+          <button
+            type="button"
+            onClick={() => setIsEditing((value) => !value)}
+            className="flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
+          >
+            <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
+            {t("common.edit")}
+          </button>
+        </div>
       </div>
 
       <p className="mt-2 whitespace-pre-wrap text-sm text-fg">

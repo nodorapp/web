@@ -1,16 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
-import { Download, FileDown, FileText, Plus, Settings2, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { Download, FileDown, FileText, Plus, Search, Settings2, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
 import { ObservationRow } from "../components/observations/ObservationRow";
 import { requireAuth } from "../core/auth/guards";
+import { formatDateTime } from "../core/datetime/format";
+import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { useJobPdfExport } from "../core/jobs/useJobPdfExport";
 import { uploadObservationPhoto } from "../core/observations/media-api";
-import { createObservation, exportObservationsPDF } from "../core/observations/observations-api";
+import { createObservation, exportObservationsPDF, type Observation } from "../core/observations/observations-api";
 import { observationClassificationsQuery, observationMediaQuery, observationsQuery } from "../core/observations/queries";
 import { orgMembersQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
@@ -31,7 +33,8 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 export default function ObservationsList({ params, loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const timezone = useTimezone();
   const { orgId, projectId } = params;
   const { data: observations } = useQuery({ ...observationsQuery(projectId), initialData: loaderData.observations });
   const { data: classifications } = useQuery({
@@ -40,6 +43,7 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   });
   const { data: members } = useQuery({ ...orgMembersQuery(orgId), initialData: loaderData.members });
   const creatorNames = new Map(members.map((m) => [m.userId, m.name !== "" ? m.name : m.email]));
+  const classificationLabels = new Map(classifications.map((c) => [c.id, c.label]));
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [comment, setComment] = useState("");
@@ -48,10 +52,47 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   const toast = useToast();
   const [isCreating, setIsCreating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [search, setSearch] = useState("");
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const { isExporting, isPolling: isExportPolling, downloadUrl, exportPdf } = useJobPdfExport(
-    () => exportObservationsPDF(projectId),
+    () => exportObservationsPDF(projectId, Array.from(selectedIds)),
     (message) => toast.error(message || t("observations.exportFailed")),
   );
+
+  // Drop any selected id that no longer corresponds to a visible
+  // observation (hidden, or removed from this page's data some other
+  // way) — otherwise a stale id could sit in the export's selection with
+  // no way for the user to see or deselect it.
+  useEffect(() => {
+    const visibleIds = new Set(observations.filter((o) => !o.isHidden).map((o) => o.id));
+    setSelectedIds((current) => {
+      const next = new Set([...current].filter((id) => visibleIds.has(id)));
+      return next.size === current.size ? current : next;
+    });
+  }, [observations]);
+
+  function toggleSelect(id: string) {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  function matchesSearch(observation: Observation): boolean {
+    const query = search.trim().toLowerCase();
+    if (query === "") return true;
+    const classificationLabel = classificationLabels.get(observation.classificationId ?? "") ?? "";
+    const creatorName = creatorNames.get(observation.createdBy) ?? observation.createdBy;
+    const createdAt = formatDateTime(observation.createdAt, timezone, i18n.language);
+    return [observation.comment, classificationLabel, creatorName, createdAt].some((field) =>
+      field.toLowerCase().includes(query),
+    );
+  }
 
   async function handleExportPDF() {
     try {
@@ -122,6 +163,7 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   }
 
   const visible = observations.filter((o) => !o.isHidden);
+  const filtered = visible.filter(matchesSearch);
 
   return (
     <>
@@ -161,10 +203,13 @@ export default function ObservationsList({ params, loaderData }: Route.Component
               variant="secondary"
               type="button"
               onClick={() => void handleExportPDF()}
-              disabled={isExporting || isExportPolling}
+              disabled={selectedIds.size === 0 || isExporting || isExportPolling}
+              title={selectedIds.size === 0 ? t("observations.selectAtLeastOne") : undefined}
             >
               <FileDown className="h-4 w-4" strokeWidth={2} />
-              {isExporting || isExportPolling ? t("observations.exporting") : t("observations.exportPdf")}
+              {isExporting || isExportPolling
+                ? t("observations.exporting")
+                : t("observations.exportPdfWithCount", { count: selectedIds.size })}
             </Button>
           )}
           <Button onClick={() => setIsFormOpen((open) => !open)}>
@@ -253,17 +298,57 @@ export default function ObservationsList({ params, loaderData }: Route.Component
           {t("observations.noObservationsYet")}
         </p>
       ) : (
-        <ul className="mt-4 max-w-2xl space-y-3">
-          {visible.map((observation) => (
-            <ObservationRow
-              key={observation.id}
-              observation={observation}
-              projectId={projectId}
-              classifications={classifications}
-              creatorName={creatorNames.get(observation.createdBy) ?? observation.createdBy}
-            />
-          ))}
-        </ul>
+        <>
+          <div className="mt-4 flex max-w-2xl flex-wrap items-center gap-3">
+            <div className="relative max-w-xs flex-1">
+              <Search
+                className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                strokeWidth={2}
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t("observations.search")}
+                className="w-full rounded-md border border-border bg-surface py-1.5 pl-8 pr-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set(filtered.map((o) => o.id)))}
+              className="text-sm text-muted underline hover:text-fg"
+            >
+              {t("observations.selectAll")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              className="text-sm text-muted underline hover:text-fg"
+            >
+              {t("observations.clearSelection")}
+            </button>
+          </div>
+
+          {filtered.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
+              {t("observations.noSearchResults")}
+            </p>
+          ) : (
+            <ul className="mt-4 max-w-2xl space-y-3">
+              {filtered.map((observation) => (
+                <ObservationRow
+                  key={observation.id}
+                  observation={observation}
+                  projectId={projectId}
+                  classifications={classifications}
+                  creatorName={creatorNames.get(observation.createdBy) ?? observation.createdBy}
+                  isSelected={selectedIds.has(observation.id)}
+                  onToggleSelect={() => toggleSelect(observation.id)}
+                />
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </>
   );
