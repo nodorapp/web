@@ -146,10 +146,11 @@ export default function CheckReportDetail({ params, loaderData }: Route.Componen
                 {t("checkReports.fail")}
               </button>
             </div>
-            <input
+            <textarea
               defaultValue={item.comment}
               placeholder={t("checkReports.comment")}
               disabled={report.isFinished}
+              rows={2}
               onBlur={(e) => {
                 if (e.target.value !== item.comment) void handleFill(item.id, item.passes, e.target.value);
               }}

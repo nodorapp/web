@@ -44,16 +44,18 @@ export function MinutePointsEditor({
             <div className="flex items-start gap-3">
               <span className="w-5 shrink-0 pt-1.5 text-right text-sm tabular-nums text-muted">{index + 1}.</span>
               <div className="min-w-0 flex-1 space-y-1.5">
-                <input
+                <textarea
                   value={p.point}
                   onChange={(e) => setPoint(index, { point: e.target.value })}
                   placeholder={t("minutes.pointPlaceholder")}
+                  rows={2}
                   className="block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
-                <input
+                <textarea
                   value={p.conclusion}
                   onChange={(e) => setPoint(index, { conclusion: e.target.value })}
                   placeholder={t("minutes.conclusionPlaceholder")}
+                  rows={2}
                   className="block w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-muted focus:border-primary focus:bg-surface focus:text-fg focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>
