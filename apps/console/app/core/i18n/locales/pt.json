@@ -326,7 +326,9 @@
     "exportPdf": "Exportar PDF",
     "exporting": "Exportando…",
     "downloadPdf": "Baixar PDF",
-    "exportFailed": "Falha ao exportar o PDF."
+    "exportFailed": "Falha ao exportar o PDF.",
+    "photoUploadFailed_one": "Observação criada, mas a foto não pôde ser anexada. Adicione-a novamente no painel de edição da observação.",
+    "photoUploadFailed_other": "Observação criada, mas {{failed}} de {{total}} fotos não puderam ser anexadas. Adicione-as novamente no painel de edição da observação."
   },
   "observationClassifications": {
     "title": "Classificações de observação",

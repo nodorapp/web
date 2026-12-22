@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +18,14 @@ vi.mock("../core/observations/observations-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../core/observations/observations-api")>()),
   exportObservationsPDF,
   createObservation,
+}));
+
+const { uploadObservationPhoto } = vi.hoisted(() => ({
+  uploadObservationPhoto: vi.fn(),
+}));
+vi.mock("../core/observations/media-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../core/observations/media-api")>()),
+  uploadObservationPhoto,
 }));
 
 const { getJob, getJobDownloadUrl } = vi.hoisted(() => ({
@@ -112,5 +120,66 @@ describe("observations-list route — PDF export (ADR-0044)", () => {
 
     expect(await screen.findByText("rendering blew up")).toBeInTheDocument();
     expect(fakeTab.close).toHaveBeenCalled();
+  });
+});
+
+describe("observations-list route — create with a photo", () => {
+  beforeEach(() => {
+    createObservation.mockReset();
+    uploadObservationPhoto.mockReset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function openFormAndAttachAPhoto() {
+    renderObservationsList();
+    await userEvent.click(screen.getByRole("button", { name: /New observation/ }));
+    const file = new File(["fake-bytes"], "crack.jpg", { type: "image/jpeg" });
+    const fileInput = document.querySelector('input[type="file"]');
+    if (fileInput === null) throw new Error("file input not found");
+    // Mirror a real <input type="file">: reading .files after .value has
+    // been reset to "" must see it already emptied. A naive handler that
+    // reads e.target.files lazily inside a setState updater (called on a
+    // later render, after the handler's own synchronous `value = ""` reset
+    // already ran) would see an empty FileList here and silently drop the
+    // picked file — this is the exact bug this test guards against.
+    let currentFiles: File[] = [file];
+    Object.defineProperty(fileInput, "files", { get: () => currentFiles, configurable: true });
+    Object.defineProperty(fileInput, "value", { set: () => { currentFiles = []; }, configurable: true });
+    fireEvent.change(fileInput);
+    expect(screen.getByText("crack.jpg")).toBeInTheDocument();
+  }
+
+  it("creates the observation and uploads the attached photo", async () => {
+    createObservation.mockResolvedValue({ id: "obs-1" });
+    uploadObservationPhoto.mockResolvedValue({ id: "media-1", mimeType: "image/jpeg", sizeBytes: 10, status: "available" });
+
+    await openFormAndAttachAPhoto();
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    await vi.waitFor(() => {
+      expect(uploadObservationPhoto).toHaveBeenCalledWith("obs-1", expect.any(File));
+    });
+    expect(await screen.findByText("Created.")).toBeInTheDocument();
+    // The form closes and resets as soon as the observation itself is
+    // created — it doesn't wait on the photo upload the user can't see.
+    expect(screen.queryByText("crack.jpg")).not.toBeInTheDocument();
+  });
+
+  it("keeps the created observation and surfaces a specific error if the photo fails to attach, instead of staying silent", async () => {
+    createObservation.mockResolvedValue({ id: "obs-1" });
+    uploadObservationPhoto.mockRejectedValue({ kind: "connection" });
+
+    await openFormAndAttachAPhoto();
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    expect(await screen.findByText(/photo failed to attach/)).toBeInTheDocument();
+    // The observation was still created — the form is closed/reset, not
+    // left open as if nothing happened (which is what used to make this
+    // failure look silent).
+    expect(screen.queryByText("crack.jpg")).not.toBeInTheDocument();
+    expect(createObservation).toHaveBeenCalledTimes(1);
   });
 });

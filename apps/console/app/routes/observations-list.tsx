@@ -11,7 +11,7 @@ import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { useJobPdfExport } from "../core/jobs/useJobPdfExport";
 import { uploadObservationPhoto } from "../core/observations/media-api";
 import { createObservation, exportObservationsPDF } from "../core/observations/observations-api";
-import { observationClassificationsQuery, observationsQuery } from "../core/observations/queries";
+import { observationClassificationsQuery, observationMediaQuery, observationsQuery } from "../core/observations/queries";
 import { orgMembersQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/observations-list";
@@ -62,8 +62,13 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   }
 
   function handlePickPhotos(e: React.ChangeEvent<HTMLInputElement>) {
-    setPhotos((current) => [...current, ...Array.from(e.target.files ?? [])]);
+    // Read the FileList before resetting e.target.value below — React calls
+    // the setPhotos updater during a later render pass, by which point
+    // e.target.files would already be the empty list that the reset leaves
+    // behind if read there instead.
+    const picked = Array.from(e.target.files ?? []);
     e.target.value = "";
+    setPhotos((current) => [...current, ...picked]);
   }
 
   function removePhoto(index: number) {
@@ -73,29 +78,46 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setIsCreating(true);
+    let observationId: string;
     try {
       const created = await createObservation(projectId, {
         kind: "field_note",
         comment,
         classificationId: classificationId !== "" ? classificationId : null,
       });
-      // Photos can only attach to an observation that already exists
-      // (its id is the media's owner), so from here, right after
-      // creation, is the earliest a photo picked on this form can
-      // actually upload — still one action from the user's side.
-      for (const file of photos) {
-        await uploadObservationPhoto(created.id, file);
-      }
-      setComment("");
-      setClassificationId("");
-      setPhotos([]);
-      setIsFormOpen(false);
-      await queryClient.invalidateQueries({ queryKey: observationsQuery(projectId).queryKey });
-      toast.success(t("common.createdSuccessfully"));
+      observationId = created.id;
     } catch (err: unknown) {
       toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
-    } finally {
       setIsCreating(false);
+      return;
+    }
+
+    // The observation itself exists now — close and reset the form, and
+    // let it show up in the list, regardless of whether its photos (below)
+    // upload cleanly. Treating photo attachment as part of the same
+    // all-or-nothing step as creation would leave the user staring at an
+    // unchanged form with no sign anything happened if a photo failed,
+    // and retrying "Create" would create a duplicate observation.
+    const pendingPhotos = photos;
+    setComment("");
+    setClassificationId("");
+    setPhotos([]);
+    setIsFormOpen(false);
+    setIsCreating(false);
+    await queryClient.invalidateQueries({ queryKey: observationsQuery(projectId).queryKey });
+
+    if (pendingPhotos.length === 0) {
+      toast.success(t("common.createdSuccessfully"));
+      return;
+    }
+
+    const results = await Promise.allSettled(pendingPhotos.map((file) => uploadObservationPhoto(observationId, file)));
+    const failedCount = results.filter((r) => r.status === "rejected").length;
+    await queryClient.invalidateQueries({ queryKey: observationMediaQuery(observationId).queryKey });
+    if (failedCount === 0) {
+      toast.success(t("common.createdSuccessfully"));
+    } else {
+      toast.error(t("observations.photoUploadFailed", { count: failedCount, failed: failedCount, total: pendingPhotos.length }));
     }
   }
 
@@ -199,7 +221,8 @@ export default function ObservationsList({ params, loaderData }: Route.Component
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-fg"
+                disabled={isCreating}
+                className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-fg disabled:pointer-events-none disabled:opacity-50"
               >
                 <Upload className="h-3.5 w-3.5" strokeWidth={2} />
                 {t("observations.addPhoto")}
