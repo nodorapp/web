@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Palette, Settings } from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, ImageOff, Palette, Settings, Upload } from "lucide-react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { Button } from "../components/ui/Button";
@@ -9,8 +9,17 @@ import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
 import { supportedLanguages, type SupportedLanguage } from "../core/i18n/i18n";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
-import { deleteOrganization, updateOrganization } from "../core/organizations/organizations-api";
-import { myOrgPermissionsQuery, organizationQuery, organizationsQuery } from "../core/organizations/queries";
+import {
+  deleteOrganization,
+  updateOrganization,
+  uploadOrganizationLogo,
+} from "../core/organizations/organizations-api";
+import {
+  myOrgPermissionsQuery,
+  orgLogoQuery,
+  organizationQuery,
+  organizationsQuery,
+} from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/org-settings";
 
@@ -20,17 +29,25 @@ import type { Route } from "./+types/org-settings";
 const allTimezones: string[] = Intl.supportedValuesOf("timeZone");
 const languageLabels: Record<SupportedLanguage, string> = { en: "EN", es: "ES", pt: "PT" };
 
+// The console's own --color-primary (packages/ui/src/tokens.css) and the
+// PDF export's own default accent (worker/src/worker/pdf/branding.py) —
+// what the native color picker shows before an org has picked anything,
+// since <input type="color"> needs a valid #rrggbb value, never "".
+const FALLBACK_ACCENT = "#2a5fd9";
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Organization Settings — Nodora Console" }];
 }
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  const [organization, permissions] = await Promise.all([
+  const [organization, permissions, logoUrl] = await Promise.all([
     queryClient.ensureQueryData(organizationQuery(params.orgId)),
     queryClient.ensureQueryData(myOrgPermissionsQuery(params.orgId)),
+    queryClient.ensureQueryData(orgLogoQuery(params.orgId)),
   ]);
-  return { organization, permissions };
+  return { organization, permissions, logoUrl };
 }
 
 export default function OrgSettings({ params, loaderData }: Route.ComponentProps) {
@@ -43,19 +60,40 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
     ...myOrgPermissionsQuery(params.orgId),
     initialData: loaderData.permissions,
   });
+  const { data: logoUrl } = useQuery({
+    ...orgLogoQuery(params.orgId),
+    initialData: loaderData.logoUrl,
+  });
   const canUpdate = permissions.includes("organization.update");
   const canDelete = permissions.includes("organization.delete");
   const navigate = useNavigate();
   const [name, setName] = useState(organization.name);
   const [taxId, setTaxId] = useState(organization.taxId);
-  const [logoUrl, setLogoUrl] = useState(organization.settings.logoUrl);
   const [accentColor, setAccentColor] = useState(organization.settings.accentColor);
   const [defaultTimezone, setDefaultTimezone] = useState(organization.settings.defaultTimezone);
   const [defaultLanguage, setDefaultLanguage] = useState(organization.settings.defaultLanguage);
   const toast = useToast();
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const logoFileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleLogoFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setIsUploadingLogo(true);
+    try {
+      await uploadOrganizationLogo(params.orgId, file);
+      await queryClient.invalidateQueries({ queryKey: orgLogoQuery(params.orgId).queryKey });
+      toast.success(t("orgSettings.logoUpdated"));
+    } catch (err: unknown) {
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+    } finally {
+      setIsUploadingLogo(false);
+    }
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -64,7 +102,7 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
       await updateOrganization(params.orgId, {
         name,
         taxId,
-        settings: { logoUrl, accentColor, defaultTimezone, defaultLanguage },
+        settings: { accentColor, defaultTimezone, defaultLanguage },
       });
       await queryClient.invalidateQueries({ queryKey: organizationQuery(params.orgId).queryKey });
       await queryClient.invalidateQueries({ queryKey: organizationsQuery().queryKey });
@@ -138,22 +176,56 @@ export default function OrgSettings({ params, loaderData }: Route.ComponentProps
             </h2>
             <p className="mt-1 text-sm text-muted">{t("orgSettings.brandingDescription")}</p>
             <div className="mt-3 space-y-3">
-              <label className="block text-sm">
-                <span className="text-muted">{t("orgSettings.logoUrl")}</span>
-                <input
-                  type="url"
-                  value={logoUrl}
-                  onChange={(e) => setLogoUrl(e.target.value)}
-                  placeholder="https://example.com/logo.png"
-                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </label>
+              <div className="block text-sm">
+                <span className="text-muted">{t("orgSettings.logo")}</span>
+                <div className="mt-1 flex items-center gap-3">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-bg">
+                    {logoUrl !== null ? (
+                      <img
+                        src={logoUrl}
+                        alt={t("orgSettings.logo")}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <ImageOff className="h-5 w-5 text-muted" strokeWidth={1.5} />
+                    )}
+                  </div>
+                  <div>
+                    <input
+                      ref={logoFileInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                      onChange={(e) => void handleLogoFileSelected(e)}
+                      className="hidden"
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={isUploadingLogo}
+                      onClick={() => logoFileInputRef.current?.click()}
+                    >
+                      <Upload className="h-4 w-4" strokeWidth={2} />
+                      {isUploadingLogo
+                        ? t("orgSettings.uploadingLogo")
+                        : logoUrl !== null
+                          ? t("orgSettings.changeLogo")
+                          : t("orgSettings.uploadLogo")}
+                    </Button>
+                    {logoUrl === null && (
+                      <p className="mt-1 text-xs text-muted">{t("orgSettings.noLogo")}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
               <label className="block text-sm">
                 <span className="text-muted">{t("orgSettings.accentColor")}</span>
                 <div className="mt-1 flex items-center gap-2">
-                  <span
-                    className="h-7 w-7 shrink-0 rounded-md border border-border"
-                    style={{ backgroundColor: accentColor || "transparent" }}
+                  <input
+                    type="color"
+                    value={HEX_COLOR_PATTERN.test(accentColor) ? accentColor : FALLBACK_ACCENT}
+                    onChange={(e) => setAccentColor(e.target.value)}
+                    aria-label={t("orgSettings.accentColor")}
+                    className="h-9 w-9 shrink-0 cursor-pointer rounded-md border border-border bg-surface p-1"
                   />
                   <input
                     value={accentColor}

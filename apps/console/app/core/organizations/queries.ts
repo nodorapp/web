@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { listMyOrgPermissions } from "../rbac/permissions-api";
 import { listAssignableOrgRoles } from "../rbac/roles-api";
 import { listOrgMembers, listPendingInvites } from "./members-api";
-import { getOrganization, listMyOrganizations } from "./organizations-api";
+import { getOrganization, getOrganizationLogoUrl, listMyOrganizations } from "./organizations-api";
 import { getMyProfile } from "./profile-api";
 
 export const meQuery = () =>
@@ -26,6 +26,12 @@ export const organizationQuery = (organizationId: string) =>
   queryOptions({
     queryKey: ["organizations", organizationId] as const,
     queryFn: () => getOrganization(organizationId),
+  });
+
+export const orgLogoQuery = (organizationId: string) =>
+  queryOptions({
+    queryKey: ["organizations", organizationId, "logo"] as const,
+    queryFn: () => getOrganizationLogoUrl(organizationId),
   });
 
 export const orgMembersQuery = (organizationId: string) =>
