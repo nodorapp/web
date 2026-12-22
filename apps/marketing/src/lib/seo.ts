@@ -11,10 +11,26 @@ export interface HreflangAlternate {
 }
 
 /**
+ * Maps a collection + slug to the URL path a page actually lives at — the
+ * one place that has to know the routing convention (`pages`' `home` is a
+ * locale's root, `legal` entries live under `/legal/...`), so hreflang
+ * computation and page routes can't drift apart from it independently.
+ */
+function pathForEntry(collection: SeoCollectionName, slug: string): string | undefined {
+  switch (collection) {
+    case "pages":
+      return slug === "home" ? undefined : slug;
+    case "legal":
+      return `legal/${slug}`;
+    case "verticals":
+      return slug;
+  }
+}
+
+/**
  * All published translations of one page, keyed by `hreflangGroup`
  * (ADR-0045) — the id shared across a page's translations so this can be
- * computed instead of hand-maintained per page. `slug === "home"` is the
- * one case that maps to a locale's root rather than `/<locale>/<slug>`.
+ * computed instead of hand-maintained per page.
  */
 export async function getHreflangAlternates(
   collection: SeoCollectionName,
@@ -23,8 +39,7 @@ export async function getHreflangAlternates(
   const entries = await getCollection(collection, (entry) => entry.data.hreflangGroup === hreflangGroup);
   return entries.map((entry) => {
     const { slug, locale } = parseEntryId(entry.id);
-    const path = slug === "home" ? undefined : slug;
-    return { locale, href: getAbsoluteLocaleUrl(locale, path) };
+    return { locale, href: getAbsoluteLocaleUrl(locale, pathForEntry(collection, slug)) };
   });
 }
 

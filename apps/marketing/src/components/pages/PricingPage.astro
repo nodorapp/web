@@ -1,0 +1,118 @@
+---
+// Pricing gets its own component (not ContentPage.astro) because its real
+// content is structured plan data (src/lib/plans.ts, mirroring the actual
+// `plans` table), not prose — the pricing.{locale}.md entry only supplies
+// the intro paragraph and billing FAQ around the cards below.
+import { render } from "astro:content";
+import { t } from "../../i18n/ui";
+import Layout from "../../layouts/Layout.astro";
+import { getLocalizedEntry } from "../../lib/content";
+import type { Locale } from "../../lib/entry-id";
+import { productJsonLd } from "../../lib/json-ld";
+import { formatUsd, plans } from "../../lib/plans";
+import { getHreflangAlternates } from "../../lib/seo";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const entry = await getLocalizedEntry("pages", "pricing", locale);
+if (!entry) {
+  throw new Error(`No "pricing" entry (or fallback) found for locale "${locale}"`);
+}
+
+const { title, metaDescription, canonical, hreflangGroup, ogImage } = entry.data;
+const alternates = await getHreflangAlternates("pages", hreflangGroup);
+const { Content } = await render(entry);
+
+const jsonLd = productJsonLd({
+  name: title,
+  description: metaDescription,
+  offers: plans
+    .filter((plan) => plan.monthlyPriceCents > 0)
+    .map((plan) => ({ name: plan.slug, priceUsd: plan.monthlyPriceCents / 100 })),
+});
+
+const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/login";
+
+const planLabel: Record<(typeof plans)[number]["slug"], string> = {
+  free: t(locale, "pricing.free"),
+  pro: "Pro",
+  business: "Business",
+};
+---
+
+<Layout
+	title={title}
+	description={metaDescription}
+	locale={locale}
+	alternates={alternates}
+	canonical={canonical}
+	ogImage={ogImage}
+	jsonLd={jsonLd}
+>
+	<main class="mx-auto max-w-5xl px-6 py-12">
+		<header class="prose-content mx-auto max-w-2xl text-center">
+			<h1 class="text-3xl font-semibold text-fg">{title}</h1>
+			<Content />
+		</header>
+
+		<div class="mt-12 grid gap-6 sm:grid-cols-3">
+			{plans.map((plan) => (
+				<div class={`flex flex-col rounded-lg border p-6 ${plan.slug === "pro" ? "border-primary" : "border-border"}`}>
+					{plan.slug === "pro" && (
+						<p class="mb-2 inline-block w-fit rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
+							{t(locale, "pricing.mostPopular")}
+						</p>
+					)}
+					<h2 class="text-lg font-semibold text-fg">{planLabel[plan.slug]}</h2>
+					<p class="mt-2">
+						<span class="text-3xl font-semibold text-fg">{formatUsd(plan.monthlyPriceCents)}</span>
+						<span class="text-muted">{t(locale, "pricing.perMonth")}</span>
+					</p>
+					{plan.annualPriceCents && (
+						<p class="mt-1 text-xs text-muted">
+							{formatUsd(plan.annualPriceCents)} {t(locale, "pricing.billedAnnually")}
+						</p>
+					)}
+					<ul class="mt-4 flex-1 space-y-2 text-sm text-muted">
+						<li>
+							<span class="font-medium text-fg">{t(locale, "pricing.feature.projects")}:</span>{" "}
+							{plan.projectsLimit ?? t(locale, "pricing.unlimited")}
+						</li>
+						<li>
+							<span class="font-medium text-fg">{t(locale, "pricing.feature.users")}:</span>{" "}
+							{plan.usersLimit ?? t(locale, "pricing.unlimited")}
+						</li>
+						<li>
+							<span class="font-medium text-fg">{t(locale, "pricing.feature.storage")}:</span>{" "}
+							{plan.storageLimitGb} GB
+						</li>
+						<li>
+							<span class="font-medium text-fg">{t(locale, "pricing.feature.photos")}:</span>{" "}
+							{plan.photoLimit ? plan.photoLimit.toLocaleString(locale) : t(locale, "pricing.unlimited")}
+						</li>
+						{plan.customObservationClassifications && <li>✓ {t(locale, "pricing.feature.customClassifications")}</li>}
+						{plan.whitelabelReports && <li>✓ {t(locale, "pricing.feature.whitelabelReports")}</li>}
+					</ul>
+					<a
+						href={plan.slug === "business" ? `/${locale}/contact/` : consoleUrl}
+						class="mt-6 block rounded-md bg-primary px-4 py-2 text-center text-sm font-medium text-primary-fg hover:bg-primary-hover"
+					>
+						{plan.slug === "business" ? t(locale, "pricing.contactSales") : t(locale, "pricing.cta")}
+					</a>
+				</div>
+			))}
+		</div>
+	</main>
+</Layout>
+
+<style>
+	.prose-content :global(p) {
+		margin-top: 1rem;
+		line-height: 1.75;
+		color: var(--color-muted);
+	}
+</style>

@@ -1,0 +1,123 @@
+---
+// Shared by every markdown-bodied page's thin per-locale wrapper
+// (src/pages/{en,es,pt}/**/index.astro) — home, product, contact, and the
+// legal docs are all the same shape: one Content Collections entry
+// rendered under Layout. Pricing is the one exception (src/components/
+// pages/PricingPage.astro) because it needs structured plan data, not
+// just prose.
+import { render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import { getLocalizedEntry } from "../../lib/content";
+import type { Locale } from "../../lib/entry-id";
+import { faqPageJsonLd, productJsonLd, softwareApplicationJsonLd } from "../../lib/json-ld";
+import { getHreflangAlternates, type SeoCollectionName } from "../../lib/seo";
+
+interface Props {
+  collection: SeoCollectionName;
+  slug: string;
+  locale: Locale;
+}
+
+const { collection, slug, locale } = Astro.props;
+
+const entry = await getLocalizedEntry(collection, slug, locale);
+if (!entry) {
+  throw new Error(`No "${slug}" entry (or fallback) found in "${collection}" for locale "${locale}"`);
+}
+
+const { title, metaDescription, canonical, hreflangGroup, structuredDataType, ogImage } = entry.data;
+const alternates = await getHreflangAlternates(collection, hreflangGroup);
+const { Content } = await render(entry);
+
+const jsonLd =
+  structuredDataType === "SoftwareApplication"
+    ? softwareApplicationJsonLd({ name: title, description: metaDescription })
+    : structuredDataType === "Product"
+      ? productJsonLd({ name: title, description: metaDescription })
+      : structuredDataType === "FAQPage"
+        ? faqPageJsonLd(
+            // An FAQ page's own h3 question / following-paragraph answer
+            // pairs aren't available as structured data from the
+            // markdown render — none of this app's Phase 1 pages use
+            // `FAQPage` yet (Phase 2's verticals will), so this stays a
+            // deliberate no-op (empty mainEntity) rather than a guess at
+            // a shape nothing exercises yet.
+            []
+          )
+        : undefined;
+---
+
+<Layout
+	title={title}
+	description={metaDescription}
+	locale={locale}
+	alternates={alternates}
+	canonical={canonical}
+	ogImage={ogImage}
+	jsonLd={jsonLd}
+>
+	<main class="mx-auto max-w-3xl px-6 py-12">
+		<article class="prose-content">
+			<h1 class="text-3xl font-semibold text-fg">{title}</h1>
+			<Content />
+		</article>
+	</main>
+</Layout>
+
+<style>
+	/* Markdown rendered via `<Content />` doesn't carry this component's
+	   scope attribute (it's a separate render tree), so these have to be
+	   :global — a minimal hand-rolled set instead of pulling in the
+	   Tailwind typography plugin for six Phase-1 pages' worth of prose. */
+	.prose-content :global(h2) {
+		margin-top: 2rem;
+		margin-bottom: 0.75rem;
+		font-size: 1.5rem;
+		font-weight: 600;
+		color: var(--color-fg);
+	}
+	.prose-content :global(h3) {
+		margin-top: 1.5rem;
+		margin-bottom: 0.5rem;
+		font-size: 1.125rem;
+		font-weight: 600;
+		color: var(--color-fg);
+	}
+	.prose-content :global(p) {
+		margin-top: 1rem;
+		line-height: 1.75;
+		color: var(--color-muted);
+	}
+	.prose-content :global(ul) {
+		margin-top: 1rem;
+		padding-left: 1.25rem;
+		list-style: disc;
+	}
+	.prose-content :global(li) {
+		margin-top: 0.5rem;
+		line-height: 1.6;
+		color: var(--color-muted);
+	}
+	.prose-content :global(a) {
+		color: var(--color-primary);
+		text-decoration: underline;
+	}
+	.prose-content :global(strong) {
+		color: var(--color-fg);
+		font-weight: 600;
+	}
+	/* The legal pages' "draft, not yet in effect" notice is the only
+	   blockquote this app's Phase 1 content uses. */
+	.prose-content :global(blockquote) {
+		margin-top: 1.5rem;
+		border-left: 3px solid var(--color-warning);
+		background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+		padding: 0.75rem 1rem;
+		border-radius: var(--radius-sm);
+	}
+	.prose-content :global(blockquote p) {
+		margin-top: 0;
+		color: var(--color-fg);
+	}
+</style>
+

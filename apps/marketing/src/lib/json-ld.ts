@@ -33,17 +33,31 @@ export function softwareApplicationJsonLd({ name, description }: SoftwareApplica
   };
 }
 
+export interface ProductOffer {
+  name: string;
+  priceUsd: number;
+}
+
 export interface ProductInput {
   name: string;
   description: string;
+  offers?: ProductOffer[];
 }
 
-export function productJsonLd({ name, description }: ProductInput) {
+export function productJsonLd({ name, description, offers }: ProductInput) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
     description,
+    ...(offers && {
+      offers: offers.map((offer) => ({
+        "@type": "Offer",
+        name: offer.name,
+        price: offer.priceUsd,
+        priceCurrency: "USD",
+      })),
+    }),
   };
 }
 

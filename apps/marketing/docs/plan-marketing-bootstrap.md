@@ -66,16 +66,39 @@ investigación de keywords/copy sigue siendo trabajo de contenido, no de esta se
 
 ## Fase 1 — Páginas core (home, producto, precios, legal, contacto — ×3 idiomas desde el día uno)
 
-- [ ] Home: reemplazar el placeholder de Fase 0 (`src/content/pages/home.{en,es,pt}.md`) con
-      copy real en los 3 idiomas a la vez.
-- [ ] Producto/cómo-funciona, precios — mismo patrón: entrada nueva en `pages`, ×3 idiomas,
-      mismo `hreflangGroup` entre las tres.
-- [ ] Privacy policy, terms of service (colección `legal`) — pueden ser traducciones más
-      delgadas (ADR-0045: aquí importa más la exactitud que el pulido SEO), pero igual ×3
-      idiomas, no solo español.
-- [ ] Contacto/about.
+- [x] Home: reemplazado el placeholder de Fase 0 con copy real, ×3 idiomas.
+- [x] Producto/cómo-funciona (`/​{locale}​/product/`) y precios (`/​{locale}​/pricing/`), ×3
+      idiomas. Precios usa un componente propio (`PricingPage.astro`, no el `ContentPage.astro`
+      genérico de las demás páginas) porque su contenido real son las cifras estructuradas de
+      `src/lib/plans.ts` — **copiadas de los datos reales de `nodorapp/api`**
+      (`internal/migrations/00011_business_plan_and_pricing.sql`), no inventadas: Free $0 (1
+      proyecto, 3 usuarios, 1GB, 50 fotos), Pro $19/mes o $190/año (10 usuarios, 50GB, 2000
+      fotos), Business $79/mes o $790/año (usuarios/proyectos/fotos ilimitados, 250GB). JSON-LD
+      `Product` con `offers` reales (precio + moneda) por plan pago.
+- [x] Contacto (`/​{locale}​/contact/`), ×3 idiomas — enlace `mailto:` directo, sin formulario:
+      no hay backend que reciba un POST en un sitio 100% estático sin SSR (decisión de
+      ADR-0045), así que un formulario "funcional" habría sido falso.
+- [x] Privacy policy, terms of service (colección `legal`, bajo `/​{locale}​/legal/...`), ×3
+      idiomas. **Decisión tomada con el usuario:** se escribieron como borrador con contenido
+      real (qué se recopila, qué proveedores lo procesan — Firebase, Stripe, Resend,
+      DigitalOcean, GA4 —, y el mecanismo exacto de retención/eliminación de ADR-0042), pero con
+      un aviso de "borrador, no vigente" al inicio y marcadores **[PENDIENTE]** explícitos donde
+      hace falta una decisión legal/de negocio real que esta sesión no puede inventar: la
+      entidad legal que opera Nodora y su jurisdicción, la política de reembolsos, la cláusula
+      de ley aplicable, y el lenguaje de limitación de responsabilidad. Correo de contacto usado:
+      `support@usenodora.com` (decisión del usuario, placeholder hasta que exista el buzón real).
 - [ ] Verificar con Lighthouse/PageSpeed Insights que cada página core cumple el baseline de
-      performance antes de seguir — más barato corregirlo ahora que una vez que haya 18 páginas.
+      performance. **Pendiente, fuera de esta sesión** — no hay navegador conectado para correr
+      una auditoría real; el build en sí es un sitio 100% estático sin JS de bloqueo más allá
+      del selector de idioma de la raíz, así que se espera que pase, pero no está verificado con
+      la herramienta real.
+
+**Nota sobre `FAQPage` JSON-LD:** ADR-0045 pide usarlo "donde exista una sección de FAQ" —
+precios sí tiene una ("Billing FAQ"), pero se dejó como prosa normal en vez de también emitir
+`FAQPage` JSON-LD para no mantener dos copias del mismo contenido (el texto visible y el que
+iría en el JSON-LD) que puedan desincronizarse. Fase 2 (verticales) es donde ADR-0045 ya esperaba
+este structured data de todos modos — ahí se diseña bien desde el frontmatter, no se improvisa
+aquí para una sola página.
 
 ## Fase 2 — Verticales (construcción, minería, caminos — ×3 idiomas)
 

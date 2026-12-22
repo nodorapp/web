@@ -1,10 +1,34 @@
 ---
 title: "Nodora — Operación de campo para construcción, minería y caminos"
-metaDescription: "Nodora es una plataforma de operación de campo para proyectos de construcción, minería y caminos: checklists, reportes y minutas desde el campo, sincronizados con tu consola de oficina."
+metaDescription: "Lleva checklists, registra observaciones de campo y guarda minutas firmadas desde el sitio — sincronizado con una consola de oficina hecha para proyectos de construcción, minería y caminos."
 hreflangGroup: home
 structuredDataType: SoftwareApplication
 ---
 
-Esqueleto de Fase 0 — el copy real de marketing llega en la Fase 1. Esta página existe para
-probar que el ruteo i18n, el componente `<Seo />` y el esquema de Content Collections
-(ADR-0045) funcionan de punta a punta.
+## El trabajo de campo, por fin en un solo lugar
+
+Nodora conecta lo que pasa en una obra, una mina o un proyecto de caminos con la oficina que
+tiene que supervisarlo. Los inspectores llenan checklists y registran observaciones desde el
+teléfono, en el sitio — supervisores y personal de oficina lo ven llegar el mismo día a una
+consola organizada por proyecto, no perdido en una carpeta compartida de fotos y PDFs.
+
+## Hecho para cómo realmente funcionan estos proyectos
+
+- **Checklists contra tus propios estándares.** Crea plantillas de inspección una vez — seguridad,
+  calidad, la norma que sigan tus proyectos — y reúsalas en todos los proyectos de tu
+  organización.
+- **Observaciones de campo, con evidencia.** Registra un hallazgo con foto, ubicación y nivel de
+  severidad (de informativo a crítico) en el momento en que se detecta, no de memoria ya en la
+  oficina.
+- **Minutas que sí sirven como respaldo.** Registra temas, conclusiones y participantes — cada
+  uno firma digitalmente, así queda un registro real de quién acordó qué.
+- **Un proyecto, varias organizaciones.** Contratistas, subcontratistas y propietarios que
+  colaboran en el mismo proyecto ven cada uno su propia vista acotada, con roles que controlan
+  exactamente qué puede hacer cada quién.
+
+## Del campo a la oficina, el mismo día
+
+El equipo de campo trabaja desde un teléfono que sigue funcionando sin señal — cada checklist,
+observación y minuta se sincroniza en cuanto vuelve la conexión. El equipo de oficina trabaja
+desde una consola hecha para la supervisión: estado de proyectos, roles del equipo y reportes,
+sin necesidad de estar en el sitio.

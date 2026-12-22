@@ -40,25 +40,43 @@ const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/
 	</head>
 	<body>
 		<header class="border-b border-border">
-			<nav class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
-				<a class="font-semibold text-fg" href={`/${locale}/`}>Nodora</a>
-				<ul class="flex items-center gap-3 text-sm text-muted" aria-label={t(locale, "nav.language")}>
-					{alternates.map((alt) => (
-						<li>
-							<a class="hover:text-fg" href={alt.href} hreflang={alt.locale} lang={alt.locale}>
-								{localeNames[alt.locale]}
-							</a>
-						</li>
-					))}
-				</ul>
-				<a
-					class="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover"
-					href={consoleUrl}
-				>
-					{t(locale, "nav.signIn")}
-				</a>
+			<nav class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+				<div class="flex items-center gap-6">
+					<a class="font-semibold text-fg" href={`/${locale}/`}>Nodora</a>
+					<ul class="hidden items-center gap-5 text-sm text-muted sm:flex">
+						<li><a class="hover:text-fg" href={`/${locale}/product/`}>{t(locale, "nav.product")}</a></li>
+						<li><a class="hover:text-fg" href={`/${locale}/pricing/`}>{t(locale, "nav.pricing")}</a></li>
+						<li><a class="hover:text-fg" href={`/${locale}/contact/`}>{t(locale, "nav.contact")}</a></li>
+					</ul>
+				</div>
+				<div class="flex items-center gap-4">
+					<ul class="flex items-center gap-3 text-sm text-muted" aria-label={t(locale, "nav.language")}>
+						{alternates.map((alt) => (
+							<li>
+								<a class="hover:text-fg" href={alt.href} hreflang={alt.locale} lang={alt.locale}>
+									{localeNames[alt.locale]}
+								</a>
+							</li>
+						))}
+					</ul>
+					<a
+						class="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover"
+						href={consoleUrl}
+					>
+						{t(locale, "nav.signIn")}
+					</a>
+				</div>
 			</nav>
 		</header>
 		<slot />
+		<footer class="mt-16 border-t border-border">
+			<div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted">
+				<p>© {new Date().getFullYear()} Nodora. {t(locale, "footer.rights")}</p>
+				<ul class="flex items-center gap-4">
+					<li><a class="hover:text-fg" href={`/${locale}/legal/privacy/`}>{t(locale, "footer.privacy")}</a></li>
+					<li><a class="hover:text-fg" href={`/${locale}/legal/terms/`}>{t(locale, "footer.terms")}</a></li>
+				</ul>
+			</div>
+		</footer>
 	</body>
 </html>
