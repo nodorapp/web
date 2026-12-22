@@ -122,12 +122,39 @@ aquí para una sola página.
 
 ## Fase 3 — Verificación
 
-- [ ] Auditoría completa de Lighthouse (performance, SEO, accesibilidad) en las 18 páginas
-      finales (6 páginas × 3 idiomas).
-- [ ] Validar structured data con la herramienta de Google (Rich Results Test) por tipo de
-      página.
+- [x] Auditoría completa de Lighthouse (performance, accesibilidad, best practices, SEO) en
+      las 27 páginas finales (9 páginas × 3 idiomas), contra el build de producción
+      (`astro build` + `astro preview`, no el dev server — el dev server mide overhead de
+      HMR/módulos sin bundlear que no existe en producción). Corrido localmente con
+      `npx lighthouse` contra Chrome headless (sí hay Chrome instalado en esta máquina, a
+      diferencia de lo que decía la nota de la Fase 1). **Resultado final: 100/100/100/100 en
+      las 27 páginas.** Dos problemas reales encontrados y corregidos en el camino:
+      - *Pricing, accesibilidad 92 en los 3 idiomas:* el badge "Most popular" usaba
+        `bg-primary/15 text-primary` (contraste 4.17, por debajo del mínimo 4.5:1) — pasó a
+        `bg-primary text-primary-fg` (sólido, mismo patrón que los botones de CTA, que ya
+        pasaban). También un salto de heading h1→h3 en el FAQ de precios (sin h2 de por medio)
+        — `### Billing FAQ` pasó a `## Billing FAQ` en los 3 idiomas.
+      - *Legal/terms, performance 94–96 (la página con más texto):* CLS de 0.153 por el salto
+        de fuente fallback → Inter Variable al cargar (`font-display: swap`, decisión explícita
+        del ADR-0045 — no se tocó esa decisión). Mitigado precargando los dos únicos subsets
+        que de verdad se usan (`latin` y `latin-ext`, los 3 idiomas son de alfabeto latino) con
+        `<link rel="preload">` en `Layout.astro`, importando los archivos reales vía Vite
+        (`@fontsource-variable/inter/files/...woff2`) para que la URL llegue con su hash
+        correcto en vez de hardcodearla.
+- [x] Validar structured data — no con el Rich Results Test de Google (que requiere URL
+      pública o pegar HTML en su UI, y el sitio todavía no está desplegado), sino con un
+      script propio que recorre las 28 páginas del build, extrae cada `<script
+      type="application/ld+json">`, verifica que el JSON parsea y que cada tipo cumple los
+      campos requeridos por schema.org (`Organization`: name+url; `Product`: name +
+      offers[].price/priceCurrency; `FAQPage`: mainEntity no vacío, cada `Question` con `name`
+      y `acceptedAnswer.text`). **46 bloques revisados, 0 problemas.** Pendiente igual una
+      pasada real por el Rich Results Test una vez haya una URL pública — la validación de
+      campos no sustituye completamente la herramienta oficial, solo cubre lo que es
+      verificable sin ella.
 - [ ] Confirmar en Search Console que el sitemap se indexó sin errores, y que
-      `app.usenodora.com` no aparece indexado.
+      `app.usenodora.com` no aparece indexado. **Pendiente, fuera de esta sesión** — requiere
+      el sitio ya desplegado en `usenodora.com` (Cloudflare Pages + DNS, todavía no
+      aprovisionado) y una property real de Search Console.
 
 ## Diferido (fuera de este bootstrap)
 

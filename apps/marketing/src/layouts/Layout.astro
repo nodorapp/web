@@ -7,6 +7,14 @@ import type { Locale } from "../lib/entry-id";
 import { organizationJsonLd } from "../lib/json-ld";
 import type { HreflangAlternate } from "../lib/seo";
 import "../styles/global.css";
+// Preloaded so the browser fetches the actual brand font before it parses
+// the CSS that references it — all 3 locales are Latin-script, so these
+// two subsets (of @fontsource-variable/inter's many unicode-range-split
+// files) are the only ones ever used. Without this, a Lighthouse audit on
+// a long page (e.g. /legal/terms/) measures real layout shift (CLS 0.153)
+// from the swap from the fallback font to Inter after it loads.
+import interLatinUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2";
+import interLatinExtUrl from "@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2";
 
 interface Props {
   title: string;
@@ -32,6 +40,8 @@ const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
+		<link rel="preload" as="font" type="font/woff2" href={interLatinUrl} crossorigin />
+		<link rel="preload" as="font" type="font/woff2" href={interLatinExtUrl} crossorigin />
 		<meta name="generator" content={Astro.generator} />
 		{robots && <meta name="robots" content={robots} />}
 		<Seo title={title} description={description} alternates={alternates} canonical={canonical} ogImage={ogImage} jsonLd={jsonLd} />

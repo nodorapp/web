@@ -8,7 +8,7 @@ structuredDataType: Product
 Un precio fijo por organización, no por persona — así que sumar a alguien al equipo nunca
 significa una factura más alta.
 
-### Preguntas sobre facturación
+## Preguntas sobre facturación
 
 **¿Mensual o anual — cuál es la diferencia?**
 La facturación anual se paga por adelantado y equivale al precio de 10 meses por 12 meses de

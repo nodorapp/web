@@ -8,7 +8,7 @@ structuredDataType: Product
 One flat price per organization, not per person — so adding a teammate never means a bigger
 bill.
 
-### Billing FAQ
+## Billing FAQ
 
 **Monthly or annual — what's the difference?**
 Annual billing is paid up front and works out to 10 months' price for 12 months of use (two

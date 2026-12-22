@@ -8,7 +8,7 @@ structuredDataType: Product
 Um preço fixo por organização, não por pessoa — então adicionar alguém à equipe nunca significa
 uma conta maior.
 
-### Perguntas sobre cobrança
+## Perguntas sobre cobrança
 
 **Mensal ou anual — qual a diferença?**
 A cobrança anual é paga à vista e equivale ao preço de 10 meses por 12 meses de uso (dois meses

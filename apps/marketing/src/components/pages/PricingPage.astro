@@ -63,7 +63,7 @@ const planLabel: Record<(typeof plans)[number]["slug"], string> = {
 			{plans.map((plan) => (
 				<div class={`flex flex-col rounded-lg border p-6 ${plan.slug === "pro" ? "border-primary" : "border-border"}`}>
 					{plan.slug === "pro" && (
-						<p class="mb-2 inline-block w-fit rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
+						<p class="mb-2 inline-block w-fit rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-fg">
 							{t(locale, "pricing.mostPopular")}
 						</p>
 					)}
