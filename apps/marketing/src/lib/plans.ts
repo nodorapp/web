@@ -18,6 +18,11 @@ export interface Plan {
   photoLimit: number | null;
   customObservationClassifications: boolean;
   whitelabelReports: boolean;
+  // ADR-0049: 30-day undo for a deleted project, Pro+Business.
+  projectRestore: boolean;
+  // 00018_auto_sync_feature.sql: background sync for the mobile app,
+  // Business-only.
+  autoSync: boolean;
 }
 
 export const plans: Plan[] = [
@@ -31,6 +36,8 @@ export const plans: Plan[] = [
     photoLimit: 50,
     customObservationClassifications: false,
     whitelabelReports: false,
+    projectRestore: false,
+    autoSync: false,
   },
   {
     slug: "pro",
@@ -42,6 +49,8 @@ export const plans: Plan[] = [
     photoLimit: 2000,
     customObservationClassifications: true,
     whitelabelReports: true,
+    projectRestore: true,
+    autoSync: false,
   },
   {
     slug: "business",
@@ -53,6 +62,8 @@ export const plans: Plan[] = [
     photoLimit: null,
     customObservationClassifications: true,
     whitelabelReports: true,
+    projectRestore: true,
+    autoSync: true,
   },
 ];
 
