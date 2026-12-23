@@ -7,7 +7,7 @@ faq:
   - question: "Can we use our own inspection checklist per segment?"
     answer: "Yes — build a checklist template against your own standard once, and reuse it across every project, segment, or inspection round."
   - question: "Does it work on a remote stretch without signal?"
-    answer: "Yes. The mobile app works fully offline — checklists, observations, and minutes sync automatically the next time it has a connection."
+    answer: "Yes. The mobile app works fully offline — checklists, observations, and minutes sync with a tap once you're back online."
   - question: "Can the contractor and the supervision team both use it on the same project?"
     answer: "Yes. More than one organization — contractor, supervision, the owner's team — can collaborate on the same project, each scoped to what they're supposed to see."
   - question: "What does it cost?"

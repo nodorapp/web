@@ -7,7 +7,7 @@ faq:
   - question: "Can we use our own safety and compliance checklists?"
     answer: "Yes — build checklist templates against your own standards once, and reuse them across every site and project in your organization."
   - question: "Does it work without signal in a remote or underground site?"
-    answer: "Yes. The mobile app works fully offline — checklists, observations, and minutes sync automatically the next time it has a connection."
+    answer: "Yes. The mobile app works fully offline — checklists, observations, and minutes sync with a tap once you're back online."
   - question: "Can a contractor crew and our own team collaborate on the same site?"
     answer: "Yes. More than one organization can collaborate on the same project, each scoped to what they're supposed to see — with roles controlling exactly what they can do."
   - question: "What does it cost?"

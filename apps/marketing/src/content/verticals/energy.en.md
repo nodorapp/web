@@ -7,7 +7,7 @@ faq:
   - question: "Can we use our own commissioning and safety checklists?"
     answer: "Yes — build checklist templates against your own standard once, and reuse them across every site and project in your organization."
   - question: "Does it work offline at a remote substation or turbine site?"
-    answer: "Yes. The mobile app works fully offline — checklists, field issues, and minutes sync automatically the next time it has a connection."
+    answer: "Yes. The mobile app works fully offline — checklists, field issues, and minutes sync with a tap once you're back online."
   - question: "Can an EPC contractor and our own operations team collaborate on the same site?"
     answer: "Yes. More than one organization can collaborate on the same project, each scoped to what they're supposed to see — with roles controlling exactly what they can do."
   - question: "What does it cost?"

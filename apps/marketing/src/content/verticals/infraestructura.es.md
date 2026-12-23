@@ -7,7 +7,7 @@ faq:
   - question: "¿Podemos usar nuestros propios checklists de inspección por hito?"
     answer: "Sí — crea tus plantillas de checklist según tu propia norma una vez, y reúsalas en cada proyecto e hito."
   - question: "¿Funciona sin conexión en un tramo remoto del proyecto?"
-    answer: "Sí. La app móvil funciona completamente sin conexión — checklists, incidencias y minutas se sincronizan en cuanto vuelve a haber señal."
+    answer: "Sí. La app móvil funciona completamente sin conexión — checklists, incidencias y minutas se sincronizan con un toque en cuanto vuelve la señal."
   - question: "¿El dueño, el contratista y un supervisor independiente pueden usarlo en el mismo proyecto?"
     answer: "Sí. Más de una organización puede colaborar en el mismo proyecto, cada una viendo solo lo que le corresponde — con roles que controlan exactamente qué puede hacer cada quién."
   - question: "¿Cuánto cuesta?"

@@ -7,7 +7,7 @@ faq:
   - question: "Podemos usar nosso próprio checklist de inspeção por trecho?"
     answer: "Sim — crie um modelo de checklist de acordo com sua própria norma uma vez, e reutilize em cada projeto, trecho ou rodada de inspeção."
   - question: "Funciona num trecho remoto sem sinal?"
-    answer: "Sim. O app funciona totalmente offline — checklists, apontamentos e atas sincronizam assim que a conexão volta."
+    answer: "Sim. O app funciona totalmente offline — checklists, apontamentos e atas sincronizam com um toque assim que a conexão volta."
   - question: "A empreiteira e a equipe de supervisão podem usar no mesmo projeto?"
     answer: "Sim. Mais de uma organização — empreiteira, supervisão, a equipe do proprietário — pode colaborar no mesmo projeto, cada uma vendo só o que lhe cabe."
   - question: "Quanto custa?"

@@ -17,8 +17,8 @@ Everything created on one side shows up on the other.
   later.
 - **Minutes, signed on the spot.** Record a meeting's topics and conclusions, add participants,
   and have each one sign off digitally before the record is finalized.
-- **Works without signal.** Everything above works offline. The app syncs automatically the next
-  time it has a connection — nothing is lost waiting for a signal on site.
+- **Works without signal.** Everything above works offline. Sync with a tap once you're back
+  online — nothing is lost waiting for a signal on site.
 
 ## In the office — the web console
 

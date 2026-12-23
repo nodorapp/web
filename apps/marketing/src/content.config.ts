@@ -21,6 +21,37 @@ const seoSchema = z.object({
   // source for both the visible FAQ section and its JSON-LD (see
   // ContentPage.astro), so the two can't drift out of sync with each other.
   faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional(),
+  // Only meaningful for the "home" entry — HomePage.astro's structured
+  // sections, bypassing the generic markdown-prose render that every
+  // other `pages` entry still uses. CTA hrefs aren't stored here: the
+  // console URL is an env var, and other hrefs are locale-prefixed
+  // in-component, so only labels and the already-locale-specific
+  // industry links live in content.
+  home: z
+    .object({
+      heroHeadline: z.string(),
+      heroSubhead: z.string(),
+      heroCtaPrimaryLabel: z.string(),
+      heroCtaSecondaryLabel: z.string(),
+      fieldTitle: z.string(),
+      fieldBody: z.string(),
+      officeTitle: z.string(),
+      officeBody: z.string(),
+      syncNote: z.string(),
+      featuresHeading: z.string(),
+      features: z.array(
+        z.object({
+          title: z.string(),
+          description: z.string(),
+          featured: z.boolean().default(false),
+        }),
+      ),
+      industriesHeading: z.string(),
+      industries: z.array(z.object({ label: z.string(), href: z.string() })),
+      closingHeadline: z.string(),
+      closingCtaLabel: z.string(),
+    })
+    .optional(),
 });
 
 function seoCollection(base: string) {

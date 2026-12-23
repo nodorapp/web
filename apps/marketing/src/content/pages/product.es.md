@@ -17,9 +17,8 @@ Todo lo que se crea de un lado aparece en el otro.
   severidad — de informativo a crítico — justo cuando lo ves, no reconstruido de memoria después.
 - **Minutas firmadas en el acto.** Registra los temas y conclusiones de una reunión, agrega
   participantes, y que cada uno firme digitalmente antes de cerrar el registro.
-- **Funciona sin señal.** Todo lo anterior funciona sin conexión. La app sincroniza
-  automáticamente en cuanto vuelve a tener señal — nada se pierde por no tener cobertura en el
-  sitio.
+- **Funciona sin señal.** Todo lo anterior funciona sin conexión. Sincroniza con un toque en
+  cuanto vuelve a tener señal — nada se pierde por no tener cobertura en el sitio.
 
 ## En la oficina — la consola web
 

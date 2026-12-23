@@ -27,6 +27,10 @@ const ui = {
     "pricing.feature.customClassifications": "Custom observation classifications",
     "pricing.feature.whitelabelReports": "White-label PDF reports",
     "faq.heading": "Frequently asked questions",
+    "home.illustration.label": "Observation",
+    "home.illustration.synced": "Synced",
+    "home.illustration.location": "North wing, Level 2",
+    "home.illustration.timestamp": "2 min ago",
   },
   es: {
     "nav.signIn": "Iniciar sesión en la consola",
@@ -51,6 +55,10 @@ const ui = {
     "pricing.feature.customClassifications": "Clasificaciones de observación personalizadas",
     "pricing.feature.whitelabelReports": "Reportes en PDF de marca blanca",
     "faq.heading": "Preguntas frecuentes",
+    "home.illustration.label": "Observación",
+    "home.illustration.synced": "Sincronizado",
+    "home.illustration.location": "Ala norte, Nivel 2",
+    "home.illustration.timestamp": "Hace 2 min",
   },
   pt: {
     "nav.signIn": "Entrar no console",
@@ -75,6 +83,10 @@ const ui = {
     "pricing.feature.customClassifications": "Classificações de observação personalizadas",
     "pricing.feature.whitelabelReports": "Relatórios em PDF com marca própria",
     "faq.heading": "Perguntas frequentes",
+    "home.illustration.label": "Observação",
+    "home.illustration.synced": "Sincronizado",
+    "home.illustration.location": "Ala norte, Nível 2",
+    "home.illustration.timestamp": "Há 2 min",
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 

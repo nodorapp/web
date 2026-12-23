@@ -51,20 +51,20 @@ const jsonLd =
 	ogImage={ogImage}
 	jsonLd={jsonLd}
 >
-	<main class="mx-auto max-w-3xl px-6 py-12">
+	<main class="mx-auto max-w-3xl px-6 py-12 md:py-16">
 		<article class="prose-content">
-			<h1 class="text-3xl font-semibold text-fg">{title}</h1>
+			<h1 class="text-4xl font-bold tracking-tight text-fg md:text-5xl">{title}</h1>
 			<Content />
 		</article>
 
 		{faq && faq.length > 0 && (
-			<section class="mt-12">
+			<section class="mt-16 border-t border-border pt-12">
 				<h2 class="text-xl font-semibold text-fg">{t(locale, "faq.heading")}</h2>
-				<dl class="mt-4 space-y-6">
+				<dl class="mt-6 divide-y divide-border">
 					{faq.map((item) => (
-						<div>
+						<div class="py-5 first:pt-0">
 							<dt class="font-medium text-fg">{item.question}</dt>
-							<dd class="mt-1 text-muted">{item.answer}</dd>
+							<dd class="mt-2 text-muted">{item.answer}</dd>
 						</div>
 					))}
 				</dl>

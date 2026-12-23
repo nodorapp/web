@@ -7,7 +7,7 @@ faq:
   - question: "Posso usar nosso próprio checklist de qualidade ou segurança?"
     answer: "Sim — crie seus modelos de checklist uma vez, de acordo com a norma que seus projetos seguem, e reutilize em todos os projetos da sua organização."
   - question: "Funciona na obra sem sinal?"
-    answer: "Sim. O app funciona totalmente offline — checklists, apontamentos e atas sincronizam assim que a conexão volta."
+    answer: "Sim. O app funciona totalmente offline — checklists, apontamentos e atas sincronizam com um toque assim que a conexão volta."
   - question: "Nossas subempreiteiras também podem usar?"
     answer: "Sim. Mais de uma organização — empreiteira geral, subempreiteiras, a equipe do proprietário — pode colaborar no mesmo projeto, cada uma vendo só o que lhe cabe."
   - question: "Quanto custa?"

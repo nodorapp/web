@@ -7,7 +7,7 @@ faq:
   - question: "¿Puedo usar mi propio checklist de calidad o seguridad?"
     answer: "Sí — crea tus plantillas de checklist una vez, según la norma que sigan tus proyectos, y reúsalas en todos los proyectos de tu organización."
   - question: "¿Funciona en obra sin señal?"
-    answer: "Sí. La app móvil funciona completamente sin conexión — checklists, hallazgos y minutas se sincronizan en cuanto vuelve a haber señal."
+    answer: "Sí. La app móvil funciona completamente sin conexión — checklists, hallazgos y minutas se sincronizan con un toque en cuanto vuelve la señal."
   - question: "¿Mis subcontratistas también pueden usarla?"
     answer: "Sí. Más de una organización — contratista general, subcontratistas, el equipo del propietario — puede colaborar en el mismo proyecto, cada una viendo solo lo que le corresponde."
   - question: "¿Cuánto cuesta?"

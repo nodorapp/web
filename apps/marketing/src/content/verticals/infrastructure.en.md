@@ -7,7 +7,7 @@ faq:
   - question: "Can we use our own milestone inspection checklists?"
     answer: "Yes — build checklist templates against your own standard once, and reuse them across every project and milestone."
   - question: "Does it work offline on a remote stretch of the project?"
-    answer: "Yes. The mobile app works fully offline — checklists, field issues, and minutes sync automatically the next time it has a connection."
+    answer: "Yes. The mobile app works fully offline — checklists, field issues, and minutes sync with a tap once you're back online."
   - question: "Can the owner, the contractor, and an independent supervisor all use it on the same project?"
     answer: "Yes. More than one organization can collaborate on the same project, each scoped to what they're supposed to see — with roles controlling exactly what they can do."
   - question: "What does it cost?"

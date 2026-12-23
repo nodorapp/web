@@ -18,8 +18,8 @@ que é criado de um lado aparece no outro.
   memória depois.
 - **Atas assinadas na hora.** Registre os tópicos e conclusões de uma reunião, adicione
   participantes, e cada um assina digitalmente antes de o registro ser finalizado.
-- **Funciona sem sinal.** Tudo isso funciona offline. O app sincroniza automaticamente assim que
-  encontra conexão de novo — nada se perde por falta de sinal no local.
+- **Funciona sem sinal.** Tudo isso funciona offline. Sincronize com um toque assim que encontrar
+  conexão de novo — nada se perde por falta de sinal no local.
 
 ## No escritório — o console
 

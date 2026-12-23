@@ -7,7 +7,7 @@ faq:
   - question: "¿Podemos usar nuestros propios checklists de cumplimiento y calidad del agua?"
     answer: "Sí — crea tus plantillas de checklist según tu propia norma regulatoria una vez, y reúsalas en cada planta, estación o tramo de la red."
   - question: "¿Funciona sin conexión en una estación de bombeo remota?"
-    answer: "Sí. La app móvil funciona completamente sin conexión — checklists, incidencias y minutas se sincronizan en cuanto vuelve a haber señal."
+    answer: "Sí. La app móvil funciona completamente sin conexión — checklists, incidencias y minutas se sincronizan con un toque en cuanto vuelve la señal."
   - question: "¿Un contratista de mantenimiento y nuestro propio equipo de operaciones pueden colaborar en la misma red?"
     answer: "Sí. Más de una organización puede colaborar en el mismo proyecto, cada una viendo solo lo que le corresponde — con roles que controlan exactamente qué puede hacer cada quién."
   - question: "¿Cuánto cuesta?"

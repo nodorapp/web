@@ -7,7 +7,7 @@ faq:
   - question: "Podemos usar nossos próprios checklists de conformidade e qualidade da água?"
     answer: "Sim — crie seus modelos de checklist de acordo com sua própria norma regulatória uma vez, e reutilize em cada estação, planta ou trecho da rede."
   - question: "Funciona offline numa estação de bombeamento remota?"
-    answer: "Sim. O app funciona totalmente offline — checklists, ocorrências e atas sincronizam assim que a conexão volta."
+    answer: "Sim. O app funciona totalmente offline — checklists, ocorrências e atas sincronizam com um toque assim que a conexão volta."
   - question: "Uma empreiteira de manutenção e nossa própria equipe de operação podem colaborar na mesma rede?"
     answer: "Sim. Mais de uma organização pode colaborar no mesmo projeto, cada uma vendo só o que lhe cabe — com papéis que controlam exatamente o que cada uma pode fazer."
   - question: "Quanto custa?"

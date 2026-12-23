@@ -7,7 +7,7 @@ faq:
   - question: "¿Podemos usar nuestro propio checklist de inspección por tramo?"
     answer: "Sí — crea una plantilla de checklist según tu propia norma una vez, y reúsala en cada proyecto, tramo o ronda de inspección."
   - question: "¿Funciona en un tramo remoto sin señal?"
-    answer: "Sí. La app móvil funciona completamente sin conexión — checklists, hallazgos y minutas se sincronizan en cuanto vuelve a haber señal."
+    answer: "Sí. La app móvil funciona completamente sin conexión — checklists, hallazgos y minutas se sincronizan con un toque en cuanto vuelve la señal."
   - question: "¿El contratista y el equipo de supervisión pueden usarla en el mismo proyecto?"
     answer: "Sí. Más de una organización — contratista, supervisión, el equipo del propietario — puede colaborar en el mismo proyecto, cada una viendo solo lo que le corresponde."
   - question: "¿Cuánto cuesta?"

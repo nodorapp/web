@@ -7,7 +7,7 @@ faq:
   - question: "Podemos usar nossos próprios checklists de comissionamento e segurança?"
     answer: "Sim — crie seus modelos de checklist de acordo com sua própria norma uma vez, e reutilize em cada site e projeto da sua organização."
   - question: "Funciona offline numa subestação ou parque eólico remoto?"
-    answer: "Sim. O app funciona totalmente offline — checklists, ocorrências e atas sincronizam assim que a conexão volta."
+    answer: "Sim. O app funciona totalmente offline — checklists, ocorrências e atas sincronizam com um toque assim que a conexão volta."
   - question: "Uma empreiteira EPC e nossa própria equipe de operação podem colaborar no mesmo site?"
     answer: "Sim. Mais de uma organização pode colaborar no mesmo projeto, cada uma vendo só o que lhe cabe — com papéis que controlam exatamente o que cada uma pode fazer."
   - question: "Quanto custa?"

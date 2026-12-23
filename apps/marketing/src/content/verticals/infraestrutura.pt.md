@@ -7,7 +7,7 @@ faq:
   - question: "Podemos usar nossos próprios checklists de inspeção por marco?"
     answer: "Sim — crie seus modelos de checklist de acordo com sua própria norma uma vez, e reutilize em cada projeto e marco."
   - question: "Funciona offline num trecho remoto do projeto?"
-    answer: "Sim. O app funciona totalmente offline — checklists, ocorrências e atas sincronizam assim que a conexão volta."
+    answer: "Sim. O app funciona totalmente offline — checklists, ocorrências e atas sincronizam com um toque assim que a conexão volta."
   - question: "O dono, a empreiteira e um fiscalizador independente podem usar no mesmo projeto?"
     answer: "Sim. Mais de uma organização pode colaborar no mesmo projeto, cada uma vendo só o que lhe cabe — com papéis que controlam exatamente o que cada uma pode fazer."
   - question: "Quanto custa?"

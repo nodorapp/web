@@ -7,7 +7,7 @@ faq:
   - question: "Podemos usar nossos próprios checklists de segurança e conformidade?"
     answer: "Sim — crie seus modelos de checklist de acordo com sua própria norma uma vez, e reutilize em cada site e projeto da sua organização."
   - question: "Funciona sem sinal num site remoto ou subterrâneo?"
-    answer: "Sim. O app funciona totalmente offline — checklists, observações e atas sincronizam assim que a conexão volta."
+    answer: "Sim. O app funciona totalmente offline — checklists, observações e atas sincronizam com um toque assim que a conexão volta."
   - question: "Uma equipe terceirizada e a nossa própria podem colaborar no mesmo site?"
     answer: "Sim. Mais de uma organização pode colaborar no mesmo projeto, cada uma vendo só o que lhe cabe — com papéis que controlam exatamente o que cada uma pode fazer."
   - question: "Quanto custa?"

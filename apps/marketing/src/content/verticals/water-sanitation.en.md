@@ -7,7 +7,7 @@ faq:
   - question: "Can we use our own compliance and water-quality checklists?"
     answer: "Yes — build checklist templates against your own regulatory standard once, and reuse them across every plant, station, or network segment."
   - question: "Does it work offline at a remote pump station?"
-    answer: "Yes. The mobile app works fully offline — checklists, field issues, and minutes sync automatically the next time it has a connection."
+    answer: "Yes. The mobile app works fully offline — checklists, field issues, and minutes sync with a tap once you're back online."
   - question: "Can a maintenance contractor and our own operations team collaborate on the same network?"
     answer: "Yes. More than one organization can collaborate on the same project, each scoped to what they're supposed to see — with roles controlling exactly what they can do."
   - question: "What does it cost?"
