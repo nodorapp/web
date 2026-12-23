@@ -1,3 +1,4 @@
+import { colors } from "@nodora/ui/tokens";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useTranslation } from "react-i18next";
@@ -24,8 +25,8 @@ function pinIcon(color: string) {
   });
 }
 
-const activeIcon = pinIcon("#2a5fd9");
-const finishedIcon = pinIcon("#2e9e63");
+const activeIcon = pinIcon(colors.light.primary);
+const finishedIcon = pinIcon(colors.light.success);
 
 // OpenStreetMap's own tile servers — free, no API key, no account. Their
 // usage policy (operations.osmfoundation.org/policies/tiles) asks that

@@ -1,3 +1,4 @@
+import { colors } from "@nodora/ui/tokens";
 import {
   CategoryScale,
   Chart as ChartJS,
@@ -15,10 +16,10 @@ import type { ProgressSnapshot } from "../../core/projects/progress-api";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
 
-// The same blue ProjectsMap uses for an active project's pin (ADR-0014:
-// Chart.js for the dashboard's progress charts) — one accent color for
-// "this project, in progress" across both visualizations.
-const LINE_COLOR = "#2a5fd9";
+// The same primary color ProjectsMap uses for an active project's pin
+// (ADR-0014: Chart.js for the dashboard's progress charts) — one accent
+// color for "this project, in progress" across both visualizations.
+const LINE_COLOR = colors.light.primary;
 
 export function ProjectProgressChart({ snapshots }: { snapshots: ProgressSnapshot[] }) {
   const { i18n } = useTranslation();

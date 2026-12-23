@@ -1,3 +1,4 @@
+import { colors } from "@nodora/ui/tokens";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ImageOff, Palette, Settings, Upload } from "lucide-react";
 import { useRef, useState } from "react";
@@ -29,11 +30,14 @@ import type { Route } from "./+types/org-settings";
 const allTimezones: string[] = Intl.supportedValuesOf("timeZone");
 const languageLabels: Record<SupportedLanguage, string> = { en: "EN", es: "ES", pt: "PT" };
 
-// The console's own --color-primary (packages/ui/src/tokens.css) and the
-// PDF export's own default accent (worker/src/worker/pdf/branding.py) —
-// what the native color picker shows before an org has picked anything,
-// since <input type="color"> needs a valid #rrggbb value, never "".
-const FALLBACK_ACCENT = "#2a5fd9";
+// The console's own --color-primary (packages/ui/src/tokens.css) — what
+// the native color picker shows before an org has picked anything, since
+// <input type="color"> needs a valid #rrggbb value, never "". The PDF
+// export's own default accent (worker/src/worker/pdf/branding.py) was
+// the same value as of ADR-0046/0047 (blue, then olive); that file lives
+// in a separate repo and wasn't updated here — worth checking it still
+// matches.
+const FALLBACK_ACCENT = colors.light.primary;
 const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
 export function meta(_: Route.MetaArgs) {
