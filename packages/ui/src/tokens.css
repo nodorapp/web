@@ -1,7 +1,7 @@
 /*
  * Shared design tokens (ADR-0038) — Nodora's real brand palette, not
  * placeholders anymore. These are the same brand colors mobile's
- * AppColors/AppTheme defines (siteBlue, hiVisAmber, fieldGreen, alertRed,
+ * AppColors/AppTheme defines (siteOlive, hiVisAmber, fieldGreen, alertRed,
  * iOS-grey neutrals, plus mobile's "night" variants for dark mode) so a
  * console user and a mobile user recognize the same product — expressed
  * here as web-native tokens rather than copying mobile's screens.
@@ -29,8 +29,8 @@
   --color-muted: #6b6b72;
   --color-border: #e3e4e8;
 
-  --color-primary: #2a5fd9;
-  --color-primary-hover: #1e46a8;
+  --color-primary: #5b6b3c;
+  --color-primary-hover: #44512c;
   --color-primary-fg: #ffffff;
 
   --color-accent: #f2a33c;
@@ -61,8 +61,8 @@
   --color-muted: #9a9aa1;
   --color-border: #38383a;
 
-  --color-primary: #5c8dff;
-  --color-primary-hover: #8fb0ff;
+  --color-primary: #7c8f4e;
+  --color-primary-hover: #9db06c;
   --color-primary-fg: #ffffff;
 
   --color-accent: #ffb454;

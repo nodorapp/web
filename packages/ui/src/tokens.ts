@@ -12,8 +12,8 @@ export const colors = {
     muted: "#6b6b72",
     border: "#e3e4e8",
 
-    primary: "#2a5fd9",
-    primaryHover: "#1e46a8",
+    primary: "#5b6b3c",
+    primaryHover: "#44512c",
     primaryFg: "#ffffff",
 
     accent: "#f2a33c",
@@ -34,8 +34,8 @@ export const colors = {
     muted: "#9a9aa1",
     border: "#38383a",
 
-    primary: "#5c8dff",
-    primaryHover: "#8fb0ff",
+    primary: "#7c8f4e",
+    primaryHover: "#9db06c",
     primaryFg: "#ffffff",
 
     accent: "#ffb454",
