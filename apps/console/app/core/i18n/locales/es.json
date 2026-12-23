@@ -78,7 +78,12 @@
       "surfaceArea": "Superficie",
       "location": "Ubicación"
     },
-    "viewProject": "Ver proyecto"
+    "viewProject": "Ver proyecto",
+    "deletedProjects": "Proyectos eliminados",
+    "deletedProjectsHint": "Se pueden recuperar durante 30 días después de eliminarlos.",
+    "deletedOn": "Eliminado {{time}}",
+    "restoreProject": "Restaurar",
+    "restoredSuccessfully": "Proyecto restaurado."
   },
   "tickets": {
     "title": "Tickets de soporte",

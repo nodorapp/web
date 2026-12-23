@@ -27,6 +27,9 @@ export interface ProjectSummary {
   finishedAt: string | null;
   categoryId: string | null;
   isFinished: boolean;
+  // Set only by listDeletedProjects' response — every other read filters
+  // deleted projects out server-side, so it's always null there.
+  deletedAt: string | null;
 }
 
 interface AddressResponse {
@@ -52,6 +55,7 @@ interface ProjectResponse {
   finished_at?: string;
   category_id?: string;
   is_finished: boolean;
+  deleted_at?: string;
 }
 
 function toProject(data: ProjectResponse): ProjectSummary {
@@ -79,6 +83,7 @@ function toProject(data: ProjectResponse): ProjectSummary {
     finishedAt: data.finished_at ?? null,
     categoryId: data.category_id ?? null,
     isFinished: data.is_finished,
+    deletedAt: data.deleted_at ?? null,
   };
 }
 
@@ -144,4 +149,23 @@ export async function updateProject(
 
 export async function deleteProject(projectId: string): Promise<void> {
   await apiFetch<void>(`/projects/${projectId}`, { method: "DELETE" });
+}
+
+/**
+ * Lists organizationId's soft-deleted projects still inside the 30-day
+ * restore window (older deletions aren't returned at all — the server
+ * excludes them, not this client).
+ */
+export async function listDeletedProjects(organizationId: string): Promise<ProjectSummary[]> {
+  const data = await apiFetch<ProjectResponse[]>(`/organizations/${organizationId}/projects/deleted`);
+  return data.map(toProject);
+}
+
+/**
+ * Undoes deleteProject. The server enforces the plan gate (Pro/Business
+ * only, 402) and the 30-day window (410) — this call surfaces whatever
+ * it says rather than checking either proactively.
+ */
+export async function restoreProject(projectId: string): Promise<ProjectSummary> {
+  return toProject(await apiFetch<ProjectResponse>(`/projects/${projectId}/restore`, { method: "POST" }));
 }

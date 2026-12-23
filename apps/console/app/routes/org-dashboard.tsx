@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Building2, CheckCircle2, MapPin, Plus, TrendingUp } from "lucide-react";
+import { Building2, CheckCircle2, MapPin, Plus, RotateCcw, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -10,9 +10,11 @@ import { StatCard } from "../components/ui/StatCard";
 import { useToast } from "../components/ui/Toast";
 import { AssetTypeProject, isAtLimit } from "../core/billing/billing-api";
 import { entitlementsQuery } from "../core/billing/queries";
+import { formatRelativeTime } from "../core/datetime/format";
+import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
-import { createProject } from "../core/projects/projects-api";
-import { projectCategoriesQuery, projectsQuery } from "../core/projects/queries";
+import { createProject, restoreProject } from "../core/projects/projects-api";
+import { deletedProjectsQuery, projectCategoriesQuery, projectsQuery } from "../core/projects/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/org-dashboard";
 
@@ -38,16 +40,19 @@ function formatArea(area: number | null): string {
 // every project with a confirmed location, and the full projects table,
 // replacing what used to be a bare link list.
 export default function OrgDashboard({ params, loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const timezone = useTimezone();
   const orgId = params.orgId;
   const { data: projects } = useQuery({ ...projectsQuery(orgId), initialData: loaderData });
   const { data: categories } = useQuery(projectCategoriesQuery());
   const { data: entitlements } = useQuery(entitlementsQuery(orgId));
+  const { data: deletedProjects } = useQuery(deletedProjectsQuery(orgId));
   const atProjectLimit = isAtLimit(entitlements, AssetTypeProject);
   const [isCreating, setIsCreating] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [restoringId, setRestoringId] = useState<string | null>(null);
   const toast = useToast();
 
   const total = projects.length;
@@ -69,6 +74,27 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
       toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
     } finally {
       setIsCreating(false);
+    }
+  }
+
+  async function handleRestore(projectId: string) {
+    setRestoringId(projectId);
+    try {
+      await restoreProject(projectId);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: projectsQuery(orgId).queryKey }),
+        queryClient.invalidateQueries({ queryKey: deletedProjectsQuery(orgId).queryKey }),
+        queryClient.invalidateQueries({ queryKey: entitlementsQuery(orgId).queryKey }),
+      ]);
+      toast.success(t("dashboard.restoredSuccessfully"));
+    } catch (err: unknown) {
+      // Reactive-only for v1: the server is the only place that knows
+      // whether the plan includes project_restore (402) or the 30-day
+      // window has lapsed (410) — same pattern every other plan-gated
+      // action here uses, rather than this page trying to predict it.
+      toast.error(isAppFailure(err) ? describeFailure(err) : t("common.somethingWentWrong"));
+    } finally {
+      setRestoringId(null);
     }
   }
 
@@ -204,6 +230,42 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
           </div>
         </div>
       </div>
+
+      {/* Visible to every plan, not just Pro/Business — seeing "2 deleted
+          projects, restore is a Pro feature" is itself part of what sells
+          the upgrade, so this section isn't hidden from Free. */}
+      {deletedProjects !== undefined && deletedProjects.length > 0 && (
+        <div className="mt-6">
+          <h2 className="text-lg font-semibold text-fg">{t("dashboard.deletedProjects")}</h2>
+          <p className="mt-0.5 text-sm text-muted">{t("dashboard.deletedProjectsHint")}</p>
+          <div className="mt-3 rounded-xl border border-border bg-surface shadow-sm">
+            <ul className="divide-y divide-border">
+              {deletedProjects.map((project) => (
+                <li key={project.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div>
+                    <p className="font-medium text-fg">{project.name}</p>
+                    <p className="text-sm text-muted">
+                      {project.deletedAt !== null &&
+                        t("dashboard.deletedOn", {
+                          time: formatRelativeTime(project.deletedAt, timezone, i18n.language),
+                        })}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={restoringId === project.id}
+                    onClick={() => void handleRestore(project.id)}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={2} />
+                    {t("dashboard.restoreProject")}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

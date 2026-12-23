@@ -5,12 +5,18 @@ import { listProjectCategories } from "./categories-api";
 import { listDocuments } from "./documents-api";
 import { listProjectMembers } from "./members-api";
 import { listProgressSnapshots } from "./progress-api";
-import { getProject, listProjects } from "./projects-api";
+import { getProject, listDeletedProjects, listProjects } from "./projects-api";
 
 export const projectsQuery = (organizationId: string) =>
   queryOptions({
     queryKey: ["organizations", organizationId, "projects"] as const,
     queryFn: () => listProjects(organizationId),
+  });
+
+export const deletedProjectsQuery = (organizationId: string) =>
+  queryOptions({
+    queryKey: ["organizations", organizationId, "projects", "deleted"] as const,
+    queryFn: () => listDeletedProjects(organizationId),
   });
 
 export const projectQuery = (projectId: string) =>

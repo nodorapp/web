@@ -78,7 +78,12 @@
       "surfaceArea": "Surface area",
       "location": "Location"
     },
-    "viewProject": "View project"
+    "viewProject": "View project",
+    "deletedProjects": "Deleted projects",
+    "deletedProjectsHint": "Recoverable for 30 days after deletion.",
+    "deletedOn": "Deleted {{time}}",
+    "restoreProject": "Restore",
+    "restoredSuccessfully": "Project restored."
   },
   "tickets": {
     "title": "Support tickets",
