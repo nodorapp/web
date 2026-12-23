@@ -21,6 +21,7 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "edit": "Edit",
+    "upgradePlan": "Upgrade your plan",
     "yes": "Yes",
     "no": "No",
     "phone": "Phone"
@@ -60,6 +61,7 @@
     "subtitle": "An overview of every project in this organization.",
     "newProject": "New project",
     "projectName": "Project name",
+    "projectLimitReached": "You've reached your plan's project limit.",
     "totalProjects": "Total projects",
     "active": "Active",
     "finished": "Finished",
@@ -155,6 +157,7 @@
   "members": {
     "title": "Members",
     "inviteSomeone": "Invite someone",
+    "userLimitReached": "You've reached your plan's user limit.",
     "invite": "Invite",
     "pendingInvites": "Pending invites",
     "description": "Manage who has access to this organization.",
@@ -324,6 +327,7 @@
     "observationNumber": "Observation #{{number}}",
     "photos": "Photos",
     "addPhoto": "Add photo",
+    "photoLimitReached": "You've reached your plan's photo or storage limit.",
     "uploading": "Uploading…",
     "manageClassifications": "Manage classifications",
     "createdBy": "By {{creator}} · {{date}}",

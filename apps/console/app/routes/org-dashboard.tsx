@@ -8,6 +8,8 @@ import { Button } from "../components/ui/Button";
 import { ProjectsMap } from "../components/projects/ProjectsMap";
 import { StatCard } from "../components/ui/StatCard";
 import { useToast } from "../components/ui/Toast";
+import { AssetTypeProject, isAtLimit } from "../core/billing/billing-api";
+import { entitlementsQuery } from "../core/billing/queries";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { createProject } from "../core/projects/projects-api";
 import { projectCategoriesQuery, projectsQuery } from "../core/projects/queries";
@@ -40,6 +42,8 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
   const orgId = params.orgId;
   const { data: projects } = useQuery({ ...projectsQuery(orgId), initialData: loaderData });
   const { data: categories } = useQuery(projectCategoriesQuery());
+  const { data: entitlements } = useQuery(entitlementsQuery(orgId));
+  const atProjectLimit = isAtLimit(entitlements, AssetTypeProject);
   const [isCreating, setIsCreating] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [name, setName] = useState("");
@@ -99,42 +103,49 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
           <h2 className="text-lg font-semibold text-fg">{t("dashboard.projects")}</h2>
 
           {isFormOpen && (
-            <form
-              onSubmit={(e) => void handleCreate(e)}
-              className="mt-3 flex items-end gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
-            >
-              <label className="flex-1 text-sm">
-                <span className="font-medium text-fg">{t("dashboard.projectName")}</span>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  autoFocus
-                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </label>
-              <label className="text-sm">
-                <span className="font-medium text-fg">{t("projectDetail.category")}</span>
-                <select
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                >
-                  <option value="">{t("projectDetail.noCategory")}</option>
-                  {categories?.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Button type="submit" disabled={isCreating}>
-                {t("common.create")}
-              </Button>
-              <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
-                {t("common.cancel")}
-              </Button>
-            </form>
+            <div className="mt-3 rounded-xl border border-border bg-surface p-4 shadow-sm">
+              {atProjectLimit && (
+                <p className="mb-3 rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
+                  {t("dashboard.projectLimitReached")}{" "}
+                  <Link to={`/orgs/${orgId}/billing`} className="underline">
+                    {t("common.upgradePlan")}
+                  </Link>
+                </p>
+              )}
+              <form onSubmit={(e) => void handleCreate(e)} className="flex items-end gap-3">
+                <label className="flex-1 text-sm">
+                  <span className="font-medium text-fg">{t("dashboard.projectName")}</span>
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    autoFocus
+                    className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
+                </label>
+                <label className="text-sm">
+                  <span className="font-medium text-fg">{t("projectDetail.category")}</span>
+                  <select
+                    value={categoryId}
+                    onChange={(e) => setCategoryId(e.target.value)}
+                    className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="">{t("projectDetail.noCategory")}</option>
+                    {categories?.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Button type="submit" disabled={isCreating || atProjectLimit}>
+                  {t("common.create")}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
+                  {t("common.cancel")}
+                </Button>
+              </form>
+            </div>
           )}
 
           <div className="mt-3 max-h-[24rem] overflow-y-auto rounded-xl border border-border bg-surface shadow-sm">

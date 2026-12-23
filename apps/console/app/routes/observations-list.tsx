@@ -341,6 +341,7 @@ export default function ObservationsList({ params, loaderData }: Route.Component
                 <ObservationRow
                   key={observation.id}
                   observation={observation}
+                  orgId={orgId}
                   projectId={projectId}
                   classifications={classifications}
                   creatorName={creatorNames.get(observation.createdBy) ?? observation.createdBy}

@@ -2,9 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Calendar, Globe, MapPin, Pencil, Smartphone, Upload, User } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { ListRowCard } from "../ui/ListRowCard";
+import { AssetTypePhotoReport, AssetTypeStorageGB, isAtLimit } from "../../core/billing/billing-api";
+import { entitlementsQuery } from "../../core/billing/queries";
 import { formatDateTime } from "../../core/datetime/format";
 import { useTimezone } from "../../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../../core/http/app-failure";
@@ -24,6 +27,7 @@ import { ObservationPhoto } from "./ObservationPhoto";
  */
 export function ObservationRow({
   observation,
+  orgId,
   projectId,
   classifications,
   creatorName,
@@ -31,6 +35,7 @@ export function ObservationRow({
   onToggleSelect,
 }: {
   observation: Observation;
+  orgId: string;
   projectId: string;
   classifications: ObservationClassification[];
   creatorName: string;
@@ -41,6 +46,8 @@ export function ObservationRow({
   const timezone = useTimezone();
   const [isEditing, setIsEditing] = useState(false);
   const { data: media } = useQuery(observationMediaQuery(observation.id));
+  const { data: entitlements } = useQuery(entitlementsQuery(orgId));
+  const atPhotoLimit = isAtLimit(entitlements, AssetTypePhotoReport) || isAtLimit(entitlements, AssetTypeStorageGB);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [comment, setComment] = useState(observation.comment);
@@ -181,7 +188,7 @@ export function ObservationRow({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
+                disabled={isUploading || atPhotoLimit}
                 className="flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-xs text-muted transition-colors hover:border-primary/40 hover:text-fg disabled:opacity-50"
               >
                 <Upload className="h-5 w-5" strokeWidth={2} />
@@ -195,6 +202,14 @@ export function ObservationRow({
                 className="hidden"
               />
             </div>
+            {atPhotoLimit && (
+              <p className="mt-2 rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
+                {t("observations.photoLimitReached")}{" "}
+                <Link to={`/orgs/${orgId}/billing`} className="underline">
+                  {t("common.upgradePlan")}
+                </Link>
+              </p>
+            )}
           </div>
 
           <form onSubmit={(e) => void handleSave(e)} className="mt-4 max-w-sm space-y-3">

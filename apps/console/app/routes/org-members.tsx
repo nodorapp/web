@@ -8,6 +8,8 @@ import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
+import { AssetTypeUser, isAtLimit } from "../core/billing/billing-api";
+import { entitlementsQuery } from "../core/billing/queries";
 import { formatDateTime, formatRelativeTime } from "../core/datetime/format";
 import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -81,6 +83,8 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
     initialData: loaderData.roles,
     enabled: canInvite,
   });
+  const { data: entitlements } = useQuery({ ...entitlementsQuery(orgId), enabled: canInvite });
+  const atUserLimit = isAtLimit(entitlements, AssetTypeUser);
   const roleNameById = new Map(roles.map((role) => [role.id, role.name]));
 
   const toast = useToast();
@@ -222,6 +226,14 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
             <UserPlus className="h-4 w-4" strokeWidth={2} />
             {t("members.inviteSomeone")}
           </h2>
+          {atUserLimit && (
+            <p className="mt-3 rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
+              {t("members.userLimitReached")}{" "}
+              <Link to={`/orgs/${orgId}/billing`} className="underline">
+                {t("common.upgradePlan")}
+              </Link>
+            </p>
+          )}
           <form onSubmit={(e) => void handleInvite(e)} className="mt-3 flex items-end gap-2">
             <label className="flex-1 text-sm">
               <span className="text-muted">{t("common.email")}</span>
@@ -247,7 +259,7 @@ export default function OrgMembers({ params, loaderData }: Route.ComponentProps)
                 ))}
               </select>
             </label>
-            <Button type="submit" disabled={isInviting}>
+            <Button type="submit" disabled={isInviting || atUserLimit}>
               <Mail className="h-3.5 w-3.5" strokeWidth={2} />
               {t("members.invite")}
             </Button>

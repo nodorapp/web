@@ -106,6 +106,20 @@ export async function listEntitlements(organizationId: string): Promise<Entitlem
 }
 
 /**
+ * Whether organizationId is already at assetType's plan limit, for a
+ * create flow (new project, invite, photo upload) to disable itself
+ * before the backend's own 402 (api's billing.Service.CheckLimit) would
+ * otherwise be the only thing stopping it. Permissive (false) while
+ * entitlements hasn't loaded yet or has no entry for assetType, so a
+ * slow/failed fetch never blocks the action on its own — the backend
+ * check is still there as the real gate either way.
+ */
+export function isAtLimit(entitlements: Entitlement[] | undefined, assetType: string): boolean {
+  const entry = entitlements?.find((e) => e.assetType === assetType);
+  return entry !== undefined && !entry.allowed;
+}
+
+/**
  * Creates a single-use checkout link (ADR-0021) and returns this
  * backend's own redeem URL — the real Stripe Checkout Session is only
  * created when that URL is opened, not here. Requires `billing.manage`

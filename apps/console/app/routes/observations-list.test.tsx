@@ -35,6 +35,19 @@ const { getJob, getJobDownloadUrl } = vi.hoisted(() => ({
 }));
 vi.mock("../core/jobs/jobs-api", () => ({ getJob, getJobDownloadUrl }));
 
+const { listEntitlements } = vi.hoisted(() => ({
+  listEntitlements: vi.fn(),
+}));
+vi.mock("../core/billing/billing-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../core/billing/billing-api")>()),
+  listEntitlements,
+}));
+
+beforeEach(() => {
+  listEntitlements.mockReset();
+  listEntitlements.mockResolvedValue([]);
+});
+
 function job(overrides: Partial<Job> = {}): Job {
   return { id: "job-1", status: "completed", errorMessage: "", ...overrides };
 }
@@ -245,5 +258,33 @@ describe("observations-list route — create with a photo", () => {
     // failure look silent).
     expect(screen.queryByText("crack.jpg")).not.toBeInTheDocument();
     expect(createObservation).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("observations-list route — proactive plan-limit enforcement", () => {
+  it("disables the add-photo button and shows an upgrade link once the photo limit is reached", async () => {
+    listEntitlements.mockResolvedValue([
+      { assetType: "photo_report", limit: 50, used: 50, allowed: false },
+      { assetType: "storage_gb", limit: 1, used: 0.2, allowed: true },
+    ]);
+
+    renderObservationsList([observationFixture()]);
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+
+    const addPhotoButton = await screen.findByRole("button", { name: "Add photo" });
+    expect(addPhotoButton).toBeDisabled();
+    expect(screen.getByText(/photo or storage limit/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Upgrade your plan" })).toHaveAttribute("href", "/orgs/org-1/billing");
+  });
+
+  it("leaves the add-photo button enabled when under the plan's limits", async () => {
+    listEntitlements.mockResolvedValue([{ assetType: "photo_report", limit: 50, used: 3, allowed: true }]);
+
+    renderObservationsList([observationFixture()]);
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+
+    const addPhotoButton = await screen.findByRole("button", { name: "Add photo" });
+    expect(addPhotoButton).toBeEnabled();
+    expect(screen.queryByText(/photo or storage limit/)).not.toBeInTheDocument();
   });
 });
