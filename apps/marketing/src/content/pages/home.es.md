@@ -31,6 +31,9 @@ consola organizada por proyecto, no perdido en una carpeta compartida de fotos y
 - [Construcción](/es/construccion/) — checklists de calidad, hallazgos y minutas de obra.
 - [Minería](/es/mineria/) — checklists de seguridad, incidentes y minutas de turno.
 - [Caminos](/es/caminos/) — checklists de inspección por tramo, hallazgos de campo y minutas de avance.
+- [Energía](/es/energia/) — checklists de puesta en marcha, incidencias de campo y minutas de corte.
+- [Infraestructura](/es/infraestructura/) — checklists de inspección por hito y minutas de avance.
+- [Agua y saneamiento](/es/agua-saneamiento/) — checklists de cumplimiento y minutas de operación.
 
 ## Del campo a la oficina, el mismo día
 

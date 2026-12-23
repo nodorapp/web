@@ -30,6 +30,9 @@ project, not buried in a shared folder of photos and PDFs.
 - [Construction](/en/construction/) — QA/QC checklists, punch lists, and site minutes.
 - [Mining](/en/mining/) — safety checklists, incident observations, and shift minutes.
 - [Road projects](/en/roads/) — inspection checklists by segment, field issues, and progress minutes.
+- [Energy](/en/energy/) — commissioning checklists, field issues, and outage minutes.
+- [Infrastructure](/en/infrastructure/) — milestone inspection checklists and progress minutes.
+- [Water and sanitation](/en/water-sanitation/) — compliance checklists and operations minutes.
 
 ## From the field to the office, same day
 

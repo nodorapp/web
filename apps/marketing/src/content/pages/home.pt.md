@@ -31,6 +31,9 @@ projeto, em vez de perdido numa pasta compartilhada de fotos e PDFs.
 - [Construção](/pt/construcao/) — checklists de qualidade, apontamentos e atas de obra.
 - [Mineração](/pt/mineracao/) — checklists de segurança, incidentes e atas de turno.
 - [Rodovias](/pt/rodovias/) — checklists de inspeção por trecho, apontamentos de campo e atas de avanço.
+- [Energia](/pt/energia/) — checklists de comissionamento, ocorrências de campo e atas de desligamento.
+- [Infraestrutura](/pt/infraestrutura/) — checklists de inspeção por marco e atas de avanço.
+- [Água e saneamento](/pt/agua-saneamento/) — checklists de conformidade e atas de operação.
 
 ## Do campo para o escritório, no mesmo dia
 

@@ -119,6 +119,19 @@ aquí para una sola página.
       `ContentPage.astro` lo usa como única fuente tanto para la sección visible (nueva, antes
       no existía render de FAQ) como para `faqPageJsonLd()` — ya no hay dos copias del mismo
       contenido que puedan desincronizarse, el problema que la nota de la Fase 1 dejó señalado.
+- [x] Tres verticales más — energía, infraestructura, agua y saneamiento — de las 10
+      categorías reales de proyecto (`project_type` en la base de datos). **Elegidas, no
+      las 10:** se descartó "Other" (no es un target de marketing, sin audiencia ni keyword
+      propios) e "Installations" (demasiado vago, se solaparía con Industrial/Residential sin
+      contenido realmente distinto); de las 7 restantes, estas tres tienen un ángulo de dolor
+      claramente diferente de construcción/minería/caminos y entre sí (activos dispersos +
+      comisionamiento en energía; hitos de pago + múltiples partes interesadas en
+      infraestructura pública; cumplimiento regulatorio + red distribuida en agua/saneamiento)
+      — el resto (Industrial, Residential) se dejó fuera por ahora para no forzar contenido
+      delgado o casi-duplicado solo por completar la lista. Mismo patrón que la Fase 2: slug
+      localizado por idioma, `FAQPage` JSON-LD desde el mismo `faq` del frontmatter, enlazadas
+      desde las 3 home. 37 páginas en total ahora, 100/100/100/100 en Lighthouse y 0 problemas
+      de JSON-LD en las 9 páginas nuevas.
 
 ## Fase 3 — Verificación
 
