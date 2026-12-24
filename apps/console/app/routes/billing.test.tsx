@@ -54,6 +54,7 @@ function plan(overrides: Partial<Plan> = {}): Plan {
     usersLimit: 20,
     storageLimitGb: 50,
     photoLimit: null,
+    features: {},
     ...overrides,
   };
 }

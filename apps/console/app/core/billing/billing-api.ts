@@ -7,6 +7,11 @@ export const AssetTypeUser = "user";
 export const AssetTypeStorageGB = "storage_gb";
 export const AssetTypePhotoReport = "photo_report";
 
+// Mirrors billing.Plan.Features' known keys (api/internal/observations/
+// service.go's featurePhotoLocation, featureWhitelabelReports, etc.) —
+// just the ones this console checks for client-side today.
+export const FeaturePhotoLocation = "photo_location";
+
 export interface Plan {
   id: string;
   slug: string;
@@ -17,6 +22,10 @@ export interface Plan {
   usersLimit: number | null;
   storageLimitGb: number | null;
   photoLimit: number | null;
+  /** feature_key -> its raw plan_features.feature_value (e.g. `{
+   * photo_location: true }` for Pro/Business) — every value shipped so
+   * far is a plain boolean, so that's all planHasFeature expects. */
+  features: Record<string, unknown>;
 }
 
 interface PlanResponse {
@@ -29,6 +38,7 @@ interface PlanResponse {
   users_limit?: number;
   storage_limit_gb?: number;
   photo_limit?: number;
+  features?: Record<string, unknown>;
 }
 
 function toPlan(data: PlanResponse): Plan {
@@ -42,7 +52,19 @@ function toPlan(data: PlanResponse): Plan {
     usersLimit: data.users_limit ?? null,
     storageLimitGb: data.storage_limit_gb ?? null,
     photoLimit: data.photo_limit ?? null,
+    features: data.features ?? {},
   };
+}
+
+/** Whether plan has featureKey enabled — false while plans hasn't
+ * loaded yet, or for a plan with no such feature, so a slow/failed
+ * fetch never shows a paid feature as available on its own (the
+ * backend's own redaction/gating is the real enforcement either way,
+ * same posture as isAtLimit's "permissive on missing data" note — except
+ * here "permissive" would mean hiding a paid feature, not unlocking one,
+ * so the safe default runs the other way). */
+export function planHasFeature(plan: Plan | undefined, featureKey: string): boolean {
+  return plan?.features[featureKey] === true;
 }
 
 /** Public pricing — `GET /plans` needs no auth, but calling it through apiFetch is harmless. */

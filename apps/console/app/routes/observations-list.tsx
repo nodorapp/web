@@ -7,7 +7,10 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
 import { ObservationRow } from "../components/observations/ObservationRow";
+import { ObservationsMap } from "../components/observations/ObservationsMap";
 import { requireAuth } from "../core/auth/guards";
+import { FeaturePhotoLocation, planHasFeature } from "../core/billing/billing-api";
+import { plansQuery, subscriptionQuery } from "../core/billing/queries";
 import { formatDateTime } from "../core/datetime/format";
 import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -48,6 +51,10 @@ export default function ObservationsList({ params, loaderData }: Route.Component
     initialData: loaderData.classifications,
   });
   const { data: members } = useQuery({ ...orgMembersQuery(orgId), initialData: loaderData.members });
+  const { data: plans } = useQuery(plansQuery());
+  const { data: subscription } = useQuery(subscriptionQuery(orgId));
+  const currentPlan = plans?.find((p) => p.id === subscription?.planId);
+  const hasPhotoLocation = planHasFeature(currentPlan, FeaturePhotoLocation);
   const creatorNames = new Map(members.map((m) => [m.userId, m.name !== "" ? m.name : m.email]));
   const classificationLabels = new Map(classifications.map((c) => [c.id, c.label]));
 
@@ -225,142 +232,155 @@ export default function ObservationsList({ params, loaderData }: Route.Component
         </div>
       </div>
 
-      {isFormOpen && (
-        <form
-          onSubmit={(e) => void handleCreate(e)}
-          className="mt-4 max-w-lg space-y-4 rounded-xl border border-border bg-surface p-5 shadow-sm"
-        >
-          <label className="block text-sm">
-            <span className="font-medium text-fg">{t("observations.comment")}</span>
-            <textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              rows={2}
-              autoFocus
-              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="font-medium text-fg">{t("observations.classification")}</span>
-            <select
-              value={classificationId}
-              onChange={(e) => setClassificationId(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+      <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          {isFormOpen && (
+            <form
+              onSubmit={(e) => void handleCreate(e)}
+              className="max-w-lg space-y-4 rounded-xl border border-border bg-surface p-5 shadow-sm"
             >
-              <option value="">{t("observations.noClassification")}</option>
-              {classifications.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="text-sm">
-            <span className="font-medium text-fg">{t("observations.photos")}</span>
-            <p className="mt-0.5 text-xs text-muted">
-              {photos.length === 0 ? t("observations.kindFieldNote") : t("observations.kindPhotoReport")}
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {photos.map((file, index) => (
-                <span
-                  key={`${file.name}-${index}`}
-                  className="flex items-center gap-1 rounded-md border border-border bg-bg px-2 py-1 text-xs text-fg"
+              <label className="block text-sm">
+                <span className="font-medium text-fg">{t("observations.comment")}</span>
+                <textarea
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  rows={2}
+                  autoFocus
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="font-medium text-fg">{t("observations.classification")}</span>
+                <select
+                  value={classificationId}
+                  onChange={(e) => setClassificationId(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
-                  {file.name}
-                  <button type="button" onClick={() => removePhoto(index)} className="text-muted hover:text-danger">
-                    <X className="h-3 w-3" strokeWidth={2} />
+                  <option value="">{t("observations.noClassification")}</option>
+                  {classifications.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="text-sm">
+                <span className="font-medium text-fg">{t("observations.photos")}</span>
+                <p className="mt-0.5 text-xs text-muted">
+                  {photos.length === 0 ? t("observations.kindFieldNote") : t("observations.kindPhotoReport")}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {photos.map((file, index) => (
+                    <span
+                      key={`${file.name}-${index}`}
+                      className="flex items-center gap-1 rounded-md border border-border bg-bg px-2 py-1 text-xs text-fg"
+                    >
+                      {file.name}
+                      <button type="button" onClick={() => removePhoto(index)} className="text-muted hover:text-danger">
+                        <X className="h-3 w-3" strokeWidth={2} />
+                      </button>
+                    </span>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isCreating}
+                    className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-fg disabled:pointer-events-none disabled:opacity-50"
+                  >
+                    <Upload className="h-3.5 w-3.5" strokeWidth={2} />
+                    {t("observations.addPhoto")}
                   </button>
-                </span>
-              ))}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isCreating}
-                className="flex items-center gap-1.5 rounded-md border border-dashed border-border px-2.5 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-fg disabled:pointer-events-none disabled:opacity-50"
-              >
-                <Upload className="h-3.5 w-3.5" strokeWidth={2} />
-                {t("observations.addPhoto")}
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handlePickPhotos}
-                className="hidden"
-              />
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button type="submit" disabled={isCreating}>
-              {isCreating ? t("observations.uploading") : t("common.create")}
-            </Button>
-            <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
-              {t("common.cancel")}
-            </Button>
-          </div>
-        </form>
-      )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handlePickPhotos}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button type="submit" disabled={isCreating}>
+                  {isCreating ? t("observations.uploading") : t("common.create")}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>
+                  {t("common.cancel")}
+                </Button>
+              </div>
+            </form>
+          )}
 
-      {visible.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
-          {t("observations.noObservationsYet")}
-        </p>
-      ) : (
-        <>
-          <div className="mt-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-3 shadow-sm">
-            <div className="relative min-w-[12rem] flex-1">
-              <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                strokeWidth={2}
-              />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t("observations.search")}
-                className="w-full rounded-md border border-border bg-bg py-1.5 pl-8 pr-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              {selectedIds.size > 0 && (
-                <Badge variant="primary">{t("observations.selectedCount", { count: selectedIds.size })}</Badge>
-              )}
-              <Button
-                variant="ghost"
-                type="button"
-                onClick={() => setSelectedIds(new Set(filtered.map((o) => o.id)))}
-              >
-                {t("observations.selectAll")}
-              </Button>
-              <Button variant="ghost" type="button" onClick={() => setSelectedIds(new Set())}>
-                {t("observations.clearSelection")}
-              </Button>
-            </div>
-          </div>
-
-          {filtered.length === 0 ? (
+          {visible.length === 0 ? (
             <p className="mt-4 rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
-              {t("observations.noSearchResults")}
+              {t("observations.noObservationsYet")}
             </p>
           ) : (
-            <ul className="mt-4 max-w-2xl space-y-3">
-              {filtered.map((observation) => (
-                <ObservationRow
-                  key={observation.id}
-                  observation={observation}
-                  orgId={orgId}
-                  projectId={projectId}
-                  classifications={classifications}
-                  creatorName={creatorNames.get(observation.createdBy) ?? observation.createdBy}
-                  isSelected={selectedIds.has(observation.id)}
-                  onToggleSelect={() => toggleSelect(observation.id)}
-                />
-              ))}
-            </ul>
+            <>
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-3 shadow-sm">
+                <div className="relative min-w-[12rem] flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                    strokeWidth={2}
+                  />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={t("observations.search")}
+                    className="w-full rounded-md border border-border bg-bg py-1.5 pl-8 pr-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {selectedIds.size > 0 && (
+                    <Badge variant="primary">{t("observations.selectedCount", { count: selectedIds.size })}</Badge>
+                  )}
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setSelectedIds(new Set(filtered.map((o) => o.id)))}
+                  >
+                    {t("observations.selectAll")}
+                  </Button>
+                  <Button variant="ghost" type="button" onClick={() => setSelectedIds(new Set())}>
+                    {t("observations.clearSelection")}
+                  </Button>
+                </div>
+              </div>
+
+              {filtered.length === 0 ? (
+                <p className="mt-4 rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
+                  {t("observations.noSearchResults")}
+                </p>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {filtered.map((observation) => (
+                    <ObservationRow
+                      key={observation.id}
+                      observation={observation}
+                      orgId={orgId}
+                      projectId={projectId}
+                      classifications={classifications}
+                      creatorName={creatorNames.get(observation.createdBy) ?? observation.createdBy}
+                      isSelected={selectedIds.has(observation.id)}
+                      onToggleSelect={() => toggleSelect(observation.id)}
+                    />
+                  ))}
+                </ul>
+              )}
+            </>
           )}
-        </>
-      )}
+        </div>
+
+        {visible.length > 0 && (
+          <div>
+            <h2 className="text-sm font-medium text-fg">{t("observations.map")}</h2>
+            <div className="mt-2">
+              <ObservationsMap orgId={orgId} observations={visible} hasPhotoLocation={hasPhotoLocation} />
+            </div>
+          </div>
+        )}
+      </div>
     </>
   );
 }
