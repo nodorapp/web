@@ -13,7 +13,12 @@ import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { useJobPdfExport } from "../core/jobs/useJobPdfExport";
 import { uploadObservationPhoto } from "../core/observations/media-api";
-import { createObservation, exportObservationsPDF, type Observation } from "../core/observations/observations-api";
+import {
+  createObservation,
+  exportObservationsPDF,
+  ObservationKind,
+  type Observation,
+} from "../core/observations/observations-api";
 import { observationClassificationsQuery, observationMediaQuery, observationsQuery } from "../core/observations/queries";
 import { orgMembersQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
@@ -123,7 +128,7 @@ export default function ObservationsList({ params, loaderData }: Route.Component
     let observationId: string;
     try {
       const created = await createObservation(projectId, {
-        kind: "field_note",
+        kind: photos.length === 0 ? ObservationKind.FieldNote : ObservationKind.PhotoReport,
         comment,
         classificationId: classificationId !== "" ? classificationId : null,
       });
@@ -252,6 +257,9 @@ export default function ObservationsList({ params, loaderData }: Route.Component
           </label>
           <div className="text-sm">
             <span className="font-medium text-fg">{t("observations.photos")}</span>
+            <p className="mt-0.5 text-xs text-muted">
+              {photos.length === 0 ? t("observations.kindFieldNote") : t("observations.kindPhotoReport")}
+            </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {photos.map((file, index) => (
                 <span

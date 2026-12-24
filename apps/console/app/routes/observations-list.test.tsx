@@ -261,6 +261,62 @@ describe("observations-list route — create with a photo", () => {
   });
 });
 
+describe("observations-list route — kind (Field note / Photo report)", () => {
+  beforeEach(() => {
+    createObservation.mockReset();
+    uploadObservationPhoto.mockReset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("creates a field note when no photo is attached", async () => {
+    createObservation.mockResolvedValue({ id: "obs-1" });
+    renderObservationsList();
+
+    await userEvent.click(screen.getByRole("button", { name: /New observation/ }));
+    expect(screen.getByText("Field note")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    expect(createObservation).toHaveBeenCalledWith(
+      "project-1",
+      expect.objectContaining({ kind: "field_note" }),
+    );
+  });
+
+  it("creates a photo report once a photo is attached — never a choice the user makes directly", async () => {
+    createObservation.mockResolvedValue({ id: "obs-1" });
+    uploadObservationPhoto.mockResolvedValue({ id: "media-1", mimeType: "image/jpeg", sizeBytes: 10, status: "available" });
+    renderObservationsList();
+
+    await userEvent.click(screen.getByRole("button", { name: /New observation/ }));
+    const file = new File(["fake-bytes"], "crack.jpg", { type: "image/jpeg" });
+    const fileInput = document.querySelector('input[type="file"]');
+    if (fileInput === null) throw new Error("file input not found");
+    Object.defineProperty(fileInput, "files", { get: () => [file], configurable: true });
+    fireEvent.change(fileInput);
+
+    expect(screen.getByText("Photo report")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    expect(createObservation).toHaveBeenCalledWith(
+      "project-1",
+      expect.objectContaining({ kind: "photo_report" }),
+    );
+  });
+
+  it("shows the kind badge on an existing observation's card", () => {
+    renderObservationsList([
+      observationFixture({ id: "obs-1", kind: "field_note" }),
+      observationFixture({ id: "obs-2", sequenceNumber: 2, kind: "photo_report" }),
+    ]);
+
+    expect(screen.getByText("Field note")).toBeInTheDocument();
+    expect(screen.getByText("Photo report")).toBeInTheDocument();
+  });
+});
+
 describe("observations-list route — proactive plan-limit enforcement", () => {
   it("disables the add-photo button and shows an upgrade link once the photo limit is reached", async () => {
     listEntitlements.mockResolvedValue([

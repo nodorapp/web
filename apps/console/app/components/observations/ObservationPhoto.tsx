@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { ImageOff } from "lucide-react";
+import { ImageOff, MapPin } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { getMediaDownloadUrl } from "../../core/observations/media-api";
 
 /**
@@ -7,13 +8,30 @@ import { getMediaDownloadUrl } from "../../core/observations/media-api";
  * URL, never a public CDN domain), so there's no stable `src` to put on
  * an `<img>` directly — each thumbnail fetches its own short-lived
  * download URL.
+ *
+ * latitude/longitude are null whenever mobile didn't capture GPS at
+ * upload time, OR the org's plan lacks the photo_location feature (the
+ * API itself redacts them for a Free-plan org) — either way, null just
+ * means "don't show a pin", no separate entitlement check needed here.
  */
-export function ObservationPhoto({ mediaId, sizeClassName = "h-24 w-24" }: { mediaId: string; sizeClassName?: string }) {
+export function ObservationPhoto({
+  mediaId,
+  latitude = null,
+  longitude = null,
+  sizeClassName = "h-24 w-24",
+}: {
+  mediaId: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  sizeClassName?: string;
+}) {
+  const { t } = useTranslation();
   const { data: url, isError } = useQuery({
     queryKey: ["media", mediaId, "download-url"] as const,
     queryFn: () => getMediaDownloadUrl(mediaId),
     staleTime: 10 * 60 * 1000,
   });
+  const hasLocation = latitude !== null && longitude !== null;
 
   if (isError) {
     return (
@@ -24,11 +42,22 @@ export function ObservationPhoto({ mediaId, sizeClassName = "h-24 w-24" }: { med
   }
 
   return (
-    <a href={url} target="_blank" rel="noreferrer" className={`block shrink-0 ${sizeClassName}`}>
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className={`relative block shrink-0 ${sizeClassName}`}
+      title={hasLocation ? t("observations.coordinates", { lat: latitude.toFixed(5), lng: longitude.toFixed(5) }) : undefined}
+    >
       {url !== undefined ? (
         <img src={url} alt="" className={`rounded-lg border border-border object-cover ${sizeClassName}`} />
       ) : (
         <div className={`animate-pulse rounded-lg border border-border bg-bg ${sizeClassName}`} />
+      )}
+      {hasLocation && (
+        <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white">
+          <MapPin className="h-3 w-3" strokeWidth={2} />
+        </span>
       )}
     </a>
   );

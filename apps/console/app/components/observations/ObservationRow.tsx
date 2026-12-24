@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, Globe, MapPin, Pencil, Smartphone, Upload, User } from "lucide-react";
+import { Calendar, Camera, Globe, MapPin, NotebookPen, Pencil, Smartphone, Upload, User } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -12,7 +12,12 @@ import { formatDateTime } from "../../core/datetime/format";
 import { useTimezone } from "../../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../../core/http/app-failure";
 import { uploadObservationPhoto } from "../../core/observations/media-api";
-import { hideObservation, updateObservation, type Observation } from "../../core/observations/observations-api";
+import {
+  hideObservation,
+  ObservationKind,
+  updateObservation,
+  type Observation,
+} from "../../core/observations/observations-api";
 import { observationMediaQuery, observationsQuery } from "../../core/observations/queries";
 import type { ObservationClassification } from "../../core/observations/classifications-api";
 import { queryClient } from "../../core/query-client";
@@ -114,6 +119,16 @@ export function ObservationRow({
           <span className="text-base font-semibold text-fg">
             {t("observations.observationNumber", { number: observation.sequenceNumber })}
           </span>
+          <Badge variant="neutral">
+            {observation.kind === ObservationKind.PhotoReport ? (
+              <Camera className="h-3 w-3" strokeWidth={2} />
+            ) : (
+              <NotebookPen className="h-3 w-3" strokeWidth={2} />
+            )}
+            {observation.kind === ObservationKind.PhotoReport
+              ? t("observations.kindPhotoReport")
+              : t("observations.kindFieldNote")}
+          </Badge>
           {classificationLabel !== null && <Badge variant="primary">{classificationLabel}</Badge>}
           <Badge variant="neutral">{observation.status}</Badge>
           <Badge variant={observation.createdFrom === "mobile" ? "success" : "neutral"}>
@@ -173,7 +188,13 @@ export function ObservationRow({
       {availablePhotos.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {availablePhotos.map((asset) => (
-            <ObservationPhoto key={asset.id} mediaId={asset.id} sizeClassName="h-20 w-20" />
+            <ObservationPhoto
+              key={asset.id}
+              mediaId={asset.id}
+              latitude={asset.latitude}
+              longitude={asset.longitude}
+              sizeClassName="h-20 w-20"
+            />
           ))}
         </div>
       )}

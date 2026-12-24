@@ -325,6 +325,8 @@
     "noClassification": "Sem classificação",
     "fromWeb": "Web",
     "fromMobile": "Celular",
+    "kindFieldNote": "Nota de campo",
+    "kindPhotoReport": "Relatório fotográfico",
     "coordinates": "{{lat}}, {{lng}}",
     "noObservationsYet": "Ainda não há observações.",
     "noComment": "(sem comentário)",

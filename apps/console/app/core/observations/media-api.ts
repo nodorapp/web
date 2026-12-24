@@ -6,6 +6,12 @@ export interface MediaAsset {
   mimeType: string;
   sizeBytes: number;
   status: string;
+  /** Present only if mobile captured GPS at upload time AND the org's
+   * plan has the photo_location feature (Pro/Business) — the API itself
+   * redacts these for a Free-plan org, so there's no separate
+   * entitlement check to do here: absent just means "don't show it". */
+  latitude: number | null;
+  longitude: number | null;
 }
 
 interface MediaAssetResponse {
@@ -16,10 +22,22 @@ interface MediaAssetResponse {
   size_bytes: number;
   status: string;
   upload_url?: string;
+  // The API always sends this key (no `omitempty` on the Go side, unlike
+  // observations' own latitude/longitude) — `null`, not absent, is how a
+  // redacted or never-captured location actually arrives on the wire.
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 function toMediaAsset(data: MediaAssetResponse): MediaAsset {
-  return { id: data.id, mimeType: data.mime_type, sizeBytes: data.size_bytes, status: data.status };
+  return {
+    id: data.id,
+    mimeType: data.mime_type,
+    sizeBytes: data.size_bytes,
+    status: data.status,
+    latitude: data.latitude ?? null,
+    longitude: data.longitude ?? null,
+  };
 }
 
 export async function listObservationMedia(observationId: string): Promise<MediaAsset[]> {

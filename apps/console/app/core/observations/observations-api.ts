@@ -1,5 +1,16 @@
 import { apiFetch } from "../http/client";
 
+// Matches the API's observations.kind CHECK constraint (api/internal/
+// observations/domain.go). Never picked directly by a person: an
+// observation with at least one photo *is* a photo report, one with none
+// is a field note — the same "derive it from whether a photo was
+// attached" rule mobile's ObservationFormScreen uses, not a choice this
+// console asks for separately.
+export const ObservationKind = {
+  FieldNote: "field_note",
+  PhotoReport: "photo_report",
+} as const;
+
 export interface Observation {
   id: string;
   projectId: string;
