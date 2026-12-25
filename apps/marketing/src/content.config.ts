@@ -52,6 +52,28 @@ const seoSchema = z.object({
       closingCtaLabel: z.string(),
     })
     .optional(),
+  // Only meaningful for the "product" entry — ProductPage.astro's structured
+  // sections, bypassing the generic markdown-prose render every other
+  // `pages` entry still uses (same reasoning as `home` above). CTA hrefs
+  // aren't stored here for the same reason: the console URL is an env var,
+  // and the pricing link is locale-prefixed in-component.
+  product: z
+    .object({
+      heroHeadline: z.string(),
+      heroSubhead: z.string(),
+      fieldTitle: z.string(),
+      fieldItems: z.array(z.object({ title: z.string(), description: z.string() })),
+      officeTitle: z.string(),
+      officeItems: z.array(z.object({ title: z.string(), description: z.string() })),
+      syncNote: z.string(),
+      whoHeading: z.string(),
+      whoBody: z.string(),
+      whoTags: z.array(z.object({ label: z.string(), href: z.string() })),
+      closingHeadline: z.string(),
+      ctaPrimaryLabel: z.string(),
+      ctaSecondaryLabel: z.string(),
+    })
+    .optional(),
 });
 
 function seoCollection(base: string) {
