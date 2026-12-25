@@ -23,6 +23,9 @@ export interface Plan {
   // 00018_auto_sync_feature.sql: background sync for the mobile app,
   // Business-only.
   autoSync: boolean;
+  // 00021_photo_location_feature.sql: a photo's own GPS coordinates
+  // (captured by mobile at upload time), Pro+Business.
+  photoLocation: boolean;
 }
 
 export const plans: Plan[] = [
@@ -38,6 +41,7 @@ export const plans: Plan[] = [
     whitelabelReports: false,
     projectRestore: false,
     autoSync: false,
+    photoLocation: false,
   },
   {
     slug: "pro",
@@ -51,6 +55,7 @@ export const plans: Plan[] = [
     whitelabelReports: true,
     projectRestore: true,
     autoSync: false,
+    photoLocation: true,
   },
   {
     slug: "business",
@@ -64,9 +69,18 @@ export const plans: Plan[] = [
     whitelabelReports: true,
     projectRestore: true,
     autoSync: true,
+    photoLocation: true,
   },
 ];
 
+// "$" alone reads as USD to an English speaker but is genuinely ambiguous
+// elsewhere — it's also the symbol for the Mexican peso, Argentine peso,
+// Brazilian real (informally), and others, all worth very different
+// amounts. Prefixing "US$" (plus the explicit "prices are in USD" note
+// next to the cards) disambiguates without attempting an actual currency
+// conversion — Stripe always charges the USD amount in prices.ts
+// regardless of locale, so showing a converted figure here would risk
+// drifting from what checkout actually charges.
 export function formatUsd(cents: number): string {
-  return `$${(cents / 100).toFixed(0)}`;
+  return `US$${(cents / 100).toFixed(0)}`;
 }

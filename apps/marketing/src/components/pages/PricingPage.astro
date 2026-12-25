@@ -8,7 +8,7 @@ import { t } from "../../i18n/ui";
 import Layout from "../../layouts/Layout.astro";
 import { getLocalizedEntry } from "../../lib/content";
 import type { Locale } from "../../lib/entry-id";
-import { productJsonLd } from "../../lib/json-ld";
+import { faqPageJsonLd, productJsonLd } from "../../lib/json-ld";
 import { formatUsd, plans } from "../../lib/plans";
 import { getHreflangAlternates } from "../../lib/seo";
 
@@ -23,17 +23,25 @@ if (!entry) {
   throw new Error(`No "pricing" entry (or fallback) found for locale "${locale}"`);
 }
 
-const { title, metaDescription, canonical, hreflangGroup, ogImage } = entry.data;
+const { title, metaDescription, canonical, hreflangGroup, ogImage, faq } = entry.data;
 const alternates = await getHreflangAlternates("pages", hreflangGroup);
 const { Content } = await render(entry);
 
-const jsonLd = productJsonLd({
-  name: title,
-  description: metaDescription,
-  offers: plans
-    .filter((plan) => plan.monthlyPriceCents > 0)
-    .map((plan) => ({ name: plan.slug, priceUsd: plan.monthlyPriceCents / 100 })),
-});
+// The plans people came here to compare are the page's one job — they
+// render right under the title, with the FAQ (a secondary, pre-purchase
+// question) further down instead of ahead of them. Same `faq` frontmatter
+// ContentPage.astro's pages use, so the Q&A still gets a real FAQPage
+// schema here instead of being prose inside the markdown body.
+const jsonLd = [
+  productJsonLd({
+    name: title,
+    description: metaDescription,
+    offers: plans
+      .filter((plan) => plan.monthlyPriceCents > 0)
+      .map((plan) => ({ name: plan.slug, priceUsd: plan.monthlyPriceCents / 100 })),
+  }),
+  ...(faq && faq.length > 0 ? [faqPageJsonLd(faq)] : []),
+];
 
 const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/login";
 
@@ -59,7 +67,9 @@ const planLabel: Record<(typeof plans)[number]["slug"], string> = {
 			<Content />
 		</header>
 
-		<div class="mt-12 grid gap-6 sm:grid-cols-3">
+		<p class="mt-6 text-center text-xs text-muted">{t(locale, "pricing.currencyNote")}</p>
+
+		<div class="mt-6 grid gap-6 sm:grid-cols-3">
 			{plans.map((plan) => (
 				<div class={`flex flex-col rounded-lg border p-6 ${plan.slug === "pro" ? "border-primary" : "border-border"}`}>
 					{plan.slug === "pro" && (
@@ -98,6 +108,7 @@ const planLabel: Record<(typeof plans)[number]["slug"], string> = {
 						{plan.whitelabelReports && <li>✓ {t(locale, "pricing.feature.whitelabelReports")}</li>}
 						{plan.projectRestore && <li>✓ {t(locale, "pricing.feature.projectRestore")}</li>}
 						{plan.autoSync && <li>✓ {t(locale, "pricing.feature.autoSync")}</li>}
+						{plan.photoLocation && <li>✓ {t(locale, "pricing.feature.photoLocation")}</li>}
 					</ul>
 					<a
 						href={consoleUrl}
@@ -108,6 +119,20 @@ const planLabel: Record<(typeof plans)[number]["slug"], string> = {
 				</div>
 			))}
 		</div>
+
+		{faq && faq.length > 0 && (
+			<section class="mx-auto mt-16 max-w-2xl border-t border-border pt-12">
+				<h2 class="text-xl font-semibold text-fg">{t(locale, "faq.heading")}</h2>
+				<dl class="mt-6 divide-y divide-border">
+					{faq.map((item) => (
+						<div class="py-5 first:pt-0">
+							<dt class="font-medium text-fg">{item.question}</dt>
+							<dd class="mt-2 text-muted">{item.answer}</dd>
+						</div>
+					))}
+				</dl>
+			</section>
+		)}
 	</main>
 </Layout>
 
