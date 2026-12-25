@@ -12,20 +12,19 @@ faq:
     answer: "Sí. Más de una organización puede colaborar en el mismo proyecto, cada una viendo solo lo que le corresponde — con roles que controlan exactamente qué puede hacer cada quién."
   - question: "¿Cuánto cuesta?"
     answer: "Hay un plan gratuito para un proyecto y un equipo pequeño. Consulta la página de Precios para los límites y precios de Pro y Business."
+vertical:
+  icon: mining
+  heroHeadline: "Hecho para el traspaso remoto"
+  intro: "Un riesgo detectado durante un turno, un checklist de seguridad revisado antes de empezar, las conclusiones de un cambio de turno — en un sitio minero, ese registro tiene que sobrevivir el trayecto de escribirse lejos de una oficina a revisarse cerca de una. Nodora está hecho para ese traspaso."
+  capabilitiesHeading: "Para equipos de seguridad y operaciones en un sitio remoto"
+  capabilities:
+    - title: "Checklists de seguridad y cumplimiento, creados una vez"
+      description: "Arma una plantilla según tu propia norma y reúsala en cada sitio y proyecto de tu organización."
+    - title: "Incidentes y riesgos, con evidencia"
+      description: "Registra un hallazgo con foto, ubicación exacta y nivel de severidad — de informativo a crítico — en el momento en que se detecta."
+    - title: "Minutas de turno e inspección que sí sirven como respaldo"
+      description: "Registra temas y conclusiones, con cada participante firmando digitalmente — un registro real de quién acordó qué."
+    - title: "Un sitio, todas las organizaciones que lo trabajan"
+      description: "Tu propio equipo y cualquier cuadrilla contratista en el sitio, cada uno con su propia vista del mismo proyecto."
+  closingHeadline: "Haz que tu próximo cambio de turno cuente."
 ---
-
-Un riesgo detectado durante un turno, un checklist de seguridad revisado antes de empezar, las
-conclusiones de un cambio de turno — en un sitio minero, ese registro tiene que sobrevivir el
-trayecto de escribirse lejos de una oficina a revisarse cerca de una. Nodora está hecho para ese
-traspaso.
-
-## Para equipos de seguridad y operaciones en un sitio remoto
-
-- **Checklists de seguridad y cumplimiento, creados una vez.** Arma una plantilla según tu propia
-  norma y reúsala en cada sitio y proyecto de tu organización.
-- **Incidentes y riesgos, con evidencia.** Registra un hallazgo con foto, ubicación exacta y
-  nivel de severidad — de informativo a crítico — en el momento en que se detecta.
-- **Minutas de turno e inspección que sí sirven como respaldo.** Registra temas y conclusiones,
-  con cada participante firmando digitalmente — un registro real de quién acordó qué.
-- **Un sitio, todas las organizaciones que lo trabajan.** Tu propio equipo y cualquier cuadrilla
-  contratista en el sitio, cada uno con su propia vista del mismo proyecto.

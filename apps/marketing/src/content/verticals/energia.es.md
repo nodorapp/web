@@ -12,20 +12,19 @@ faq:
     answer: "Sí. Más de una organización puede colaborar en el mismo proyecto, cada una viendo solo lo que le corresponde — con roles que controlan exactamente qué puede hacer cada quién."
   - question: "¿Cuánto cuesta?"
     answer: "Hay un plan gratuito para un proyecto y un equipo pequeño. Consulta la página de Precios para los límites y precios de Pro y Business."
+vertical:
+  icon: energy
+  heroHeadline: "Hecho para activos dispersos"
+  intro: "Un checklist de puesta en marcha en una turbina, una falla marcada en una subestación, la causa raíz de un corte redactada después del hecho — en un sitio de energía, el activo que causa el problema casi nunca es donde se escribe el registro. Nodora mantiene ese registro ligado al activo y la ubicación exacta de donde salió."
+  capabilitiesHeading: "Para cuadrillas de puesta en marcha y mantenimiento en activos dispersos"
+  capabilities:
+    - title: "Checklists de puesta en marcha y seguridad, creados una vez"
+      description: "Arma una plantilla según tu propia norma y reúsala en cada sitio, unidad o activo de tu organización."
+    - title: "Incidencias de campo, con evidencia"
+      description: "Registra una falla eléctrica o mecánica con foto, ubicación exacta y nivel de severidad — en el momento en que se detecta."
+    - title: "Minutas de corte y mantenimiento que sí sirven como respaldo"
+      description: "Registra causa raíz y acciones correctivas, con cada participante firmando digitalmente."
+    - title: "Un sitio, todas las cuadrillas que lo trabajan"
+      description: "Contratista EPC, tu propio equipo de operaciones y la supervisión del dueño, cada uno con su propia vista del mismo proyecto."
+  closingHeadline: "Deja tu próximo corte en el registro."
 ---
-
-Un checklist de puesta en marcha en una turbina, una falla marcada en una subestación, la causa
-raíz de un corte redactada después del hecho — en un sitio de energía, el activo que causa el
-problema casi nunca es donde se escribe el registro. Nodora mantiene ese registro ligado al
-activo y la ubicación exacta de donde salió.
-
-## Para cuadrillas de puesta en marcha y mantenimiento en activos dispersos
-
-- **Checklists de puesta en marcha y seguridad, creados una vez.** Arma una plantilla según tu
-  propia norma y reúsala en cada sitio, unidad o activo de tu organización.
-- **Incidencias de campo, con evidencia.** Registra una falla eléctrica o mecánica con foto,
-  ubicación exacta y nivel de severidad — en el momento en que se detecta.
-- **Minutas de corte y mantenimiento que sí sirven como respaldo.** Registra causa raíz y
-  acciones correctivas, con cada participante firmando digitalmente.
-- **Un sitio, todas las cuadrillas que lo trabajan.** Contratista EPC, tu propio equipo de
-  operaciones y la supervisión del dueño, cada uno con su propia vista del mismo proyecto.

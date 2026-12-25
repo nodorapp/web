@@ -12,21 +12,19 @@ faq:
     answer: "Sí. Más de una organización — contratista general, subcontratistas, el equipo del propietario — puede colaborar en el mismo proyecto, cada una viendo solo lo que le corresponde."
   - question: "¿Cuánto cuesta?"
     answer: "Hay un plan gratuito para un proyecto y un equipo pequeño. Consulta la página de Precios para los límites y precios de Pro y Business."
+vertical:
+  icon: construction
+  heroHeadline: "Hecho para la obra"
+  intro: "Un hallazgo detectado en un recorrido de obra, un checklist de calidad llenado a mitad de una inspección, las conclusiones de una reunión de obra — en un proyecto de construcción, todo eso suele terminar repartido entre fotos, mensajes y la libreta de quien estaba más cerca. Nodora lo junta en un solo lugar."
+  capabilitiesHeading: "Para contratistas generales y subcontratistas en la misma obra"
+  capabilities:
+    - title: "Checklists de calidad y seguridad, creados una vez"
+      description: "Arma una plantilla de checklist según tu propia norma y reúsala en cada proyecto — sin rehacer la misma lista obra tras obra."
+    - title: "Hallazgos, con evidencia"
+      description: "Registra un defecto o un tema de seguridad con foto, ubicación exacta y nivel de severidad en el momento en que se detecta — no reconstruido de memoria ya en la oficina."
+    - title: "Minutas de obra que sí sirven como respaldo"
+      description: "Registra los temas y conclusiones de una reunión de avance o de seguridad, con cada participante firmando digitalmente."
+    - title: "Un proyecto, todas las partes involucradas"
+      description: "Contratista general, subcontratistas y el equipo de supervisión del propietario, cada uno con su propia vista del mismo proyecto."
+  closingHeadline: "Deja tu próximo recorrido en el registro."
 ---
-
-Un hallazgo detectado en un recorrido de obra, un checklist de calidad llenado a mitad de una
-inspección, las conclusiones de una reunión de obra — en un proyecto de construcción, todo eso
-suele terminar repartido entre fotos, mensajes y la libreta de quien estaba más cerca. Nodora lo
-junta en un solo lugar.
-
-## Para contratistas generales y subcontratistas en la misma obra
-
-- **Checklists de calidad y seguridad, creados una vez.** Arma una plantilla de checklist según
-  tu propia norma y reúsala en cada proyecto — sin rehacer la misma lista obra tras obra.
-- **Hallazgos, con evidencia.** Registra un defecto o un tema de seguridad con foto, ubicación
-  exacta y nivel de severidad en el momento en que se detecta — no reconstruido de memoria ya en
-  la oficina.
-- **Minutas de obra que sí sirven como respaldo.** Registra los temas y conclusiones de una
-  reunión de avance o de seguridad, con cada participante firmando digitalmente.
-- **Un proyecto, todas las partes involucradas.** Contratista general, subcontratistas y el
-  equipo de supervisión del propietario, cada uno con su propia vista del mismo proyecto.

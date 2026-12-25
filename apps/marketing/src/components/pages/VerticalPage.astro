@@ -1,0 +1,111 @@
+---
+// Dedicated to the six `verticals` entries — same reason HomePage.astro,
+// PricingPage.astro, and ProductPage.astro bypass ContentPage.astro: each
+// vertical's real content is one audience and four capabilities, which
+// reads better as an icon-headed capability list than a markdown H2
+// followed by a wall of bold-bulleted prose. The FAQ below still comes
+// from the shared `faq` field (every vertical uses structuredDataType:
+// FAQPage), same shape and same JSON-LD builder ContentPage.astro uses.
+import Layout from "../../layouts/Layout.astro";
+import { t } from "../../i18n/ui";
+import { getLocalizedEntry } from "../../lib/content";
+import type { Locale } from "../../lib/entry-id";
+import { faqPageJsonLd } from "../../lib/json-ld";
+import { getHreflangAlternates, type SeoCollectionName } from "../../lib/seo";
+
+interface Props {
+  slug: string;
+  locale: Locale;
+}
+
+const { slug, locale } = Astro.props;
+const collection: SeoCollectionName = "verticals";
+
+const entry = await getLocalizedEntry(collection, slug, locale);
+if (!entry || !entry.data.vertical) {
+  throw new Error(`No "${slug}" entry (with its "vertical" structured content) found for locale "${locale}"`);
+}
+
+const { title, metaDescription, canonical, hreflangGroup, ogImage, faq, vertical } = entry.data;
+const alternates = await getHreflangAlternates(collection, hreflangGroup);
+const jsonLd = faq && faq.length > 0 ? faqPageJsonLd(faq) : undefined;
+
+const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/login";
+const pricingHref = `/${locale}/pricing/`;
+
+// One hand-drawn, stroke-only icon per vertical — same visual language as
+// ProductPage.astro's field/office icons — keyed by the content-authored
+// `vertical.icon` rather than the locale-specific slug, so every
+// translation of a vertical gets the same mark.
+const icons: Record<string, string> = {
+  construction: '<path d="M6 16a6 6 0 0 1 12 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 16h16M12 7v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  roads: '<path d="M9 21 11 3h2l2 18" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7v2M12 11v2M12 15v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  energy: '<path d="M13 2 5 14h5l-1 8 8-12h-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  mining: '<path d="M3 18 8 8l3.5 5 2-2.5L20 18z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  infrastructure: '<path d="M3 17h18M6 17V9M18 17V9M3 9c3-4 15-4 18 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  water: '<path d="M12 3c-3 4-6 8.5-6 12a6 6 0 0 0 12 0c0-3.5-3-8-6-12z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+};
+const iconPath = icons[vertical.icon];
+---
+
+<Layout
+	title={title}
+	description={metaDescription}
+	locale={locale}
+	alternates={alternates}
+	canonical={canonical}
+	ogImage={ogImage}
+	jsonLd={jsonLd}
+>
+	<main>
+		<header class="mx-auto max-w-2xl px-6 pt-16 pb-4 text-center md:pt-20">
+			<span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={iconPath} />
+			</span>
+			<h1 class="mt-5 text-4xl font-bold tracking-tight text-fg md:text-5xl">{vertical.heroHeadline}</h1>
+			<p class="mt-5 text-lg leading-relaxed text-muted">{vertical.intro}</p>
+		</header>
+
+		<section class="px-6 py-12 md:py-16">
+			<div class="mx-auto max-w-3xl rounded-2xl border border-border p-6 sm:p-8">
+				<h2 class="text-lg font-semibold text-fg">{vertical.capabilitiesHeading}</h2>
+				<ul class="mt-5 divide-y divide-border border-t border-border">
+					{vertical.capabilities.map((item) => (
+						<li class="py-4">
+							<p class="font-medium text-fg">{item.title}</p>
+							<p class="mt-1.5 text-sm leading-relaxed text-muted">{item.description}</p>
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+
+		{faq && faq.length > 0 && (
+			<section class="mx-auto max-w-2xl border-t border-border px-6 pt-12 pb-16">
+				<h2 class="text-xl font-semibold text-fg">{t(locale, "faq.heading")}</h2>
+				<dl class="mt-6 divide-y divide-border">
+					{faq.map((item) => (
+						<div class="py-5 first:pt-0">
+							<dt class="font-medium text-fg">{item.question}</dt>
+							<dd class="mt-2 text-muted">{item.answer}</dd>
+						</div>
+					))}
+				</dl>
+			</section>
+		)}
+
+		<section class="bg-primary/5">
+			<div class="mx-auto flex max-w-5xl flex-col items-center gap-6 px-6 py-16 text-center sm:flex-row sm:justify-between sm:text-left">
+				<h2 class="max-w-[24ch] text-2xl font-semibold text-fg">{vertical.closingHeadline}</h2>
+				<div class="flex shrink-0 flex-wrap items-center justify-center gap-4">
+					<a class="rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-fg hover:bg-primary-hover" href={consoleUrl}>
+						{t(locale, "vertical.ctaPrimary")}
+					</a>
+					<a class="text-sm font-medium text-fg underline decoration-border underline-offset-4 hover:decoration-fg" href={pricingHref}>
+						{t(locale, "vertical.ctaSecondary")}
+					</a>
+				</div>
+			</div>
+		</section>
+	</main>
+</Layout>

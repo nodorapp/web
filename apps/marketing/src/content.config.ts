@@ -74,6 +74,21 @@ const seoSchema = z.object({
       ctaSecondaryLabel: z.string(),
     })
     .optional(),
+  // Only meaningful for `verticals` entries — VerticalPage.astro's
+  // structured capabilities section, bypassing the generic markdown-prose
+  // render (same reasoning as `home`/`product` above). The FAQ immediately
+  // below still comes from the shared `faq` field — one Q&A shape for
+  // every page type that has one.
+  vertical: z
+    .object({
+      icon: z.enum(["construction", "roads", "energy", "mining", "infrastructure", "water"]),
+      heroHeadline: z.string(),
+      intro: z.string(),
+      capabilitiesHeading: z.string(),
+      capabilities: z.array(z.object({ title: z.string(), description: z.string() })),
+      closingHeadline: z.string(),
+    })
+    .optional(),
 });
 
 function seoCollection(base: string) {
