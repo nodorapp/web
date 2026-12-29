@@ -12,6 +12,12 @@ export interface MediaAsset {
    * entitlement check to do here: absent just means "don't show it". */
   latitude: number | null;
   longitude: number | null;
+  /** The media_thumbnail_generate job (ADR-0044) that produces a small
+   * rendition of this photo — null until ConfirmObservationMediaUpload
+   * enqueues one (never set for a non-image mime type). Poll it the same
+   * way any other job is polled (GET /jobs/{id}, then /jobs/{id}/download)
+   * to get a thumbnail URL instead of the full-resolution original. */
+  thumbnailJobId: string | null;
 }
 
 interface MediaAssetResponse {
@@ -27,6 +33,7 @@ interface MediaAssetResponse {
   // redacted or never-captured location actually arrives on the wire.
   latitude?: number | null;
   longitude?: number | null;
+  thumbnail_job_id?: string | null;
 }
 
 function toMediaAsset(data: MediaAssetResponse): MediaAsset {
@@ -37,6 +44,7 @@ function toMediaAsset(data: MediaAssetResponse): MediaAsset {
     status: data.status,
     latitude: data.latitude ?? null,
     longitude: data.longitude ?? null,
+    thumbnailJobId: data.thumbnail_job_id ?? null,
   };
 }
 

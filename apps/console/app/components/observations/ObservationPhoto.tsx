@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { ImageOff, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { getJobDownloadUrl } from "../../core/jobs/jobs-api";
+import { jobQuery } from "../../core/jobs/queries";
 import { getMediaDownloadUrl } from "../../core/observations/media-api";
 
 /**
@@ -13,16 +15,26 @@ import { getMediaDownloadUrl } from "../../core/observations/media-api";
  * upload time, OR the org's plan lacks the photo_location feature (the
  * API itself redacts them for a Free-plan org) — either way, null just
  * means "don't show a pin", no separate entitlement check needed here.
+ *
+ * thumbnailJobId polls a media_thumbnail_generate job (ADR-0044) the
+ * same way a PDF export is polled elsewhere — once it completes, its
+ * small resized JPEG replaces the full-resolution original as the
+ * inline `<img>`'s src, which is what actually made a long observations
+ * list slow to load (every thumbnail was a multi-MB original). Null
+ * (never set, or the job hasn't finished yet) falls back to the
+ * original — correct but slower, not broken.
  */
 export function ObservationPhoto({
   mediaId,
   latitude = null,
   longitude = null,
+  thumbnailJobId = null,
   sizeClassName = "h-24 w-24",
 }: {
   mediaId: string;
   latitude?: number | null;
   longitude?: number | null;
+  thumbnailJobId?: string | null;
   sizeClassName?: string;
 }) {
   const { t } = useTranslation();
@@ -31,6 +43,17 @@ export function ObservationPhoto({
     queryFn: () => getMediaDownloadUrl(mediaId),
     staleTime: 10 * 60 * 1000,
   });
+  const { data: thumbnailJob } = useQuery({
+    ...jobQuery(thumbnailJobId ?? ""),
+    enabled: thumbnailJobId !== null,
+  });
+  const { data: thumbnailUrl } = useQuery({
+    queryKey: ["jobs", thumbnailJobId, "download-url"] as const,
+    queryFn: () => getJobDownloadUrl(thumbnailJobId!),
+    enabled: thumbnailJob?.status === "completed",
+    staleTime: 10 * 60 * 1000,
+  });
+  const imageUrl = thumbnailUrl ?? url;
   const hasLocation = latitude !== null && longitude !== null;
 
   if (isError) {
@@ -49,14 +72,13 @@ export function ObservationPhoto({
       className={`relative block shrink-0 ${sizeClassName}`}
       title={hasLocation ? t("observations.coordinates", { lat: latitude.toFixed(5), lng: longitude.toFixed(5) }) : undefined}
     >
-      {url !== undefined ? (
-        // These are full-resolution originals (no server-side thumbnail
-        // exists yet) — on a long observations list that's dozens of
-        // multi-MB fetches at once without `loading="lazy"`, since a
-        // plain `src` downloads as soon as it's in the DOM, on- or
-        // off-screen.
+      {imageUrl !== undefined ? (
+        // `loading="lazy"` still matters even with a thumbnail: a
+        // not-yet-generated or pre-existing (thumbnailJobId-less) photo
+        // falls back to the full-resolution original here, which on a
+        // long list is still a multi-MB fetch per image without it.
         <img
-          src={url}
+          src={imageUrl}
           alt=""
           loading="lazy"
           decoding="async"

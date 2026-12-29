@@ -193,6 +193,7 @@ export function ObservationRow({
               mediaId={asset.id}
               latitude={asset.latitude}
               longitude={asset.longitude}
+              thumbnailJobId={asset.thumbnailJobId}
               sizeClassName="h-20 w-20"
             />
           ))}
