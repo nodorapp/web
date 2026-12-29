@@ -50,7 +50,18 @@ export function ObservationPhoto({
       title={hasLocation ? t("observations.coordinates", { lat: latitude.toFixed(5), lng: longitude.toFixed(5) }) : undefined}
     >
       {url !== undefined ? (
-        <img src={url} alt="" className={`rounded-lg border border-border object-cover ${sizeClassName}`} />
+        // These are full-resolution originals (no server-side thumbnail
+        // exists yet) — on a long observations list that's dozens of
+        // multi-MB fetches at once without `loading="lazy"`, since a
+        // plain `src` downloads as soon as it's in the DOM, on- or
+        // off-screen.
+        <img
+          src={url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className={`rounded-lg border border-border object-cover ${sizeClassName}`}
+        />
       ) : (
         <div className={`animate-pulse rounded-lg border border-border bg-bg ${sizeClassName}`} />
       )}

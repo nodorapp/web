@@ -34,7 +34,15 @@ export function TicketAttachment({ mediaId, mimeType, sizeBytes }: { mediaId: st
     return (
       <a href={url} target="_blank" rel="noreferrer" className="block h-20 w-20 shrink-0">
         {url !== undefined ? (
-          <img src={url} alt="" className="h-20 w-20 rounded-lg border border-border object-cover" />
+          // Full-resolution original, same as ObservationPhoto — `loading="lazy"`
+          // keeps a long thread from downloading every attachment at once.
+          <img
+            src={url}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-20 w-20 rounded-lg border border-border object-cover"
+          />
         ) : (
           <div className="h-20 w-20 animate-pulse rounded-lg border border-border bg-bg" />
         )}
