@@ -54,6 +54,9 @@ export default [
     // and admin-tickets above — who holds platform-admin access isn't
     // scoped to any one organization either.
     route("orgs/:orgId/platform-admins", "routes/platform-admins-list.tsx"),
+    // Same reasoning again — every organization on the platform, not
+    // scoped to :orgId, nested here only for the shared chrome.
+    route("orgs/:orgId/platform-organizations", "routes/platform-organizations-list.tsx"),
     // A project's own tab bar (Overview/Observations/Check reports/Minutes),
     // rendered once by project-layout.tsx instead of each of these routes
     // wiring its own "back to project" link and nav.

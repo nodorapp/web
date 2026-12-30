@@ -1,3 +1,4 @@
+import type { Entitlement } from "../billing/billing-api";
 import { apiFetch } from "../http/client";
 import { connectionFailure, serverFailure } from "../http/app-failure";
 
@@ -13,11 +14,19 @@ export interface OrganizationSettings {
   defaultLanguage: string;
 }
 
+// OrganizationStatusSuspended mirrors organizations.OrganizationStatusSuspended
+// (api/internal/organizations/domain.go, ADR-0052) — the only other value
+// is "active".
+export const OrganizationStatusSuspended = "suspended";
+
 export interface OrganizationSummary {
   id: string;
   name: string;
   taxId: string;
   settings: OrganizationSettings;
+  status: string;
+  suspendedReason: string;
+  suspendedAt: string | null;
 }
 
 interface OrganizationSettingsResponse {
@@ -31,6 +40,9 @@ interface OrganizationResponse {
   name: string;
   tax_id: string;
   settings?: OrganizationSettingsResponse;
+  status: string;
+  suspended_reason?: string;
+  suspended_at?: string;
 }
 
 function toOrganization(data: OrganizationResponse): OrganizationSummary {
@@ -43,12 +55,89 @@ function toOrganization(data: OrganizationResponse): OrganizationSummary {
       defaultTimezone: data.settings?.default_timezone ?? "",
       defaultLanguage: data.settings?.default_language ?? "",
     },
+    status: data.status,
+    suspendedReason: data.suspended_reason ?? "",
+    suspendedAt: data.suspended_at ?? null,
   };
 }
 
 export async function listMyOrganizations(): Promise<OrganizationSummary[]> {
   const data = await apiFetch<OrganizationResponse[]>("/organizations");
   return data.map(toOrganization);
+}
+
+interface OrganizationUsageResponse {
+  asset_type: string;
+  limit?: number;
+  used: number;
+  allowed: boolean;
+}
+
+/** One row of the platform-admin directory (ADR-0051) — every
+ * organization on the platform, not just the caller's own. planName/
+ * subscriptionStatus/usage are "" / "" / [] when the API's own
+ * BillingSummaryProvider wasn't wired in (shouldn't happen in practice,
+ * but the type doesn't assume it). usage's shape is deliberately
+ * identical to billing-api.ts's own Entitlement, so each entry can be
+ * passed straight to UsageTile without converting it. */
+export interface OrganizationDirectoryEntry {
+  id: string;
+  name: string;
+  taxId: string;
+  memberCount: number;
+  ownerEmail: string;
+  status: string;
+  suspendedReason: string;
+  suspendedAt: string | null;
+  planName: string;
+  subscriptionStatus: string;
+  usage: Entitlement[];
+  createdAt: string;
+}
+
+interface OrganizationDirectoryEntryResponse {
+  id: string;
+  name: string;
+  tax_id: string;
+  member_count: number;
+  owner_email: string;
+  status: string;
+  suspended_reason?: string;
+  suspended_at?: string;
+  plan_name?: string;
+  subscription_status?: string;
+  usage?: OrganizationUsageResponse[];
+  created_at: string;
+}
+
+function toOrganizationDirectoryEntry(data: OrganizationDirectoryEntryResponse): OrganizationDirectoryEntry {
+  return {
+    id: data.id,
+    name: data.name,
+    taxId: data.tax_id,
+    memberCount: data.member_count,
+    ownerEmail: data.owner_email,
+    status: data.status,
+    suspendedReason: data.suspended_reason ?? "",
+    suspendedAt: data.suspended_at ?? null,
+    planName: data.plan_name ?? "",
+    subscriptionStatus: data.subscription_status ?? "",
+    usage: (data.usage ?? []).map((u) => ({
+      assetType: u.asset_type,
+      limit: u.limit ?? null,
+      used: u.used,
+      allowed: u.allowed,
+    })),
+    createdAt: data.created_at,
+  };
+}
+
+/** Platform-admin only — the API itself re-checks and returns a 403 for
+ * anyone else. */
+export async function listAllOrganizations(search: string): Promise<OrganizationDirectoryEntry[]> {
+  const query = search !== "" ? `?search=${encodeURIComponent(search)}` : "";
+  const data = await apiFetch<OrganizationDirectoryEntryResponse[]>(`/organizations/all${query}`);
+  return data.map(toOrganizationDirectoryEntry);
 }
 
 export async function getOrganization(organizationId: string): Promise<OrganizationSummary> {
@@ -89,6 +178,18 @@ export async function updateOrganization(
 
 export async function deleteOrganization(organizationId: string): Promise<void> {
   await apiFetch<void>(`/organizations/${organizationId}`, { method: "DELETE" });
+}
+
+/** Platform-admin only (ADR-0052) — the API itself re-checks and returns
+ * a 403 for anyone else. reason is required: the directory and the
+ * notification sent to every member both show it. */
+export async function suspendOrganization(organizationId: string, reason: string): Promise<void> {
+  await apiFetch<void>(`/organizations/${organizationId}/suspend`, { method: "POST", body: { reason } });
+}
+
+/** Platform-admin only (ADR-0052) — the API itself re-checks. */
+export async function activateOrganization(organizationId: string): Promise<void> {
+  await apiFetch<void>(`/organizations/${organizationId}/activate`, { method: "POST" });
 }
 
 interface LogoAssetResponse {

@@ -37,6 +37,7 @@
     "projectCategories": "Project categories",
     "supportInbox": "Support inbox",
     "platformAdmins": "Platform admins",
+    "organizationDirectory": "Organizations",
     "allOrganizations": "All organizations",
     "myAccount": "My account"
   },
@@ -399,6 +400,28 @@
       "remove": "Remove",
       "removeConfirmTitle": "Remove this platform admin?",
       "removeConfirmDescription": "{{name}} will lose platform-admin access immediately. They'll keep whatever access they already have as a regular organization member."
+    },
+    "organizations": {
+      "title": "Organizations",
+      "hint": "Every organization on the platform, for finding one you aren't a member of — a support lookup, not an inbox.",
+      "searchPlaceholder": "Search by name or owner's email…",
+      "noneFound": "No organizations match.",
+      "noOwner": "No owner",
+      "memberCount_one": "{{count}} member",
+      "memberCount_other": "{{count}} members",
+      "createdOn": "created {{date}}",
+      "active": "Active",
+      "suspended": "Suspended",
+      "suspend": "Suspend",
+      "activate": "Activate",
+      "suspendedReasonLabel": "Suspended: {{reason}}",
+      "suspendConfirmTitle": "Suspend this organization?",
+      "suspendConfirmDescription": "Members of \"{{name}}\" will immediately lose access to make any changes. They'll be notified by email and in-app, including the reason below.",
+      "suspendReasonPlaceholder": "Reason (shown to the organization's members)",
+      "suspendedToast": "{{name}} has been suspended",
+      "activateConfirmTitle": "Reactivate this organization?",
+      "activateConfirmDescription": "Members of \"{{name}}\" will immediately regain normal access. They'll be notified by email and in-app.",
+      "activatedToast": "{{name}} has been reactivated"
     }
   },
   "documents": {
@@ -433,7 +456,8 @@
     "goHome": "Go to Nodora"
   },
   "orgLayout": {
-    "accessLost": "You no longer have access to that organization."
+    "accessLost": "You no longer have access to that organization.",
+    "orgSuspendedBanner": "This organization has been suspended. Members can't make changes until it's reactivated"
   },
   "account": {
     "title": "Account",

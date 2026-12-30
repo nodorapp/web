@@ -13,6 +13,7 @@ import {
   Plus,
   Settings,
   Shield,
+  ShieldAlert,
   Tag,
   Ticket,
   User,
@@ -25,6 +26,7 @@ import { Link, NavLink, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { logout } from "../../core/auth/auth";
 import { switchOrganization } from "../../core/organizations/active-org";
+import { OrganizationStatusSuspended } from "../../core/organizations/organizations-api";
 import { meQuery, myOrgPermissionsQuery, organizationsQuery } from "../../core/organizations/queries";
 import { projectQuery } from "../../core/projects/queries";
 import { LanguageSwitcher } from "../ui/LanguageSwitcher";
@@ -289,6 +291,18 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
                 <Shield className="h-4 w-4" strokeWidth={2} />
                 {t("nav.platformAdmins")}
               </NavLink>
+              <NavLink
+                to={`/orgs/${orgId}/platform-organizations`}
+                onClick={() => setIsSidebarOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors ${
+                    isActive ? "bg-primary/10 text-primary" : "text-muted hover:bg-bg hover:text-fg"
+                  }`
+                }
+              >
+                <Building2 className="h-4 w-4" strokeWidth={2} />
+                {t("nav.organizationDirectory")}
+              </NavLink>
             </div>
           </div>
         )}
@@ -359,6 +373,16 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
           </div>
           <span className="text-sm font-semibold tracking-tight text-fg">Nodora</span>
         </header>
+
+        {currentOrg?.status === OrganizationStatusSuspended && (
+          <div className="flex items-start gap-2 border-b border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
+            <span>
+              {t("orgLayout.orgSuspendedBanner")}
+              {currentOrg.suspendedReason !== "" && `: ${currentOrg.suspendedReason}`}
+            </span>
+          </div>
+        )}
 
         <main className="min-w-0 flex-1">{children}</main>
       </div>

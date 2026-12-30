@@ -37,6 +37,7 @@
     "projectCategories": "Categorías de proyecto",
     "supportInbox": "Bandeja de soporte",
     "platformAdmins": "Administradores de plataforma",
+    "organizationDirectory": "Organizaciones",
     "allOrganizations": "Todas las organizaciones",
     "myAccount": "Mi cuenta"
   },
@@ -399,6 +400,28 @@
       "remove": "Eliminar",
       "removeConfirmTitle": "¿Eliminar a este administrador de plataforma?",
       "removeConfirmDescription": "{{name}} perderá el acceso de administrador de plataforma de inmediato. Conservará el acceso que ya tenga como miembro habitual de una organización."
+    },
+    "organizations": {
+      "title": "Organizaciones",
+      "hint": "Todas las organizaciones de la plataforma, para encontrar una de la que no eres miembro: una búsqueda de soporte, no una bandeja de entrada.",
+      "searchPlaceholder": "Buscar por nombre o correo del propietario…",
+      "noneFound": "Ninguna organización coincide.",
+      "noOwner": "Sin propietario",
+      "memberCount_one": "{{count}} miembro",
+      "memberCount_other": "{{count}} miembros",
+      "createdOn": "creada el {{date}}",
+      "active": "Activa",
+      "suspended": "Suspendida",
+      "suspend": "Suspender",
+      "activate": "Activar",
+      "suspendedReasonLabel": "Suspendida: {{reason}}",
+      "suspendConfirmTitle": "¿Suspender esta organización?",
+      "suspendConfirmDescription": "Los miembros de \"{{name}}\" perderán de inmediato el acceso para hacer cualquier cambio. Se les notificará por correo y dentro de la app, incluyendo el motivo a continuación.",
+      "suspendReasonPlaceholder": "Motivo (se mostrará a los miembros de la organización)",
+      "suspendedToast": "{{name}} ha sido suspendida",
+      "activateConfirmTitle": "¿Reactivar esta organización?",
+      "activateConfirmDescription": "Los miembros de \"{{name}}\" recuperarán de inmediato el acceso normal. Se les notificará por correo y dentro de la app.",
+      "activatedToast": "{{name}} ha sido reactivada"
     }
   },
   "documents": {
@@ -433,7 +456,8 @@
     "goHome": "Ir a Nodora"
   },
   "orgLayout": {
-    "accessLost": "Ya no tienes acceso a esa organización."
+    "accessLost": "Ya no tienes acceso a esa organización.",
+    "orgSuspendedBanner": "Esta organización ha sido suspendida. Los miembros no pueden hacer cambios hasta que se reactive"
   },
   "account": {
     "title": "Cuenta",

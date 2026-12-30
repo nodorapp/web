@@ -31,6 +31,9 @@ function organization(overrides: Partial<OrganizationSummary> = {}): Organizatio
     name: "Acme",
     taxId: "",
     settings: { accentColor: "", defaultTimezone: "", defaultLanguage: "" },
+    status: "active",
+    suspendedReason: "",
+    suspendedAt: null,
     ...overrides,
   };
 }

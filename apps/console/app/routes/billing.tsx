@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, CreditCard, Download, FolderKanban, HardDrive, Image, Receipt, Star, Users } from "lucide-react";
+import { Check, CreditCard, Download, Receipt, Star } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -7,16 +7,12 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { useToast } from "../components/ui/Toast";
+import { statusBadgeVariant, UsageTile } from "../components/billing/UsageTile";
 import { requireAuth } from "../core/auth/guards";
 import {
-  AssetTypePhotoReport,
-  AssetTypeProject,
-  AssetTypeStorageGB,
-  AssetTypeUser,
   cancelSubscription,
   changeBillingCycle,
   createCheckoutLink,
-  type Entitlement,
   type Plan,
   type Purchase,
 } from "../core/billing/billing-api";
@@ -46,21 +42,6 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 function formatPrice(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
-
-const statusBadgeVariant: Record<string, "success" | "primary" | "warning" | "danger" | "neutral"> = {
-  active: "success",
-  trialing: "primary",
-  past_due: "warning",
-  canceled: "danger",
-  incomplete: "neutral",
-};
-
-const assetIcon: Record<string, typeof FolderKanban> = {
-  [AssetTypeProject]: FolderKanban,
-  [AssetTypeUser]: Users,
-  [AssetTypeStorageGB]: HardDrive,
-  [AssetTypePhotoReport]: Image,
-};
 
 export default function Billing({ params, loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
@@ -355,56 +336,3 @@ function PurchaseHistory({ purchases }: { purchases: Purchase[] }) {
   );
 }
 
-const usageLabelKey: Record<string, string> = {
-  [AssetTypeProject]: "billing.projectsUsage",
-  [AssetTypeUser]: "billing.usersUsage",
-  [AssetTypeStorageGB]: "billing.storageUsage",
-  [AssetTypePhotoReport]: "billing.photosUsage",
-};
-
-// usage_counters tracks storage_gb in raw bytes, not whole gigabytes —
-// a per-photo increment is a few MB, and whole-GB tracking would round
-// every increment down to 0 (see bytesPerGB's own comment,
-// api/internal/billing/postgres/repository.go). This is the "whatever
-// later reads it" side of that conversion.
-function formatBytes(bytes: number): string {
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let value = bytes;
-  let unitIndex = 0;
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex++;
-  }
-  // Round to one decimal, but a whole number like 1 GB prints as "1 GB",
-  // not "1.0 GB" — plain number-to-string coercion drops the trailing zero.
-  const rounded = unitIndex === 0 ? value : Math.round(value * 10) / 10;
-  return `${rounded} ${units[unitIndex]}`;
-}
-
-function UsageTile({ entitlement }: { entitlement: Entitlement }) {
-  const { t } = useTranslation();
-  const Icon = assetIcon[entitlement.assetType] ?? FolderKanban;
-  const labelKey = usageLabelKey[entitlement.assetType] ?? "billing.projectsUsage";
-  const limit = entitlement.limit;
-  const isStorage = entitlement.assetType === AssetTypeStorageGB;
-  const usedDisplay = isStorage ? formatBytes(entitlement.used) : entitlement.used;
-  const limitDisplay = limit === null ? t("billing.unlimited") : isStorage ? formatBytes(limit) : limit;
-  // The percentage math stays in raw bytes (both sides of the ratio are
-  // in the same unit either way) — only the display strings above convert.
-  const pct = limit === null ? null : Math.min(100, limit === 0 ? 100 : (entitlement.used / limit) * 100);
-  const barColor = !entitlement.allowed ? "bg-danger" : pct !== null && pct >= 80 ? "bg-warning" : "bg-primary";
-
-  return (
-    <div className="rounded-lg border border-border px-3 py-2.5">
-      <div className="flex items-center gap-1.5 text-xs text-muted">
-        <Icon className="h-3.5 w-3.5" strokeWidth={2} />
-        {t(labelKey, { used: usedDisplay, limit: limitDisplay })}
-      </div>
-      {pct !== null && (
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bg">
-          <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
-        </div>
-      )}
-    </div>
-  );
-}

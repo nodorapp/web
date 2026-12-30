@@ -37,6 +37,7 @@
     "projectCategories": "Categorias de projeto",
     "supportInbox": "Caixa de suporte",
     "platformAdmins": "Administradores da plataforma",
+    "organizationDirectory": "Organizações",
     "allOrganizations": "Todas as organizações",
     "myAccount": "Minha conta"
   },
@@ -399,6 +400,28 @@
       "remove": "Remover",
       "removeConfirmTitle": "Remover este administrador da plataforma?",
       "removeConfirmDescription": "{{name}} perderá o acesso de administrador da plataforma imediatamente. Manterá o acesso que já tenha como membro comum de uma organização."
+    },
+    "organizations": {
+      "title": "Organizações",
+      "hint": "Todas as organizações da plataforma, para encontrar uma da qual você não é membro — uma busca de suporte, não uma caixa de entrada.",
+      "searchPlaceholder": "Buscar por nome ou e-mail do proprietário…",
+      "noneFound": "Nenhuma organização encontrada.",
+      "noOwner": "Sem proprietário",
+      "memberCount_one": "{{count}} membro",
+      "memberCount_other": "{{count}} membros",
+      "createdOn": "criada em {{date}}",
+      "active": "Ativa",
+      "suspended": "Suspensa",
+      "suspend": "Suspender",
+      "activate": "Ativar",
+      "suspendedReasonLabel": "Suspensa: {{reason}}",
+      "suspendConfirmTitle": "Suspender esta organização?",
+      "suspendConfirmDescription": "Os membros de \"{{name}}\" perderão imediatamente o acesso para fazer qualquer alteração. Serão notificados por e-mail e no app, incluindo o motivo abaixo.",
+      "suspendReasonPlaceholder": "Motivo (mostrado aos membros da organização)",
+      "suspendedToast": "{{name}} foi suspensa",
+      "activateConfirmTitle": "Reativar esta organização?",
+      "activateConfirmDescription": "Os membros de \"{{name}}\" recuperarão imediatamente o acesso normal. Serão notificados por e-mail e no app.",
+      "activatedToast": "{{name}} foi reativada"
     }
   },
   "documents": {
@@ -433,7 +456,8 @@
     "goHome": "Ir para o Nodora"
   },
   "orgLayout": {
-    "accessLost": "Você não tem mais acesso a essa organização."
+    "accessLost": "Você não tem mais acesso a essa organização.",
+    "orgSuspendedBanner": "Esta organização foi suspensa. Os membros não podem fazer alterações até que seja reativada"
   },
   "account": {
     "title": "Conta",
