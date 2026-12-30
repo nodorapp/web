@@ -44,6 +44,12 @@ export default [
     // Reachable only from the sidebar's platform-admin nav entry; the page
     // itself and every write it makes are still re-checked server-side.
     route("orgs/:orgId/project-categories", "routes/project-categories-list.tsx"),
+    // Same platform-wide-but-chrome-wrapped reasoning as project-categories
+    // above: the cross-organization support inbox isn't scoped to :orgId
+    // at all (it's every organization's tickets), but still needs the
+    // sidebar/org-switcher chrome. Reachable only from the sidebar's
+    // platform-admin nav entry; the API re-checks on every call.
+    route("orgs/:orgId/admin-tickets", "routes/admin-tickets-list.tsx"),
     // A project's own tab bar (Overview/Observations/Check reports/Minutes),
     // rendered once by project-layout.tsx instead of each of these routes
     // wiring its own "back to project" link and nav.

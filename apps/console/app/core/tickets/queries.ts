@@ -1,10 +1,22 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getTicket, listTicketMessageMedia, listTicketMessages, listTickets } from "./tickets-api";
+import {
+  getTicket,
+  listTicketMessageMedia,
+  listTicketMessages,
+  listTickets,
+  listTicketsForPlatformAdmin,
+} from "./tickets-api";
 
 export const ticketsQuery = (organizationId: string) =>
   queryOptions({
     queryKey: ["organizations", organizationId, "tickets"] as const,
     queryFn: () => listTickets(organizationId),
+  });
+
+export const ticketsForPlatformAdminQuery = () =>
+  queryOptions({
+    queryKey: ["tickets", "platform-admin"] as const,
+    queryFn: () => listTicketsForPlatformAdmin(),
   });
 
 export const ticketQuery = (ticketId: string) =>

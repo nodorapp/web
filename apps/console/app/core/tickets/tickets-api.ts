@@ -55,11 +55,44 @@ export async function closeTicket(ticketId: string): Promise<void> {
   await apiFetch<void>(`/tickets/${ticketId}/close`, { method: "POST" });
 }
 
+/** One row of the platform-admin cross-organization inbox — a Ticket
+ * plus its organization's name and enough about the most recent message
+ * to say whose turn it is to reply, without opening every ticket. */
+export interface TicketSummary extends Ticket {
+  organizationName: string;
+  lastMessageAt: string | null;
+  awaitingAdminReply: boolean;
+}
+
+interface TicketSummaryResponse extends TicketResponse {
+  organization_name: string;
+  last_message_at: string | null;
+  awaiting_admin_reply: boolean;
+}
+
+function toTicketSummary(data: TicketSummaryResponse): TicketSummary {
+  return {
+    ...toTicket(data),
+    organizationName: data.organization_name,
+    lastMessageAt: data.last_message_at,
+    awaitingAdminReply: data.awaiting_admin_reply,
+  };
+}
+
+/** Platform-admin only — the API itself re-checks and returns a 403 for
+ * anyone else; the console only ever links here from the sidebar's own
+ * platform-admin section. */
+export async function listTicketsForPlatformAdmin(): Promise<TicketSummary[]> {
+  const data = await apiFetch<TicketSummaryResponse[]>("/tickets");
+  return data.map(toTicketSummary);
+}
+
 export interface TicketMessage {
   id: string;
   ticketId: string;
   authorId: string;
   message: string;
+  isFromPlatformAdmin: boolean;
   createdAt: string;
 }
 
@@ -68,6 +101,7 @@ interface MessageResponse {
   ticket_id: string;
   author_id: string;
   message: string;
+  is_from_platform_admin: boolean;
   created_at: string;
 }
 
@@ -77,6 +111,7 @@ function toMessage(data: MessageResponse): TicketMessage {
     ticketId: data.ticket_id,
     authorId: data.author_id,
     message: data.message,
+    isFromPlatformAdmin: data.is_from_platform_admin,
     createdAt: data.created_at,
   };
 }

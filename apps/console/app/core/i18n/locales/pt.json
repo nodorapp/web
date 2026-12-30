@@ -35,6 +35,7 @@
     "settings": "Configurações",
     "platformAdmin": "Administração da plataforma",
     "projectCategories": "Categorias de projeto",
+    "supportInbox": "Caixa de suporte",
     "allOrganizations": "Todas as organizações",
     "myAccount": "Minha conta"
   },
@@ -376,6 +377,18 @@
       "title": "Categorias de projeto",
       "hint": "Compartilhadas por todas as organizações — usadas para marcar o tipo de projeto (construção, mineração, rodovias, ...) para estatísticas em nível de plataforma.",
       "newLabel": "Nova categoria"
+    },
+    "supportInbox": {
+      "title": "Caixa de suporte",
+      "hint": "Os tickets de todas as organizações em um só lugar, para que nada dependa de alguém abrir a organização certa.",
+      "needsReply": "Precisa de resposta",
+      "awaitingCustomer": "Aguardando o cliente",
+      "noTicketsYet": "Nenhum ticket por aqui.",
+      "filter": {
+        "needsReply": "Precisa de resposta",
+        "open": "Abertos",
+        "all": "Todos"
+      }
     }
   },
   "documents": {

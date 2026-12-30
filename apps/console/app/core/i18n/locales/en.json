@@ -35,6 +35,7 @@
     "settings": "Settings",
     "platformAdmin": "Platform admin",
     "projectCategories": "Project categories",
+    "supportInbox": "Support inbox",
     "allOrganizations": "All organizations",
     "myAccount": "My account"
   },
@@ -376,6 +377,18 @@
       "title": "Project categories",
       "hint": "Shared by every organization — used to tag a project's type (construction, mining, roads, ...) for platform-wide statistics.",
       "newLabel": "New category"
+    },
+    "supportInbox": {
+      "title": "Support inbox",
+      "hint": "Every organization's tickets in one place, so nothing waits on someone happening to open the right organization.",
+      "needsReply": "Needs reply",
+      "awaitingCustomer": "Awaiting customer",
+      "noTicketsYet": "No tickets here.",
+      "filter": {
+        "needsReply": "Needs reply",
+        "open": "Open",
+        "all": "All"
+      }
     }
   },
   "documents": {

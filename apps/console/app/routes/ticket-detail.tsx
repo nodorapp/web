@@ -184,7 +184,7 @@ export default function TicketDetail({ params, loaderData }: Route.ComponentProp
               key={message.id}
               message={message}
               authorName={authorName ?? t("tickets.supportAuthor")}
-              isSupport={authorName === undefined}
+              isSupport={message.isFromPlatformAdmin}
               timezone={timezone}
               locale={i18n.language}
             />
