@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-vc-generated-classes="cls:2" viewBox="0 0 1025 1025">
+  <defs>
+    <style>
+      .cls-1{fill:#ffffff;stroke:#ffffff;stroke-miterlimit:10}
+      .cls-2{fill:#222023}
+    </style>
+  </defs>
+  <title>Asset 11</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect x="0.5" y="0.5" width="1024" height="1024" class="cls-1"/>
+    <g>
+      <rect x="364.981" y="153.719" width="47.408" height="711.111" class="cls-2"/>
+      <rect x="620.707" y="153.719" width="47.408" height="711.111" class="cls-2"/>
+      <path d="M270.764 221.737 L226.37 223.135 C225.412 223.165 224.844 224.22 225.347 225.036 L619.523 864.671 C619.878 865.246 620.625 865.434 621.209 865.096 L654.573 845.799 C655.181 845.447 655.379 844.663 655.01 844.065 L271.865 222.329 C271.63 221.949 271.21 221.723 270.764 221.737 Z" class="cls-2"/>
+    </g>
+  </g>
+</svg>

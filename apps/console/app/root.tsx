@@ -56,6 +56,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             to rank for — blanket noindex, paired with public/robots.txt's
             own disallow-all. */}
         <meta name="robots" content="noindex, nofollow" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
         <Meta />
         <Links />
         <script dangerouslySetInnerHTML={{ __html: noFlashThemeScript }} />
