@@ -9,6 +9,7 @@ import { requireAuth } from "../core/auth/guards";
 import { createClassification, deleteClassification } from "../core/observations/classifications-api";
 import { observationClassificationsQuery } from "../core/observations/queries";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { meQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/observation-classifications-list";
 
@@ -16,9 +17,13 @@ export function meta(_: Route.MetaArgs) {
   return [{ title: "Observation classifications — Nodora Console" }];
 }
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  return queryClient.ensureQueryData(observationClassificationsQuery(params.orgId));
+  const [classifications, me] = await Promise.all([
+    queryClient.ensureQueryData(observationClassificationsQuery(params.orgId)),
+    queryClient.ensureQueryData(meQuery()),
+  ]);
+  return { classifications, me };
 }
 
 // Its own page, reached from the Observations screen rather than tucked
@@ -29,10 +34,16 @@ export default function ObservationClassificationsList({ params, loaderData }: R
   const { t } = useTranslation();
   const { orgId } = params;
   const navigate = useNavigate();
-  const { data: classifications } = useQuery({ ...observationClassificationsQuery(orgId), initialData: loaderData });
+  const { data: classifications } = useQuery({
+    ...observationClassificationsQuery(orgId),
+    initialData: loaderData.classifications,
+  });
+  const { data: me } = useQuery({ ...meQuery(), initialData: loaderData.me });
+  const isPlatformAdmin = me.isPlatformAdmin;
 
   const isOwnList = classifications.some((c) => c.organizationId === orgId);
   const [newLabel, setNewLabel] = useState("");
+  const [asPlatformClassification, setAsPlatformClassification] = useState(false);
   const toast = useToast();
   const [isAdding, setIsAdding] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -41,8 +52,12 @@ export default function ObservationClassificationsList({ params, loaderData }: R
     e.preventDefault();
     setIsAdding(true);
     try {
-      await createClassification(orgId, { label: newLabel, sortOrder: classifications.length + 1 });
+      await createClassification(asPlatformClassification ? null : orgId, {
+        label: newLabel,
+        sortOrder: classifications.length + 1,
+      });
       setNewLabel("");
+      setAsPlatformClassification(false);
       await queryClient.invalidateQueries({ queryKey: observationClassificationsQuery(orgId).queryKey });
       toast.success(t("common.createdSuccessfully"));
     } catch (err: unknown) {
@@ -91,7 +106,7 @@ export default function ObservationClassificationsList({ params, loaderData }: R
               {c.label}
               {c.organizationId === null && <Badge variant="neutral">{t("checklists.platformBadge")}</Badge>}
             </span>
-            {c.organizationId === orgId && (
+            {(c.organizationId === orgId || (c.organizationId === null && isPlatformAdmin)) && (
               <button
                 type="button"
                 onClick={() => void handleDelete(c.id)}
@@ -105,19 +120,32 @@ export default function ObservationClassificationsList({ params, loaderData }: R
         ))}
       </ul>
 
-      <form onSubmit={(e) => void handleAdd(e)} className="mt-4 flex max-w-sm items-end gap-2">
-        <label className="flex-1 text-sm">
-          <span className="font-medium text-fg">{t("observationClassifications.newLabel")}</span>
-          <input
-            value={newLabel}
-            onChange={(e) => setNewLabel(e.target.value)}
-            required
-            className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </label>
-        <Button type="submit" disabled={isAdding}>
-          {t("common.create")}
-        </Button>
+      <form onSubmit={(e) => void handleAdd(e)} className="mt-4 max-w-sm space-y-3">
+        <div className="flex items-end gap-2">
+          <label className="flex-1 text-sm">
+            <span className="font-medium text-fg">{t("observationClassifications.newLabel")}</span>
+            <input
+              value={newLabel}
+              onChange={(e) => setNewLabel(e.target.value)}
+              required
+              className="mt-1 block w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <Button type="submit" disabled={isAdding}>
+            {t("common.create")}
+          </Button>
+        </div>
+        {isPlatformAdmin && (
+          <label className="flex items-center gap-2 text-sm text-fg">
+            <input
+              type="checkbox"
+              checked={asPlatformClassification}
+              onChange={(e) => setAsPlatformClassification(e.target.checked)}
+              className="h-4 w-4 rounded border-border text-primary focus:ring-primary/20"
+            />
+            {t("observationClassifications.createAsPlatform")}
+          </label>
+        )}
       </form>
     </div>
   );

@@ -372,7 +372,8 @@
     "title": "Observation classifications",
     "platformHint": "Using the platform's default list. Add your own below to replace it with one tailored to your organization.",
     "ownHint": "Your organization's own list — it fully replaces the platform defaults.",
-    "newLabel": "New classification"
+    "newLabel": "New classification",
+    "createAsPlatform": "Create as a platform default (shared by every organization)"
   },
   "platformAdmin": {
     "forbidden": "You need platform-admin access to manage this.",

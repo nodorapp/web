@@ -372,7 +372,8 @@
     "title": "Classificações de observação",
     "platformHint": "Está em uso a lista padrão da plataforma. Adicione a sua abaixo para substituí-la por uma própria da sua organização.",
     "ownHint": "A lista própria da sua organização — substitui por completo a da plataforma.",
-    "newLabel": "Nova classificação"
+    "newLabel": "Nova classificação",
+    "createAsPlatform": "Criar como padrão da plataforma (compartilhado por todas as organizações)"
   },
   "platformAdmin": {
     "forbidden": "Você precisa de acesso de administrador da plataforma para gerenciar isso.",

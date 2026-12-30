@@ -30,8 +30,12 @@ export async function listClassifications(organizationId: string): Promise<Obser
   return data.map(toClassification).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
+/** organizationId null creates a platform-wide classification (every
+ * organization's default) instead of this one's own — platform-admin
+ * only, the same organizationID: *string == nil path
+ * requireClassificationManage already gates CreateClassification on. */
 export async function createClassification(
-  organizationId: string,
+  organizationId: string | null,
   fields: { label: string; sortOrder: number },
 ): Promise<ObservationClassification> {
   return toClassification(
