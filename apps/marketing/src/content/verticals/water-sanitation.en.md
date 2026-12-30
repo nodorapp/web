@@ -1,21 +1,21 @@
 ---
-title: "Nodora for water and sanitation — compliance checklists, field issues, and operations minutes"
-metaDescription: "Run regulatory and water-quality compliance checklists, log field issues with photo and location across a treatment plant or pipeline network, and keep signed operations minutes — even offline at a remote pump station."
+title: "Nodora for water and sanitation: compliance checklists, field issues, and operations minutes"
+metaDescription: "Run regulatory and water-quality compliance checklists, log field issues with photo and location across a treatment plant or pipeline network, and keep signed operations minutes, even offline at a remote pump station."
 hreflangGroup: water-sanitation
 structuredDataType: FAQPage
 faq:
   - question: "Can we use our own compliance and water-quality checklists?"
-    answer: "Yes — build checklist templates against your own regulatory standard once, and reuse them across every plant, station, or network segment."
+    answer: "Yes. Build checklist templates against your own regulatory standard once, and reuse them across every plant, station, or network segment."
   - question: "Does it work offline at a remote pump station?"
-    answer: "Yes. The mobile app works fully offline — checklists, field issues, and minutes sync with a tap once you're back online."
+    answer: "Yes. The mobile app works fully offline; checklists, field issues, and minutes sync with a tap once you're back online."
   - question: "Can a maintenance contractor and our own operations team collaborate on the same network?"
-    answer: "Yes. More than one organization can collaborate on the same project, each scoped to what they're supposed to see — with roles controlling exactly what they can do."
+    answer: "Yes. More than one organization can collaborate on the same project, each scoped to what they're supposed to see, with roles controlling exactly what they can do."
   - question: "What does it cost?"
     answer: "There's a free plan for a single project and small team. See the Pricing page for Pro and Business limits and prices."
 vertical:
   icon: water
   heroHeadline: "Built for the distributed network"
-  intro: "A water-quality checklist at a treatment plant, a leak flagged somewhere along kilometers of pipeline, an operations meeting's conclusions after a pump station outage — a water or sanitation network is never in one place, but the compliance record it needs has to read like it is. Nodora ties every entry back to the exact plant, station, or segment it came from."
+  intro: "A water-quality checklist at a treatment plant, a leak flagged somewhere along kilometers of pipeline, an operations meeting's conclusions after a pump station outage: a water or sanitation network is never in one place, but the compliance record it needs has to read like it is. Nodora ties every entry back to the exact plant, station, or segment it came from."
   capabilitiesHeading: "For operations teams running a distributed network"
   capabilities:
     - title: "Compliance and water-quality checklists, built once"

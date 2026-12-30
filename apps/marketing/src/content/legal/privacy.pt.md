@@ -5,7 +5,7 @@ hreflangGroup: privacy
 structuredDataType: none
 ---
 
-> **Rascunho para revisão jurídica — ainda não vigente.** Esta página descreve, com precisão, o
+> **Rascunho para revisão jurídica, ainda não vigente.** Esta página descreve, com precisão, o
 > que a Nodora realmente coleta e faz com isso hoje. Foi escrita pela equipe de engenharia, não
 > por um advogado, e não é aconselhamento jurídico. Os itens marcados **[PENDENTE]** são decisões
 > reais (a entidade jurídica que opera a Nodora, sua jurisdição, os prazos exatos de retenção de
@@ -25,14 +25,14 @@ endereço registrado.]**
 - **Informações da organização.** O nome e o CNPJ/identificação fiscal da sua organização, e os
   papéis e permissões que você configurar para seus membros.
 - **Conteúdo de campo que você cria.** Checklists, observações e atas, incluindo qualquer foto
-  ou documento anexado. Uma observação criada pelo app geralmente inclui sua localização GPS —
+  ou documento anexado. Uma observação criada pelo app geralmente inclui sua localização GPS:
   é isso que permite que um relatório mostre *onde* no projeto algo foi encontrado.
-- **Informações de cobrança.** O pagamento é processado inteiramente pela Stripe — nunca vemos
+- **Informações de cobrança.** O pagamento é processado inteiramente pela Stripe: nunca vemos
   nem armazenamos o número do seu cartão. Guardamos o registro do plano da sua organização, o
   status da assinatura e o histórico de compras.
 - **Uso deste site de marketing.** Se os analytics estiverem habilitados, usamos o Google
-  Analytics (GA4) para entender o tráfego agregado deste site — veja "Cookies e analytics"
-  abaixo.
+  Analytics (GA4) para entender o tráfego agregado deste site (veja "Cookies e analytics"
+  abaixo).
 
 ## Como usamos
 
@@ -46,12 +46,12 @@ quando você contata o suporte.
 Não vendemos seus dados. Eles são processados pelos fornecedores que operam partes do serviço
 para nós:
 
-- **Google / Firebase** — autenticação (entrar com o Google).
-- **Stripe** — processamento de pagamentos e cobrança.
-- **Resend** — e-mail transacional (boas-vindas, convite e compra).
-- **DigitalOcean** — hospedagem e armazenamento de arquivos (fotos e documentos que você
+- **Google / Firebase**: autenticação (entrar com o Google).
+- **Stripe**: processamento de pagamentos e cobrança.
+- **Resend**: e-mail transacional (boas-vindas, convite e compra).
+- **DigitalOcean**: hospedagem e armazenamento de arquivos (fotos e documentos que você
   envia).
-- **Google Analytics (GA4)** — analytics de tráfego agregado apenas neste site de marketing, se
+- **Google Analytics (GA4)**: analytics de tráfego agregado apenas neste site de marketing, se
   habilitado.
 
 ## Retenção e exclusão de dados
@@ -61,17 +61,17 @@ acontece:
 
 1. **Imediatamente:** sua conta é desativada e a sessão é encerrada em todos os seus
    dispositivos.
-2. **Por 30 dias:** entrar de novo cancela automaticamente a exclusão e restaura sua conta — sem
+2. **Por 30 dias:** entrar de novo cancela automaticamente a exclusão e restaura sua conta, sem
    passos extras.
 3. **Depois de 30 dias:** seus dados pessoais (nome, telefone, e-mail, foto de perfil) são
    substituídos por marcadores que não identificam você. Não excluímos os registros em si por
    completo, porque isso quebraria o histórico de outras organizações e porque a lei exige manter
    registros financeiros e fiscais por **[PENDENTE: prazo exato de retenção]** na maioria dos
-   lugares onde operamos — mas depois dessa etapa, o registro deixa de estar ligado à sua
+   lugares onde operamos, mas depois dessa etapa, o registro deixa de estar ligado à sua
    informação identificável.
 
 Se você for o único dono de uma organização com outros membros, precisará transferir a
-titularidade ou removê-los antes de poder excluir sua conta — assim, excluir sua conta nunca tira
+titularidade ou removê-los antes de poder excluir sua conta, assim excluir sua conta nunca tira
 silenciosamente uma organização de quem ainda a está usando.
 
 ## Seus direitos

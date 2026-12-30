@@ -51,7 +51,7 @@
     "signInWithGoogle": "Iniciar sesión con Google",
     "signingIn": "Iniciando sesión…",
     "genericError": "Error al iniciar sesión.",
-    "accountReactivated": "Bienvenido de nuevo — se canceló la eliminación de tu cuenta."
+    "accountReactivated": "Bienvenido de nuevo. Se canceló la eliminación de tu cuenta."
   },
   "organizations": {
     "title": "Elige una organización",
@@ -219,7 +219,7 @@
     "members": "Miembros",
     "noMembersYet": "Aún no hay miembros.",
     "confirmRemoveMember": "¿Quitar a {{name}} de este proyecto?",
-    "lastMemberCannotBeRemoved": "Un proyecto debe tener al menos un miembro — elimina el proyecto en su lugar.",
+    "lastMemberCannotBeRemoved": "Un proyecto debe tener al menos un miembro. Elimina el proyecto en su lugar.",
     "addMember": "Añadir miembro",
     "selectMember": "Selecciona un miembro de esta organización…",
     "add": "Añadir",
@@ -237,7 +237,7 @@
     "location": "Ubicación",
     "locationConfirmedAt": "Confirmada en sitio el {{date}}",
     "locationNotConfirmed": "Aún no confirmada.",
-    "locationReadOnlyHint": "Solo se establece desde la app móvil cuando alguien está físicamente en el sitio del proyecto — no editable aquí.",
+    "locationReadOnlyHint": "Solo se establece desde la app móvil cuando alguien está físicamente en el sitio del proyecto, no editable aquí.",
     "progress": "Avance",
     "noProgressYet": "Aún no se ha registrado avance.",
     "recordedOn": "Fecha",

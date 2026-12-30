@@ -5,7 +5,7 @@ hreflangGroup: privacy
 structuredDataType: none
 ---
 
-> **Borrador para revisión legal — todavía no vigente.** Esta página describe, con precisión, lo
+> **Borrador para revisión legal, todavía no vigente.** Esta página describe, con precisión, lo
 > que Nodora realmente recopila y hace con ello hoy. La escribió el equipo de ingeniería, no un
 > abogado, y no es asesoría legal. Los puntos marcados **[PENDIENTE]** son decisiones reales (la
 > entidad legal que opera Nodora, su jurisdicción, los plazos exactos de retención de registros)
@@ -26,13 +26,13 @@ su domicilio registrado.]**
   organización, y los roles y permisos que configures para sus miembros.
 - **Contenido de campo que tú creas.** Checklists, observaciones y minutas, incluyendo cualquier
   foto o documento que adjuntes. Una observación creada desde la app móvil normalmente incluye su
-  ubicación GPS — eso es lo que permite que un reporte muestre *dónde* en el proyecto se encontró
+  ubicación GPS: eso es lo que permite que un reporte muestre *dónde* en el proyecto se encontró
   algo.
-- **Información de facturación.** El pago lo procesa Stripe por completo — nunca vemos ni
+- **Información de facturación.** El pago lo procesa Stripe por completo: nunca vemos ni
   guardamos el número de tu tarjeta. Sí guardamos el registro del plan de tu organización, el
   estado de la suscripción y el historial de compras.
 - **Uso de este sitio de marketing.** Si los analytics están habilitados, usamos Google Analytics
-  (GA4) para entender el tráfico agregado a este sitio — ver "Cookies y analytics" abajo.
+  (GA4) para entender el tráfico agregado a este sitio (ver "Cookies y analytics" abajo).
 
 ## Cómo lo usamos
 
@@ -45,11 +45,11 @@ contactas a soporte.
 
 No vendemos tus datos. Lo procesan los proveedores que operan partes del servicio por nosotros:
 
-- **Google / Firebase** — autenticación (inicio de sesión con Google).
-- **Stripe** — procesamiento de pagos y facturación.
-- **Resend** — correo transaccional (bienvenida, invitación y compra).
-- **DigitalOcean** — hospedaje y almacenamiento de archivos (fotos y documentos que subas).
-- **Google Analytics (GA4)** — analytics de tráfico agregado solo en este sitio de marketing, si
+- **Google / Firebase**: autenticación (inicio de sesión con Google).
+- **Stripe**: procesamiento de pagos y facturación.
+- **Resend**: correo transaccional (bienvenida, invitación y compra).
+- **DigitalOcean**: hospedaje y almacenamiento de archivos (fotos y documentos que subas).
+- **Google Analytics (GA4)**: analytics de tráfico agregado solo en este sitio de marketing, si
   está habilitado.
 
 ## Retención y eliminación de datos
@@ -59,16 +59,16 @@ exactamente lo que pasa:
 
 1. **De inmediato:** tu cuenta se desactiva y se cierra la sesión en todos tus dispositivos.
 2. **Durante 30 días:** volver a iniciar sesión cancela automáticamente la eliminación y
-   restaura tu cuenta — sin pasos adicionales.
+   restaura tu cuenta, sin pasos adicionales.
 3. **Después de 30 días:** tus datos personales (nombre, teléfono, correo, foto de perfil) se
    reemplazan por marcadores que no te identifican. No eliminamos los registros subyacentes por
    completo, porque hacerlo rompería el historial de otras organizaciones y porque la ley exige
    conservar los registros financieros y fiscales por **[PENDIENTE: plazo exacto de retención]**
-   en la mayoría de los lugares donde operamos — pero una vez que pasa este paso, el registro ya
+   en la mayoría de los lugares donde operamos, pero una vez que pasa este paso, el registro ya
    no está ligado a tu información identificable.
 
 Si eres el único dueño de una organización con otros miembros, tendrás que transferir la
-titularidad o quitarlos antes de poder eliminar tu cuenta — así, eliminar tu cuenta nunca le
+titularidad o quitarlos antes de poder eliminar tu cuenta, así eliminar tu cuenta nunca le
 quita silenciosamente una organización a quienes la siguen usando.
 
 ## Tus derechos

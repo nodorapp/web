@@ -51,7 +51,7 @@
     "signInWithGoogle": "Entrar com o Google",
     "signingIn": "Entrando…",
     "genericError": "Falha ao entrar.",
-    "accountReactivated": "Bem-vindo de volta — a exclusão da sua conta foi cancelada."
+    "accountReactivated": "Bem-vindo de volta. A exclusão da sua conta foi cancelada."
   },
   "organizations": {
     "title": "Escolha uma organização",
@@ -117,7 +117,7 @@
     "yourTemplates": "Seus modelos",
     "noTemplatesYet": "Ainda não há modelos.",
     "platformTemplates": "Modelos da plataforma",
-    "platformTemplatesHint": "Compartilhados por todas as organizações — editáveis apenas por um administrador da plataforma.",
+    "platformTemplatesHint": "Compartilhados por todas as organizações, editáveis apenas por um administrador da plataforma.",
     "platformTemplateReadOnly": "Somente um administrador da plataforma pode editar um modelo da plataforma.",
     "createAsPlatformTemplate": "Criar como modelo da plataforma (compartilhado por todas as organizações)",
     "newTemplate": "Novo modelo",
@@ -219,7 +219,7 @@
     "members": "Membros",
     "noMembersYet": "Ainda não há membros.",
     "confirmRemoveMember": "Remover {{name}} deste projeto?",
-    "lastMemberCannotBeRemoved": "Um projeto precisa de pelo menos um membro — exclua o projeto em vez disso.",
+    "lastMemberCannotBeRemoved": "Um projeto precisa de pelo menos um membro. Exclua o projeto em vez disso.",
     "addMember": "Adicionar membro",
     "selectMember": "Selecione um membro desta organização…",
     "add": "Adicionar",
@@ -237,7 +237,7 @@
     "location": "Localização",
     "locationConfirmedAt": "Confirmada no local em {{date}}",
     "locationNotConfirmed": "Ainda não confirmada.",
-    "locationReadOnlyHint": "Definido apenas pelo aplicativo móvel quando alguém está fisicamente no local do projeto — não editável aqui.",
+    "locationReadOnlyHint": "Definido apenas pelo aplicativo móvel quando alguém está fisicamente no local do projeto, não editável aqui.",
     "progress": "Progresso",
     "noProgressYet": "Nenhum progresso registrado ainda.",
     "recordedOn": "Data",
@@ -371,7 +371,7 @@
   "observationClassifications": {
     "title": "Classificações de observação",
     "platformHint": "Está em uso a lista padrão da plataforma. Adicione a sua abaixo para substituí-la por uma própria da sua organização.",
-    "ownHint": "A lista própria da sua organização — substitui por completo a da plataforma.",
+    "ownHint": "A lista própria da sua organização: substitui por completo a da plataforma.",
     "newLabel": "Nova classificação",
     "createAsPlatform": "Criar como padrão da plataforma (compartilhado por todas as organizações)"
   },
@@ -379,7 +379,7 @@
     "forbidden": "Você precisa de acesso de administrador da plataforma para gerenciar isso.",
     "projectCategories": {
       "title": "Categorias de projeto",
-      "hint": "Compartilhadas por todas as organizações — usadas para marcar o tipo de projeto (construção, mineração, rodovias, ...) para estatísticas em nível de plataforma.",
+      "hint": "Compartilhadas por todas as organizações, usadas para marcar o tipo de projeto (construção, mineração, rodovias, ...) para estatísticas em nível de plataforma.",
       "newLabel": "Nova categoria"
     },
     "supportInbox": {
@@ -396,7 +396,7 @@
     },
     "admins": {
       "title": "Administradores da plataforma",
-      "hint": "Todas as pessoas com acesso de administrador da plataforma — os dados de toda a plataforma, de todas as organizações, não apenas uma.",
+      "hint": "Todas as pessoas com acesso de administrador da plataforma: os dados de toda a plataforma, de todas as organizações, não apenas uma.",
       "emailLabel": "E-mail",
       "remove": "Remover",
       "removeConfirmTitle": "Remover este administrador da plataforma?",
@@ -404,7 +404,7 @@
     },
     "organizations": {
       "title": "Organizações",
-      "hint": "Todas as organizações da plataforma, para encontrar uma da qual você não é membro — uma busca de suporte, não uma caixa de entrada.",
+      "hint": "Todas as organizações da plataforma, para encontrar uma da qual você não é membro: uma busca de suporte, não uma caixa de entrada.",
       "searchPlaceholder": "Buscar por nome ou e-mail do proprietário…",
       "noneFound": "Nenhuma organização encontrada.",
       "noOwner": "Sem proprietário",
@@ -427,7 +427,7 @@
   },
   "documents": {
     "title": "Documentos",
-    "description": "Arquivos relacionados a este projeto — licenças, contratos, plantas e qualquer outra coisa que valha a pena arquivar.",
+    "description": "Arquivos relacionados a este projeto: licenças, contratos, plantas e qualquer outra coisa que valha a pena arquivar.",
     "newDocument": "Novo documento",
     "documentTitle": "Título",
     "category": "Categoria",

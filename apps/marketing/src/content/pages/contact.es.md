@@ -6,9 +6,9 @@ structuredDataType: none
 ---
 
 ¿Tienes una duda sobre Nodora, quieres ver una demo, o necesitas un plan para un equipo más
-grande de lo que cubre Business? Escríbenos directamente — una persona lee cada mensaje.
+grande de lo que cubre Business? Escríbenos directamente: una persona lee cada mensaje.
 
 **[support@usenodora.com](mailto:support@usenodora.com)**
 
-Para lo que tenga que ver con una organización existente — facturación, accesos, un ticket de
-soporte — el admin de tu equipo también puede abrir un ticket directamente desde la consola.
+Para lo que tenga que ver con una organización existente (facturación, accesos, un ticket de
+soporte), el admin de tu equipo también puede abrir un ticket directamente desde la consola.

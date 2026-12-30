@@ -1,6 +1,6 @@
 ---
-title: "Nodora — Field operations for construction, mining, and roads"
-metaDescription: "Run checklists, log field observations, and keep signed meeting minutes from the field — synced to an office console built for construction, mining, and roads projects."
+title: "Nodora: Field operations for construction, mining, and roads"
+metaDescription: "Run checklists, log field observations, and keep signed meeting minutes from the field, synced to an office console built for construction, mining, and roads projects."
 hreflangGroup: home
 structuredDataType: SoftwareApplication
 home:
@@ -9,17 +9,17 @@ home:
   heroCtaPrimaryLabel: "Get started free"
   heroCtaSecondaryLabel: "See how it works"
   fieldTitle: "In the field"
-  fieldBody: "A phone that keeps working without signal. Log a checklist item or an observation — photo, location, severity — the moment it's found."
+  fieldBody: "A phone that keeps working without signal. Log a checklist item or an observation (photo, location, severity) the moment it's found."
   officeTitle: "In the office"
   officeBody: "A console built for oversight. See project status, team roles, and reports without needing to be on site."
   syncNote: "Synced with a tap when a connection comes back."
   featuresHeading: "Built for how these projects actually run"
   features:
     - title: "Observations, with evidence"
-      description: "Log an issue with a photo, a location, and a severity level — from informative to critical — the moment it's spotted, not from memory back at the office."
+      description: "Log an issue with a photo, a location, and a severity level (from informative to critical) the moment it's spotted, not from memory back at the office."
       featured: true
     - title: "Checklists against your own standards"
-      description: "Build inspection templates once — safety, quality, whatever norm your projects follow — and reuse them across every project in your organization."
+      description: "Build inspection templates once (safety, quality, whatever norm your projects follow) and reuse them across every project in your organization."
     - title: "Meeting minutes that hold up"
       description: "Record topics, conclusions, and participants. Each one signs off digitally, so there's a real record of who agreed to what."
     - title: "One project, several organizations"

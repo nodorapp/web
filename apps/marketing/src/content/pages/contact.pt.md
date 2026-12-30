@@ -6,9 +6,9 @@ structuredDataType: none
 ---
 
 Tem uma dúvida sobre a Nodora, quer ver uma demonstração, ou precisa de um plano para uma equipe
-maior do que o Business cobre? Escreva diretamente para a gente — uma pessoa lê cada mensagem.
+maior do que o Business cobre? Escreva diretamente para a gente: uma pessoa lê cada mensagem.
 
 **[support@usenodora.com](mailto:support@usenodora.com)**
 
-Para assuntos de uma organização já existente — cobrança, acessos, um chamado de suporte — o
+Para assuntos de uma organização já existente (cobrança, acessos, um chamado de suporte), o
 admin da sua equipe também pode abrir um chamado direto pelo console.

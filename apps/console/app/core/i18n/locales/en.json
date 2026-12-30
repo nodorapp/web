@@ -51,7 +51,7 @@
     "signInWithGoogle": "Sign in with Google",
     "signingIn": "Signing in…",
     "genericError": "Sign-in failed.",
-    "accountReactivated": "Welcome back — your account deletion was cancelled."
+    "accountReactivated": "Welcome back. Your account deletion was cancelled."
   },
   "organizations": {
     "title": "Choose an organization",
@@ -117,7 +117,7 @@
     "yourTemplates": "Your templates",
     "noTemplatesYet": "No templates yet.",
     "platformTemplates": "Platform templates",
-    "platformTemplatesHint": "Shared by every organization — editable only by a platform admin.",
+    "platformTemplatesHint": "Shared by every organization, editable only by a platform admin.",
     "platformTemplateReadOnly": "Only a platform admin can edit a platform template.",
     "createAsPlatformTemplate": "Create as a platform template (shared by every organization)",
     "newTemplate": "New template",
@@ -219,7 +219,7 @@
     "members": "Members",
     "noMembersYet": "No members yet.",
     "confirmRemoveMember": "Remove {{name}} from this project?",
-    "lastMemberCannotBeRemoved": "A project must have at least one member — delete the project instead.",
+    "lastMemberCannotBeRemoved": "A project must have at least one member. Delete the project instead.",
     "addMember": "Add member",
     "selectMember": "Select a member of this organization…",
     "add": "Add",
@@ -237,7 +237,7 @@
     "location": "Location",
     "locationConfirmedAt": "Confirmed on-site {{date}}",
     "locationNotConfirmed": "Not confirmed yet.",
-    "locationReadOnlyHint": "Set only by the mobile app when someone is physically at the project site — not editable here.",
+    "locationReadOnlyHint": "Set only by the mobile app when someone is physically at the project site, not editable here.",
     "progress": "Progress",
     "noProgressYet": "No progress logged yet.",
     "recordedOn": "Date",
@@ -371,7 +371,7 @@
   "observationClassifications": {
     "title": "Observation classifications",
     "platformHint": "Using the platform's default list. Add your own below to replace it with one tailored to your organization.",
-    "ownHint": "Your organization's own list — it fully replaces the platform defaults.",
+    "ownHint": "Your organization's own list: it fully replaces the platform defaults.",
     "newLabel": "New classification",
     "createAsPlatform": "Create as a platform default (shared by every organization)"
   },
@@ -379,7 +379,7 @@
     "forbidden": "You need platform-admin access to manage this.",
     "projectCategories": {
       "title": "Project categories",
-      "hint": "Shared by every organization — used to tag a project's type (construction, mining, roads, ...) for platform-wide statistics.",
+      "hint": "Shared by every organization, used to tag a project's type (construction, mining, roads, ...) for platform-wide statistics.",
       "newLabel": "New category"
     },
     "supportInbox": {
@@ -396,7 +396,7 @@
     },
     "admins": {
       "title": "Platform admins",
-      "hint": "Everyone with platform-admin access — the whole platform's data, every organization's, not just one.",
+      "hint": "Everyone with platform-admin access: the whole platform's data, every organization's, not just one.",
       "emailLabel": "Email",
       "remove": "Remove",
       "removeConfirmTitle": "Remove this platform admin?",
@@ -404,7 +404,7 @@
     },
     "organizations": {
       "title": "Organizations",
-      "hint": "Every organization on the platform, for finding one you aren't a member of — a support lookup, not an inbox.",
+      "hint": "Every organization on the platform, for finding one you aren't a member of: a support lookup, not an inbox.",
       "searchPlaceholder": "Search by name or owner's email…",
       "noneFound": "No organizations match.",
       "noOwner": "No owner",
@@ -427,7 +427,7 @@
   },
   "documents": {
     "title": "Documents",
-    "description": "Files related to this project — permits, contracts, plans, and anything else worth keeping on record.",
+    "description": "Files related to this project: permits, contracts, plans, and anything else worth keeping on record.",
     "newDocument": "New document",
     "documentTitle": "Title",
     "category": "Category",
@@ -466,7 +466,7 @@
     "profile": "Profile",
     "deleteAccount": "Delete account",
     "dangerZone": "Danger zone",
-    "deleteWarning": "Deleting your account signs you out everywhere immediately. You have 30 days to cancel this by simply signing back in — after that, your account is permanently anonymized and can't be recovered.",
+    "deleteWarning": "Deleting your account signs you out everywhere immediately. You have 30 days to cancel this by simply signing back in. After that, your account is permanently anonymized and can't be recovered.",
     "confirmDeleteTitle": "Delete your account?",
     "confirmDeleteDescription": "You'll be signed out everywhere immediately. Signing back in within 30 days cancels this. After 30 days, your account is permanently anonymized and can't be recovered.",
     "deletedTitle": "Account deleted",

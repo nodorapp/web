@@ -1,6 +1,6 @@
 ---
-title: "Nodora — Operación de campo para construcción, minería y caminos"
-metaDescription: "Lleva checklists, registra observaciones de campo y guarda minutas firmadas desde el sitio — sincronizado con una consola de oficina hecha para proyectos de construcción, minería y caminos."
+title: "Nodora: Operación de campo para construcción, minería y caminos"
+metaDescription: "Lleva checklists, registra observaciones de campo y guarda minutas firmadas desde el sitio, sincronizado con una consola de oficina hecha para proyectos de construcción, minería y caminos."
 hreflangGroup: home
 structuredDataType: SoftwareApplication
 home:
@@ -9,19 +9,19 @@ home:
   heroCtaPrimaryLabel: "Empieza gratis"
   heroCtaSecondaryLabel: "Mira cómo funciona"
   fieldTitle: "En el campo"
-  fieldBody: "Un teléfono que sigue funcionando sin señal. Registra un ítem de checklist o una observación — foto, ubicación, severidad — en el momento en que se detecta."
+  fieldBody: "Un teléfono que sigue funcionando sin señal. Registra un ítem de checklist o una observación (foto, ubicación, severidad) en el momento en que se detecta."
   officeTitle: "En la oficina"
   officeBody: "Una consola hecha para la supervisión. Ve el estado de los proyectos, los roles del equipo y los reportes sin necesidad de estar en el sitio."
   syncNote: "Sincronizado con un toque en cuanto vuelve la conexión."
   featuresHeading: "Hecho para cómo realmente funcionan estos proyectos"
   features:
     - title: "Observaciones de campo, con evidencia"
-      description: "Registra un hallazgo con foto, ubicación y nivel de severidad — de informativo a crítico — en el momento en que se detecta, no de memoria ya en la oficina."
+      description: "Registra un hallazgo con foto, ubicación y nivel de severidad (de informativo a crítico) en el momento en que se detecta, no de memoria ya en la oficina."
       featured: true
     - title: "Checklists contra tus propios estándares"
-      description: "Crea plantillas de inspección una vez — seguridad, calidad, la norma que sigan tus proyectos — y reúsalas en todos los proyectos de tu organización."
+      description: "Crea plantillas de inspección una vez (seguridad, calidad, la norma que sigan tus proyectos) y reúsalas en todos los proyectos de tu organización."
     - title: "Minutas que sí sirven como respaldo"
-      description: "Registra temas, conclusiones y participantes — cada uno firma digitalmente, así queda un registro real de quién acordó qué."
+      description: "Registra temas, conclusiones y participantes: cada uno firma digitalmente, así queda un registro real de quién acordó qué."
     - title: "Un proyecto, varias organizaciones"
       description: "Contratistas, subcontratistas y propietarios que colaboran en el mismo proyecto ven cada uno su propia vista acotada, con roles que controlan exactamente qué puede hacer cada quién."
   industriesHeading: "Hecho para tu industria"

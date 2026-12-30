@@ -79,7 +79,7 @@ describe("login route", () => {
     await user.click(screen.getByRole("button", { name: "Sign in with Google" }));
 
     expect(
-      await screen.findByText("Welcome back — your account deletion was cancelled."),
+      await screen.findByText("Welcome back. Your account deletion was cancelled."),
     ).toBeInTheDocument();
   });
 });

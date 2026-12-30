@@ -1,32 +1,32 @@
 ---
-title: "How Nodora works — field app and office console"
+title: "How Nodora works: field app and office console"
 metaDescription: "A mobile app field teams use from the site, offline or not, and a web console the office uses to manage organizations, projects, roles, and reports. See how Nodora fits together."
 hreflangGroup: product
 structuredDataType: SoftwareApplication
 product:
   heroHeadline: "How Nodora works"
-  heroSubhead: "Two connected pieces — a mobile app for the field, and a web console for the office. Everything created on one side shows up on the other."
-  fieldTitle: "In the field — the mobile app"
+  heroSubhead: "Two connected pieces: a mobile app for the field, and a web console for the office. Everything created on one side shows up on the other."
+  fieldTitle: "In the field: the mobile app"
   fieldItems:
     - title: "Inspections, built from your checklists"
       description: "Walk through a checklist item by item, mark each one pass or fail, add a comment, and finish the report on site."
     - title: "Observations as they happen"
-      description: "Log a field note with a photo, GPS location, and a severity level — from informative to critical — the moment you see it, not reconstructed from memory later."
+      description: "Log a field note with a photo, GPS location, and a severity level (from informative to critical) the moment you see it, not reconstructed from memory later."
     - title: "Minutes, signed on the spot"
       description: "Record a meeting's topics and conclusions, add participants, and have each one sign off digitally before the record is finalized."
-  officeTitle: "In the office — the web console"
+  officeTitle: "In the office: the web console"
   officeItems:
     - title: "Organizations and projects"
-      description: "Set up your organization, add projects, and invite the people who need access — contractors, subcontractors, or an owner's team, each scoped to what they're supposed to see."
+      description: "Set up your organization, add projects, and invite the people who need access: contractors, subcontractors, or an owner's team, each scoped to what they're supposed to see."
     - title: "Roles that actually mean something"
-      description: "Every person gets a role — on the organization, on a project, or both — that determines exactly what they can view, create, or manage. A project member never sees more than the project they're on."
+      description: "Every person gets a role (on the organization, on a project, or both) that determines exactly what they can view, create, or manage. A project member never sees more than the project they're on."
     - title: "Reports, the moment they land"
-      description: "Checklists, observations, and minutes created in the field show up in the console the same day, organized by project — export any of them to a PDF when you need a record to hand off."
+      description: "Checklists, observations, and minutes created in the field show up in the console the same day, organized by project. Export any of them to a PDF when you need a record to hand off."
     - title: "Billing and usage, in one place"
       description: "See your organization's plan, limits, and usage, and manage your subscription without leaving the console."
-  syncNote: "Works without signal. Everything above works offline — sync with a tap once you're back online, and nothing is lost waiting for coverage on site."
+  syncNote: "Works without signal. Everything above works offline; sync with a tap once you're back online, and nothing is lost waiting for coverage on site."
   whoHeading: "Who it's for"
-  whoBody: "Construction, mining, road, energy, and infrastructure projects where more than one organization — a contractor, a subcontractor, an owner's supervision team — has to work from the same source of truth, not whoever's WhatsApp thread happened to get the latest photo."
+  whoBody: "Construction, mining, road, energy, and infrastructure projects where more than one organization (a contractor, a subcontractor, an owner's supervision team) has to work from the same source of truth, not whoever's WhatsApp thread happened to get the latest photo."
   whoTags:
     - label: "Construction"
       href: "/en/construction/"
