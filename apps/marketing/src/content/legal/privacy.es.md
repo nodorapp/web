@@ -5,18 +5,17 @@ hreflangGroup: privacy
 structuredDataType: none
 ---
 
-> **Borrador para revisión legal, todavía no vigente.** Esta página describe, con precisión, lo
-> que Nodora realmente recopila y hace con ello hoy. La escribió el equipo de ingeniería, no un
-> abogado, y no es asesoría legal. Los puntos marcados **[PENDIENTE]** son decisiones reales (la
-> entidad legal que opera Nodora, su jurisdicción, los plazos exactos de retención de registros)
-> que faltan por definir, y toda la página necesita una revisión legal calificada antes de
-> publicarse como política real.
+> **Vigente, describe el MVP actual de Nodora.** Esta página describe, con precisión, lo que
+> Nodora realmente recopila y hace con ello hoy. La escribió el equipo de ingeniería, no un
+> abogado, y no sustituye una asesoría legal; está planeada una revisión legal calificada
+> conforme el negocio crezca.
 
 ## A quién aplica
 
 Esta política cubre la app móvil y la consola web de Nodora (el producto) y este sitio de
-marketing. **[PENDIENTE: nombre de la entidad legal que opera Nodora, su país de incorporación y
-su domicilio registrado.]**
+marketing. Nodora opera actualmente bajo este nombre comercial, con base en México, antes de su
+constitución formal; actualizaremos esta sección con nuestra entidad legal registrada, país de
+constitución y domicilio cuando eso se complete.
 
 ## Qué recopilamos
 
@@ -63,9 +62,9 @@ exactamente lo que pasa:
 3. **Después de 30 días:** tus datos personales (nombre, teléfono, correo, foto de perfil) se
    reemplazan por marcadores que no te identifican. No eliminamos los registros subyacentes por
    completo, porque hacerlo rompería el historial de otras organizaciones y porque la ley exige
-   conservar los registros financieros y fiscales por **[PENDIENTE: plazo exacto de retención]**
-   en la mayoría de los lugares donde operamos, pero una vez que pasa este paso, el registro ya
-   no está ligado a tu información identificable.
+   conservar los registros financieros y fiscales por un plazo determinado (actualmente cinco
+   años, según el Código Fiscal de la Federación de México), pero una vez que pasa este paso, el
+   registro ya no está ligado a tu información identificable.
 
 Si eres el único dueño de una organización con otros miembros, tendrás que transferir la
 titularidad o quitarlos antes de poder eliminar tu cuenta, así eliminar tu cuenta nunca le

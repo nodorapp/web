@@ -78,24 +78,30 @@ export default function ProjectCategoriesList({ loaderData }: Route.ComponentPro
         </p>
       ) : (
         <>
-          <ul className="mt-4 max-w-sm space-y-2">
-            {categories.map((c) => (
-              <li
-                key={c.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2"
-              >
-                <span className="text-sm text-fg">{c.label}</span>
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(c.id)}
-                  disabled={deletingId === c.id}
-                  className="text-xs text-danger underline disabled:opacity-50"
+          {categories.length === 0 ? (
+            <p className="mt-4 max-w-sm rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
+              {t("platformAdmin.projectCategories.noneYet")}
+            </p>
+          ) : (
+            <ul className="mt-4 max-w-sm space-y-2">
+              {categories.map((c) => (
+                <li
+                  key={c.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2"
                 >
-                  {t("common.remove")}
-                </button>
-              </li>
-            ))}
-          </ul>
+                  <span className="text-sm text-fg">{c.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(c.id)}
+                    disabled={deletingId === c.id}
+                    className="text-xs text-danger underline disabled:opacity-50"
+                  >
+                    {t("common.remove")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <form onSubmit={(e) => void handleAdd(e)} className="mt-4 flex max-w-sm items-end gap-2">
             <label className="flex-1 text-sm">

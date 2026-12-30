@@ -5,17 +5,17 @@ hreflangGroup: privacy
 structuredDataType: none
 ---
 
-> **Draft for legal review, not yet in effect.** This page describes, accurately, what Nodora
+> **In effect, describing Nodora's current MVP.** This page describes, accurately, what Nodora
 > actually collects and does with it today. It is written by the engineering team, not a lawyer,
-> and is not legal advice. Items marked **[TODO]** are real decisions (the legal entity operating
-> Nodora, its jurisdiction, exact record-retention periods) that need to be filled in, and the
-> whole page needs a qualified legal review, before it is published as a real policy.
+> and isn't a substitute for legal advice; a qualified legal review is planned as the business
+> grows.
 
 ## Who this covers
 
 This policy covers Nodora's mobile app and web console (the product) and this marketing site.
-**[TODO: name of the legal entity operating Nodora, its country of incorporation, and its
-registered address.]**
+Nodora is currently operated under this trade name, based in Mexico, prior to formal
+incorporation; we'll update this section with our registered legal entity, country of
+incorporation, and address once that's complete.
 
 ## What we collect
 
@@ -61,9 +61,10 @@ happens:
    no extra steps.
 3. **After 30 days:** your personal details (name, phone, email, profile photo) are replaced with
    non-identifying placeholders. We don't delete the underlying records outright, because doing
-   so would break other people's organization history and because **[TODO: exact retention
-   period]** of financial and tax records is required by law in most of the places we operate,
-   but once this step runs, the record is no longer tied to your identifiable information.
+   so would break other people's organization history and because financial and tax records must
+   be kept for a set period under applicable law (currently five years, per Mexico's Código
+   Fiscal de la Federación), but once this step runs, the record is no longer tied to your
+   identifiable information.
 
 If you're the sole owner of an organization with other members, you'll need to transfer
 ownership or remove them before you can delete your account, so deleting your account never

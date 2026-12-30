@@ -5,17 +5,18 @@ hreflangGroup: terms
 structuredDataType: none
 ---
 
-> **Draft for legal review, not yet in effect.** This page is written by the engineering team,
-> not a lawyer, and is not legal advice. Items marked **[TODO]** are real business/legal decisions
-> that haven't been made yet. The whole page needs a qualified legal review before it is
-> published as a real agreement.
+> **In effect for Nodora's current MVP.** Nodora is operated under this trade name, prior to
+> formal incorporation; we'll update the entity details below once that's complete. This page is
+> written by the engineering team, not a lawyer, and isn't a substitute for legal advice — a
+> qualified legal review is planned as the business grows.
 
 ## The service
 
 Nodora is a field-operations platform for construction, mining, and road projects: a mobile app
 for checklists, field observations, and meeting minutes, and a web console for managing
-organizations, projects, roles, and billing. **[TODO: name of the legal entity offering the
-service ("we"/"us" below).]**
+organizations, projects, roles, and billing. These terms are offered under the trade name
+Nodora ("we," "us," or "our"), operated prior to formal incorporation; we'll update this section
+with our registered legal entity once that's complete.
 
 ## Accounts
 
@@ -36,7 +37,9 @@ follows the process described in our [Privacy Policy](/en/legal/privacy/).
 Nodora offers Free, Pro, and Business plans; see [Pricing](/en/pricing/) for current limits and
 prices. Paid plans are billed through Stripe, monthly or annually in advance, and renew
 automatically until canceled. You can cancel anytime from the console; a cancellation takes
-effect at the end of the billing period you've already paid for. **[TODO: refund policy.]**
+effect at the end of the billing period you've already paid for. We don't offer partial
+refunds for time remaining in a billing period; if you believe you were charged in error,
+contact us using the details below and we'll make it right.
 
 ## Acceptable use
 
@@ -53,8 +56,10 @@ organization's roles grant access to, nothing more.
 ## Service availability
 
 We aim to keep Nodora available and reliable but don't guarantee it will be uninterrupted or
-error-free. **[TODO: warranty disclaimer and liability limitation language; needs legal
-drafting, not an engineering placeholder.]**
+error-free. Nodora is provided "as is," without warranties of any kind, express or implied. To
+the extent the law allows, our total liability for any claim arising from your use of Nodora is
+limited to the amount you paid us in the 12 months before the claim, and we're not liable for
+indirect, incidental, or consequential damages, including lost profits or lost data.
 
 ## Termination
 
@@ -63,8 +68,8 @@ account for a material breach of these terms, such as the acceptable-use violati
 
 ## Governing law
 
-**[TODO: governing law and dispute-resolution clause: a real jurisdictional decision, not set
-here.]**
+These terms are governed by the laws of Mexico, without regard to its conflict-of-law
+principles.
 
 ## Changes to these terms
 

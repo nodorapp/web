@@ -5,17 +5,19 @@ hreflangGroup: terms
 structuredDataType: none
 ---
 
-> **Rascunho para revisão jurídica, ainda não vigente.** Esta página foi escrita pela equipe de
-> engenharia, não por um advogado, e não é aconselhamento jurídico. Os itens marcados
-> **[PENDENTE]** são decisões reais de negócio/jurídicas que ainda não foram tomadas. A página
-> inteira precisa de uma revisão jurídica qualificada antes de ser publicada como um acordo real.
+> **Vigente para o MVP atual da Nodora.** A Nodora opera sob este nome comercial, antes de sua
+> constituição formal; atualizaremos os dados da entidade abaixo assim que isso for concluído.
+> Esta página foi escrita pela equipe de engenharia, não por um advogado, e não substitui um
+> aconselhamento jurídico; uma revisão jurídica qualificada está planejada conforme o negócio
+> cresça.
 
 ## O serviço
 
 A Nodora é uma plataforma de operação de campo para projetos de construção, mineração e
 rodovias: um app para checklists, observações de campo e atas, e um console web para gerenciar
-organizações, projetos, papéis e cobrança. **[PENDENTE: nome da entidade jurídica que oferece o
-serviço ("nós" a seguir).]**
+organizações, projetos, papéis e cobrança. Estes termos são oferecidos sob o nome comercial
+Nodora ("nós"), que opera antes de sua constituição formal; atualizaremos esta seção com nossa
+entidade jurídica registrada assim que isso for concluído.
 
 ## Contas
 
@@ -37,8 +39,9 @@ organização da qual você seja o único dono, segue o processo descrito na nos
 A Nodora oferece os planos Free, Pro e Business; veja [Preços](/pt/pricing/) para limites e
 preços atuais. Os planos pagos são cobrados pela Stripe, mensal ou anualmente por adiantado, e
 renovam automaticamente até serem cancelados. Você pode cancelar quando quiser pelo console; o
-cancelamento vale a partir do fim do período que você já pagou. **[PENDENTE: política de
-reembolso.]**
+cancelamento vale a partir do fim do período que você já pagou. Não oferecemos reembolsos
+parciais pelo tempo restante de um período de cobrança; se você acredita que foi cobrado por
+engano, entre em contato usando os dados abaixo e vamos resolver.
 
 ## Uso aceitável
 
@@ -55,8 +58,11 @@ pessoas a quem os papéis da sua organização derem acesso, nada além disso.
 ## Disponibilidade do serviço
 
 Buscamos manter a Nodora disponível e confiável, mas não garantimos que ela ficará livre de
-interrupções ou erros. **[PENDENTE: texto de isenção de garantia e limitação de responsabilidade:
-precisa de redação jurídica, não de um placeholder de engenharia.]**
+interrupções ou erros. A Nodora é fornecida "como está", sem garantias de qualquer tipo,
+expressas ou implícitas. Na medida permitida por lei, nossa responsabilidade total por qualquer
+reclamação decorrente do uso da Nodora está limitada ao valor que você nos pagou nos 12 meses
+anteriores à reclamação, e não somos responsáveis por danos indiretos, incidentais ou
+consequenciais, incluindo lucros cessantes ou perda de dados.
 
 ## Encerramento
 
@@ -66,8 +72,8 @@ aceitável mencionadas acima.
 
 ## Lei aplicável
 
-**[PENDENTE: cláusula de lei aplicável e resolução de disputas: uma decisão jurisdicional real,
-não definida aqui.]**
+Estes termos são regidos pelas leis do México, sem efeito às suas disposições sobre conflito de
+leis.
 
 ## Alterações a estes termos
 

@@ -373,14 +373,16 @@
     "platformHint": "Está em uso a lista padrão da plataforma. Adicione a sua abaixo para substituí-la por uma própria da sua organização.",
     "ownHint": "A lista própria da sua organização: substitui por completo a da plataforma.",
     "newLabel": "Nova classificação",
-    "createAsPlatform": "Criar como padrão da plataforma (compartilhado por todas as organizações)"
+    "createAsPlatform": "Criar como padrão da plataforma (compartilhado por todas as organizações)",
+    "noneYet": "Ainda não há classificações, adicione a primeira abaixo."
   },
   "platformAdmin": {
     "forbidden": "Você precisa de acesso de administrador da plataforma para gerenciar isso.",
     "projectCategories": {
       "title": "Categorias de projeto",
       "hint": "Compartilhadas por todas as organizações, usadas para marcar o tipo de projeto (construção, mineração, rodovias, ...) para estatísticas em nível de plataforma.",
-      "newLabel": "Nova categoria"
+      "newLabel": "Nova categoria",
+      "noneYet": "Ainda não há categorias de projeto, adicione a primeira abaixo."
     },
     "supportInbox": {
       "title": "Caixa de suporte",

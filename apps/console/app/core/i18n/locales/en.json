@@ -373,14 +373,16 @@
     "platformHint": "Using the platform's default list. Add your own below to replace it with one tailored to your organization.",
     "ownHint": "Your organization's own list: it fully replaces the platform defaults.",
     "newLabel": "New classification",
-    "createAsPlatform": "Create as a platform default (shared by every organization)"
+    "createAsPlatform": "Create as a platform default (shared by every organization)",
+    "noneYet": "No classifications yet, add the first one below."
   },
   "platformAdmin": {
     "forbidden": "You need platform-admin access to manage this.",
     "projectCategories": {
       "title": "Project categories",
       "hint": "Shared by every organization, used to tag a project's type (construction, mining, roads, ...) for platform-wide statistics.",
-      "newLabel": "New category"
+      "newLabel": "New category",
+      "noneYet": "No project categories yet, add the first one below."
     },
     "supportInbox": {
       "title": "Support inbox",

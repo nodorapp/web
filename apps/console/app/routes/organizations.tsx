@@ -74,7 +74,11 @@ export default function Organizations({ loaderData }: Route.ComponentProps) {
           {t("organizations.title")}
         </h1>
 
-        {organizations.length > 0 && (
+        {organizations.length === 0 ? (
+          <p className="mt-6 rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
+            {t("organizations.noneYet")}
+          </p>
+        ) : (
           <ul className="mt-6 space-y-2">
             {organizations.map((org) => (
               <li key={org.id}>

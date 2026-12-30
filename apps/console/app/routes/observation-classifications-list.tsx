@@ -96,29 +96,35 @@ export default function ObservationClassificationsList({ params, loaderData }: R
           : t("observationClassifications.platformHint")}
       </p>
 
-      <ul className="mt-4 max-w-sm space-y-2">
-        {classifications.map((c) => (
-          <li
-            key={c.id}
-            className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2"
-          >
-            <span className="flex items-center gap-2 text-sm text-fg">
-              {c.label}
-              {c.organizationId === null && <Badge variant="neutral">{t("checklists.platformBadge")}</Badge>}
-            </span>
-            {(c.organizationId === orgId || (c.organizationId === null && isPlatformAdmin)) && (
-              <button
-                type="button"
-                onClick={() => void handleDelete(c.id)}
-                disabled={deletingId === c.id}
-                className="text-xs text-danger underline disabled:opacity-50"
-              >
-                {t("common.remove")}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+      {classifications.length === 0 ? (
+        <p className="mt-4 max-w-sm rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted shadow-sm">
+          {t("observationClassifications.noneYet")}
+        </p>
+      ) : (
+        <ul className="mt-4 max-w-sm space-y-2">
+          {classifications.map((c) => (
+            <li
+              key={c.id}
+              className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2"
+            >
+              <span className="flex items-center gap-2 text-sm text-fg">
+                {c.label}
+                {c.organizationId === null && <Badge variant="neutral">{t("checklists.platformBadge")}</Badge>}
+              </span>
+              {(c.organizationId === orgId || (c.organizationId === null && isPlatformAdmin)) && (
+                <button
+                  type="button"
+                  onClick={() => void handleDelete(c.id)}
+                  disabled={deletingId === c.id}
+                  className="text-xs text-danger underline disabled:opacity-50"
+                >
+                  {t("common.remove")}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <form onSubmit={(e) => void handleAdd(e)} className="mt-4 max-w-sm space-y-3">
         <div className="flex items-end gap-2">
