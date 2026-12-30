@@ -11,6 +11,7 @@ import { requireAuth } from "../core/auth/guards";
 import { checklistTemplatesQuery } from "../core/checklists/queries";
 import { createTemplate } from "../core/checklists/templates-api";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { meQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/checklist-templates-list";
 
@@ -18,15 +19,21 @@ export function meta(_: Route.MetaArgs) {
   return [{ title: "Checklists — Nodora Console" }];
 }
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  return queryClient.ensureQueryData(checklistTemplatesQuery(params.orgId));
+  const [templates, me] = await Promise.all([
+    queryClient.ensureQueryData(checklistTemplatesQuery(params.orgId)),
+    queryClient.ensureQueryData(meQuery()),
+  ]);
+  return { templates, me };
 }
 
 export default function ChecklistTemplatesList({ params, loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
   const orgId = params.orgId;
-  const { data: templates } = useQuery({ ...checklistTemplatesQuery(orgId), initialData: loaderData });
+  const { data: templates } = useQuery({ ...checklistTemplatesQuery(orgId), initialData: loaderData.templates });
+  const { data: me } = useQuery({ ...meQuery(), initialData: loaderData.me });
+  const isPlatformAdmin = me.isPlatformAdmin;
 
   const ownTemplates = templates.filter((template) => !template.isMaster);
   const masterTemplates = templates.filter((template) => template.isMaster);
@@ -35,6 +42,7 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
   const [name, setName] = useState("");
   const [norm, setNorm] = useState("");
   const [items, setItems] = useState<string[]>([""]);
+  const [asPlatformTemplate, setAsPlatformTemplate] = useState(false);
   const toast = useToast();
   const [isCreating, setIsCreating] = useState(false);
 
@@ -43,10 +51,11 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
     setIsCreating(true);
     try {
       const trimmedItems = items.map((item) => item.trim()).filter((item) => item !== "");
-      await createTemplate(orgId, { name, norm, items: trimmedItems });
+      await createTemplate(asPlatformTemplate ? null : orgId, { name, norm, items: trimmedItems });
       setName("");
       setNorm("");
       setItems([""]);
+      setAsPlatformTemplate(false);
       setIsFormOpen(false);
       await queryClient.invalidateQueries({ queryKey: checklistTemplatesQuery(orgId).queryKey });
       toast.success(t("common.createdSuccessfully"));
@@ -104,6 +113,17 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
               <ChecklistItemsEditor items={items} onChange={setItems} />
             </div>
           </div>
+          {isPlatformAdmin && (
+            <label className="flex items-center gap-2 text-sm text-fg">
+              <input
+                type="checkbox"
+                checked={asPlatformTemplate}
+                onChange={(e) => setAsPlatformTemplate(e.target.checked)}
+                className="h-4 w-4 rounded border-border text-primary focus:ring-primary/20"
+              />
+              {t("checklists.createAsPlatformTemplate")}
+            </label>
+          )}
           <div className="flex items-center gap-2">
             <Button type="submit" disabled={isCreating}>
               {t("common.create")}
@@ -149,19 +169,22 @@ export default function ChecklistTemplatesList({ params, loaderData }: Route.Com
           <p className="mt-0.5 text-sm text-muted">{t("checklists.platformTemplatesHint")}</p>
           <ul className="mt-3 max-w-lg space-y-2">
             {masterTemplates.map((template) => (
-              <li
-                key={template.id}
-                className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm"
-              >
-                <Globe2 className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-fg">{template.name}</span>
-                  <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
-                    {t("checklists.itemCount", { count: template.itemCount })}
-                    {template.norm !== "" && <Badge variant="neutral">{template.norm}</Badge>}
+              <li key={template.id}>
+                <Link
+                  to={`/orgs/${orgId}/checklists/${template.id}`}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-bg"
+                >
+                  <Globe2 className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium text-fg">{template.name}</span>
+                    <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
+                      {t("checklists.itemCount", { count: template.itemCount })}
+                      {template.norm !== "" && <Badge variant="neutral">{template.norm}</Badge>}
+                    </span>
                   </span>
-                </span>
-                <Badge variant="primary">{t("checklists.platformBadge")}</Badge>
+                  <Badge variant="primary">{t("checklists.platformBadge")}</Badge>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} />
+                </Link>
               </li>
             ))}
           </ul>

@@ -11,6 +11,7 @@ import { requireAuth } from "../core/auth/guards";
 import { checklistTemplateQuery, checklistTemplatesQuery } from "../core/checklists/queries";
 import { archiveTemplate, updateTemplate } from "../core/checklists/templates-api";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { meQuery } from "../core/organizations/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/checklist-template-detail";
 
@@ -18,18 +19,27 @@ export function meta(_: Route.MetaArgs) {
   return [{ title: "Checklist template — Nodora Console" }];
 }
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  return queryClient.ensureQueryData(checklistTemplateQuery(params.templateId));
+  const [template, me] = await Promise.all([
+    queryClient.ensureQueryData(checklistTemplateQuery(params.templateId)),
+    queryClient.ensureQueryData(meQuery()),
+  ]);
+  return { template, me };
 }
 
 export default function ChecklistTemplateDetail({ params, loaderData }: Route.ComponentProps) {
   const { t } = useTranslation();
   const { orgId, templateId } = params;
-  const { data: template } = useQuery({ ...checklistTemplateQuery(templateId), initialData: loaderData });
+  const { data: template } = useQuery({ ...checklistTemplateQuery(templateId), initialData: loaderData.template });
+  const { data: me } = useQuery({ ...meQuery(), initialData: loaderData.me });
   const navigate = useNavigate();
 
-  const isEditable = !template.isMaster;
+  // A platform admin can edit a master template (the API itself re-checks,
+  // the same gate CreateTemplate/UpdateTemplate/ArchiveTemplate already
+  // enforce for organization_id == nil) — everyone else only ever edits
+  // their own organization's templates.
+  const isEditable = !template.isMaster || me.isPlatformAdmin;
   const [name, setName] = useState(template.name);
   const [norm, setNorm] = useState(template.norm);
   const [items, setItems] = useState<string[]>(template.items.length > 0 ? template.items : [""]);
@@ -85,7 +95,9 @@ export default function ChecklistTemplateDetail({ params, loaderData }: Route.Co
           </div>
         </div>
       </div>
-      {template.isMaster && <p className="mt-2 text-sm text-muted">{t("checklists.platformTemplateReadOnly")}</p>}
+      {template.isMaster && !isEditable && (
+        <p className="mt-2 text-sm text-muted">{t("checklists.platformTemplateReadOnly")}</p>
+      )}
 
       <form onSubmit={(e) => void handleSave(e)} className="mt-6 max-w-lg space-y-6">
         <div className="space-y-4 rounded-xl border border-border bg-surface p-5 shadow-sm">

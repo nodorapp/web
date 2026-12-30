@@ -2,7 +2,9 @@ import { apiFetch } from "../http/client";
 
 export interface ChecklistTemplate {
   id: string;
-  /** null = a platform-owned master template, read-only in this console. */
+  /** null = a platform-owned master template — editable here only by a
+   * platform admin (checklist-template-detail.tsx), read-only for everyone
+   * else. */
   organizationId: string | null;
   rootUuid: string;
   version: number;
@@ -57,8 +59,14 @@ export async function getTemplate(templateId: string): Promise<ChecklistTemplate
   return toTemplate(await apiFetch<TemplateResponse>(`/checklist-templates/${templateId}`));
 }
 
+/**
+ * organizationId is null to create a platform-wide master template
+ * instead of one of organizationId's own — the API itself requires
+ * platform-admin access for that (checklists.Service.requireTemplateManage),
+ * so the console only offers the option to an admin.
+ */
 export async function createTemplate(
-  organizationId: string,
+  organizationId: string | null,
   fields: { name: string; norm: string; items: string[] },
 ): Promise<ChecklistTemplate> {
   return toTemplate(
