@@ -36,6 +36,7 @@
     "platformAdmin": "Platform admin",
     "projectCategories": "Project categories",
     "supportInbox": "Support inbox",
+    "platformAdmins": "Platform admins",
     "allOrganizations": "All organizations",
     "myAccount": "My account"
   },
@@ -389,6 +390,14 @@
         "open": "Open",
         "all": "All"
       }
+    },
+    "admins": {
+      "title": "Platform admins",
+      "hint": "Everyone with platform-admin access — the whole platform's data, every organization's, not just one.",
+      "emailLabel": "Email",
+      "remove": "Remove",
+      "removeConfirmTitle": "Remove this platform admin?",
+      "removeConfirmDescription": "{{name}} will lose platform-admin access immediately. They'll keep whatever access they already have as a regular organization member."
     }
   },
   "documents": {

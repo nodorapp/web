@@ -50,6 +50,10 @@ export default [
     // sidebar/org-switcher chrome. Reachable only from the sidebar's
     // platform-admin nav entry; the API re-checks on every call.
     route("orgs/:orgId/admin-tickets", "routes/admin-tickets-list.tsx"),
+    // Same platform-wide-but-chrome-wrapped reasoning as project-categories
+    // and admin-tickets above — who holds platform-admin access isn't
+    // scoped to any one organization either.
+    route("orgs/:orgId/platform-admins", "routes/platform-admins-list.tsx"),
     // A project's own tab bar (Overview/Observations/Check reports/Minutes),
     // rendered once by project-layout.tsx instead of each of these routes
     // wiring its own "back to project" link and nav.

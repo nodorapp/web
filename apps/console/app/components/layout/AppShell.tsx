@@ -277,6 +277,18 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
                 <Inbox className="h-4 w-4" strokeWidth={2} />
                 {t("nav.supportInbox")}
               </NavLink>
+              <NavLink
+                to={`/orgs/${orgId}/platform-admins`}
+                onClick={() => setIsSidebarOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors ${
+                    isActive ? "bg-primary/10 text-primary" : "text-muted hover:bg-bg hover:text-fg"
+                  }`
+                }
+              >
+                <Shield className="h-4 w-4" strokeWidth={2} />
+                {t("nav.platformAdmins")}
+              </NavLink>
             </div>
           </div>
         )}

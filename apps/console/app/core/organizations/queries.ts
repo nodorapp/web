@@ -3,6 +3,7 @@ import { listMyOrgPermissions } from "../rbac/permissions-api";
 import { listAssignableOrgRoles } from "../rbac/roles-api";
 import { listOrgMembers, listPendingInvites } from "./members-api";
 import { getOrganization, getOrganizationLogoUrl, listMyOrganizations } from "./organizations-api";
+import { listPlatformAdmins } from "./platform-admins-api";
 import { getMyProfile } from "./profile-api";
 
 export const meQuery = () =>
@@ -56,4 +57,10 @@ export const myOrgPermissionsQuery = (organizationId: string) =>
   queryOptions({
     queryKey: ["organizations", organizationId, "permissions", "mine"] as const,
     queryFn: () => listMyOrgPermissions(organizationId),
+  });
+
+export const platformAdminsQuery = () =>
+  queryOptions({
+    queryKey: ["platform-admins"] as const,
+    queryFn: () => listPlatformAdmins(),
   });

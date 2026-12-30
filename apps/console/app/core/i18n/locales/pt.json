@@ -36,6 +36,7 @@
     "platformAdmin": "Administração da plataforma",
     "projectCategories": "Categorias de projeto",
     "supportInbox": "Caixa de suporte",
+    "platformAdmins": "Administradores da plataforma",
     "allOrganizations": "Todas as organizações",
     "myAccount": "Minha conta"
   },
@@ -389,6 +390,14 @@
         "open": "Abertos",
         "all": "Todos"
       }
+    },
+    "admins": {
+      "title": "Administradores da plataforma",
+      "hint": "Todas as pessoas com acesso de administrador da plataforma — os dados de toda a plataforma, de todas as organizações, não apenas uma.",
+      "emailLabel": "E-mail",
+      "remove": "Remover",
+      "removeConfirmTitle": "Remover este administrador da plataforma?",
+      "removeConfirmDescription": "{{name}} perderá o acesso de administrador da plataforma imediatamente. Manterá o acesso que já tenha como membro comum de uma organização."
     }
   },
   "documents": {
