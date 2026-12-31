@@ -1,3 +1,4 @@
+import i18next from "../i18n/i18n";
 import { apiFetch } from "../http/client";
 
 // Matches the API's observations.kind CHECK constraint (api/internal/
@@ -117,7 +118,11 @@ export async function exportObservationsPDF(
 ): Promise<{ jobId: string }> {
   const data = await apiFetch<{ job_id: string }>(`/projects/${projectId}/observations/export`, {
     method: "POST",
-    body: { idempotency_key: crypto.randomUUID(), observation_ids: observationIds },
+    body: {
+      idempotency_key: crypto.randomUUID(),
+      observation_ids: observationIds,
+      locale: i18next.language,
+    },
   });
   return { jobId: data.job_id };
 }

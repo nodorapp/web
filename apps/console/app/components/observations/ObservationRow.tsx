@@ -19,6 +19,7 @@ import {
   type Observation,
 } from "../../core/observations/observations-api";
 import { observationMediaQuery, observationsQuery } from "../../core/observations/queries";
+import { translateClassificationLabel } from "../../core/observations/classification-labels";
 import type { ObservationClassification } from "../../core/observations/classifications-api";
 import { queryClient } from "../../core/query-client";
 import { ObservationPhoto } from "./ObservationPhoto";
@@ -63,7 +64,8 @@ export function ObservationRow({
   const [isUploading, setIsUploading] = useState(false);
 
   const availablePhotos = (media ?? []).filter((asset) => asset.status === "available");
-  const classificationLabel = classifications.find((c) => c.id === observation.classificationId)?.label ?? null;
+  const matchedClassification = classifications.find((c) => c.id === observation.classificationId);
+  const classificationLabel = matchedClassification ? translateClassificationLabel(matchedClassification, t) : null;
   const createdAt = formatDateTime(observation.createdAt, timezone, i18n.language);
 
   async function handleSave(e: React.FormEvent) {
@@ -254,7 +256,7 @@ export function ObservationRow({
                 <option value="">{t("observations.noClassification")}</option>
                 {classifications.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.label}
+                    {translateClassificationLabel(c, t)}
                   </option>
                 ))}
               </select>

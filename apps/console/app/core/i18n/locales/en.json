@@ -387,6 +387,25 @@
     "createAsPlatform": "Create as a platform default (shared by every organization)",
     "noneYet": "No classifications yet, add the first one below."
   },
+  "observationClassificationDefaults": {
+    "informative": "Informative",
+    "minor": "Minor",
+    "moderate": "Moderate",
+    "major": "Major",
+    "critical": "Critical"
+  },
+  "projectCategoryDefaults": {
+    "construction": "Construction",
+    "mining": "Mining",
+    "roads_highways": "Roads / Highways",
+    "installations": "Installations",
+    "infrastructure": "Infrastructure",
+    "energy": "Energy",
+    "water_sanitation": "Water / Sanitation",
+    "industrial": "Industrial",
+    "residential": "Residential",
+    "other": "Other"
+  },
   "platformAdmin": {
     "forbidden": "You need platform-admin access to manage this.",
     "projectCategories": {

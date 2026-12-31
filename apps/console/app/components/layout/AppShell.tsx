@@ -30,6 +30,7 @@ import { OrganizationStatusSuspended } from "../../core/organizations/organizati
 import { meQuery, myOrgPermissionsQuery, organizationsQuery } from "../../core/organizations/queries";
 import { projectQuery } from "../../core/projects/queries";
 import { LanguageSwitcher } from "../ui/LanguageSwitcher";
+import { NodoraMark } from "../ui/NodoraMark";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { TimezoneSwitcher } from "../ui/TimezoneSwitcher";
 
@@ -133,8 +134,8 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
       >
         <div className="flex h-16 items-center justify-between gap-2 px-5">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-sm font-bold text-white">
-              N
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-white">
+              <NodoraMark className="h-4 w-4" />
             </div>
             <span className="text-base font-semibold tracking-tight text-fg">Nodora</span>
           </div>
@@ -368,8 +369,8 @@ export function AppShell({ orgId, children }: { orgId: string; children: React.R
           >
             <Menu className="h-5 w-5" strokeWidth={2} />
           </button>
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-xs font-bold text-white">
-            N
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary text-white">
+            <NodoraMark className="h-3.5 w-3.5" />
           </div>
           <span className="text-sm font-semibold tracking-tight text-fg">Nodora</span>
         </header>

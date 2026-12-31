@@ -15,6 +15,7 @@ import { formatDateTime } from "../core/datetime/format";
 import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { useJobPdfExport } from "../core/jobs/useJobPdfExport";
+import { translateClassificationLabel } from "../core/observations/classification-labels";
 import { uploadObservationPhoto } from "../core/observations/media-api";
 import {
   createObservation,
@@ -56,7 +57,7 @@ export default function ObservationsList({ params, loaderData }: Route.Component
   const currentPlan = plans?.find((p) => p.id === subscription?.planId);
   const hasPhotoLocation = planHasFeature(currentPlan, FeaturePhotoLocation);
   const creatorNames = new Map(members.map((m) => [m.userId, m.name !== "" ? m.name : m.email]));
-  const classificationLabels = new Map(classifications.map((c) => [c.id, c.label]));
+  const classificationLabels = new Map(classifications.map((c) => [c.id, translateClassificationLabel(c, t)]));
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [comment, setComment] = useState("");
@@ -259,7 +260,7 @@ export default function ObservationsList({ params, loaderData }: Route.Component
                   <option value="">{t("observations.noClassification")}</option>
                   {classifications.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.label}
+                      {translateClassificationLabel(c, t)}
                     </option>
                   ))}
                 </select>

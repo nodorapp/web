@@ -387,6 +387,25 @@
     "createAsPlatform": "Crear como predeterminada de la plataforma (compartida por todas las organizaciones)",
     "noneYet": "Todavía no hay clasificaciones, agrega la primera abajo."
   },
+  "observationClassificationDefaults": {
+    "informative": "Informativa",
+    "minor": "Menor",
+    "moderate": "Moderada",
+    "major": "Mayor",
+    "critical": "Crítica"
+  },
+  "projectCategoryDefaults": {
+    "construction": "Construcción",
+    "mining": "Minería",
+    "roads_highways": "Carreteras / Autopistas",
+    "installations": "Instalaciones",
+    "infrastructure": "Infraestructura",
+    "energy": "Energía",
+    "water_sanitation": "Agua / Saneamiento",
+    "industrial": "Industrial",
+    "residential": "Residencial",
+    "other": "Otro"
+  },
   "platformAdmin": {
     "forbidden": "Necesitas acceso de administrador de plataforma para gestionar esto.",
     "projectCategories": {

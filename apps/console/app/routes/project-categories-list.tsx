@@ -8,6 +8,7 @@ import { requireAuth } from "../core/auth/guards";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { meQuery } from "../core/organizations/queries";
 import { createProjectCategory, deleteProjectCategory } from "../core/projects/categories-api";
+import { translateCategoryLabel } from "../core/projects/category-labels";
 import { projectCategoriesQuery } from "../core/projects/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/project-categories-list";
@@ -89,7 +90,7 @@ export default function ProjectCategoriesList({ loaderData }: Route.ComponentPro
                   key={c.id}
                   className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2"
                 >
-                  <span className="text-sm text-fg">{c.label}</span>
+                  <span className="text-sm text-fg">{translateCategoryLabel(c, t)}</span>
                   <button
                     type="button"
                     onClick={() => void handleDelete(c.id)}

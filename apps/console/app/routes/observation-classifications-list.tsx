@@ -6,6 +6,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
+import { translateClassificationLabel } from "../core/observations/classification-labels";
 import { createClassification, deleteClassification } from "../core/observations/classifications-api";
 import { observationClassificationsQuery } from "../core/observations/queries";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
@@ -108,7 +109,7 @@ export default function ObservationClassificationsList({ params, loaderData }: R
               className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3 py-2"
             >
               <span className="flex items-center gap-2 text-sm text-fg">
-                {c.label}
+                {translateClassificationLabel(c, t)}
                 {c.organizationId === null && <Badge variant="neutral">{t("checklists.platformBadge")}</Badge>}
               </span>
               {(c.organizationId === orgId || (c.organizationId === null && isPlatformAdmin)) && (

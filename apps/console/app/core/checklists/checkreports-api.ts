@@ -1,3 +1,4 @@
+import i18next from "../i18n/i18n";
 import { apiFetch } from "../http/client";
 
 export interface CheckReportItem {
@@ -110,7 +111,7 @@ export async function finishCheckReport(checkReportId: string): Promise<void> {
 export async function exportCheckReportPDF(checkReportId: string): Promise<{ jobId: string }> {
   const data = await apiFetch<{ job_id: string }>(`/checklists/${checkReportId}/export`, {
     method: "POST",
-    body: { idempotency_key: crypto.randomUUID() },
+    body: { idempotency_key: crypto.randomUUID(), locale: i18next.language },
   });
   return { jobId: data.job_id };
 }

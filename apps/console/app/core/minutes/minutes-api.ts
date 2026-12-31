@@ -1,3 +1,4 @@
+import i18next from "../i18n/i18n";
 import { apiFetch } from "../http/client";
 
 export interface MinutePoint {
@@ -125,7 +126,7 @@ export async function signMinute(minuteId: string): Promise<void> {
 export async function exportMinutePDF(minuteId: string): Promise<{ jobId: string }> {
   const data = await apiFetch<{ job_id: string }>(`/minutes/${minuteId}/export`, {
     method: "POST",
-    body: { idempotency_key: crypto.randomUUID() },
+    body: { idempotency_key: crypto.randomUUID(), locale: i18next.language },
   });
   return { jobId: data.job_id };
 }

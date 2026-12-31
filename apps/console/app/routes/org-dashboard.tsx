@@ -27,8 +27,10 @@ import { formatRelativeTime } from "../core/datetime/format";
 import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { listMinutes } from "../core/minutes/minutes-api";
+import { translateClassificationLabel } from "../core/observations/classification-labels";
 import { observationClassificationsQuery } from "../core/observations/queries";
 import { listObservations } from "../core/observations/observations-api";
+import { translateCategoryLabel } from "../core/projects/category-labels";
 import { summarizeCheckReports, summarizeMinutes, summarizeObservations } from "../core/projects/kpis";
 import { createProject, restoreProject } from "../core/projects/projects-api";
 import { deletedProjectsQuery, projectCategoriesQuery, projectsQuery } from "../core/projects/queries";
@@ -105,7 +107,7 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
   const observationsSummary = fieldActivity
     ? summarizeObservations(
         fieldActivity.observations,
-        classifications ?? [],
+        (classifications ?? []).map((c) => ({ ...c, label: translateClassificationLabel(c, t) })),
         t("observations.noClassification"),
         t("projectDetail.otherClassification"),
       )
@@ -216,7 +218,7 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
                     <option value="">{t("projectDetail.noCategory")}</option>
                     {categories?.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.label}
+                        {translateCategoryLabel(c, t)}
                       </option>
                     ))}
                   </select>

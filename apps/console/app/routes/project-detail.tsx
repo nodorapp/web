@@ -31,6 +31,7 @@ import { formatDateTime } from "../core/datetime/format";
 import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
 import { minutesQuery } from "../core/minutes/queries";
+import { translateClassificationLabel } from "../core/observations/classification-labels";
 import { observationClassificationsQuery, observationsQuery } from "../core/observations/queries";
 import { orgMembersQuery } from "../core/organizations/queries";
 import { summarizeCheckReports, summarizeMinutes, summarizeObservations } from "../core/projects/kpis";
@@ -40,6 +41,7 @@ import {
   removeProjectMember,
   updateProjectMemberRole,
 } from "../core/projects/members-api";
+import { translateCategoryLabel } from "../core/projects/category-labels";
 import { deleteProject, type ProjectAddress, updateProject } from "../core/projects/projects-api";
 import { addProgressSnapshot } from "../core/projects/progress-api";
 import {
@@ -254,7 +256,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
 
   const observationsSummary = summarizeObservations(
     observations,
-    classifications,
+    classifications.map((c) => ({ ...c, label: translateClassificationLabel(c, t) })),
     t("observations.noClassification"),
     t("projectDetail.otherClassification"),
   );
@@ -457,7 +459,7 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
                 <option value="">{t("projectDetail.noCategory")}</option>
                 {categories?.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.label}
+                    {translateCategoryLabel(c, t)}
                   </option>
                 ))}
               </select>
@@ -566,7 +568,10 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
             <div>
               <dt className="text-muted">{t("projectDetail.category")}</dt>
               <dd className="text-fg">
-                {categories?.find((c) => c.id === project.categoryId)?.label ?? t("projectDetail.noCategory")}
+                {(() => {
+                  const category = categories?.find((c) => c.id === project.categoryId);
+                  return category ? translateCategoryLabel(category, t) : t("projectDetail.noCategory");
+                })()}
               </dd>
             </div>
             <div>

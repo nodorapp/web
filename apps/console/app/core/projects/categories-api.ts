@@ -4,16 +4,22 @@ export interface ProjectCategory {
   id: string;
   label: string;
   sortOrder: number;
+  // Set only for one of the platform's ten original seeded categories
+  // (migration 00027's backfill) — see core/projects/category-labels.ts'
+  // translateCategoryLabel, which uses this to show a translated label
+  // instead of the raw (English) one below, in any supported language.
+  slug?: string;
 }
 
 interface CategoryResponse {
   id: string;
   label: string;
   sort_order: number;
+  slug?: string;
 }
 
 function toCategory(data: CategoryResponse): ProjectCategory {
-  return { id: data.id, label: data.label, sortOrder: data.sort_order };
+  return { id: data.id, label: data.label, sortOrder: data.sort_order, slug: data.slug };
 }
 
 /** Platform-wide (every organization sees the same list), open to any authenticated user. */

@@ -6,6 +6,13 @@ export interface ObservationClassification {
   organizationId: string | null;
   label: string;
   sortOrder: number;
+  // Set only for one of the platform's five original seeded
+  // classifications (migration 00027's backfill) — see
+  // core/observations/classification-labels.ts's
+  // translateClassificationLabel, which uses this to show a translated
+  // label instead of the raw (English) one above, in any supported
+  // language.
+  slug?: string;
 }
 
 interface ClassificationResponse {
@@ -13,10 +20,17 @@ interface ClassificationResponse {
   organization_id?: string;
   label: string;
   sort_order: number;
+  slug?: string;
 }
 
 function toClassification(data: ClassificationResponse): ObservationClassification {
-  return { id: data.id, organizationId: data.organization_id ?? null, label: data.label, sortOrder: data.sort_order };
+  return {
+    id: data.id,
+    organizationId: data.organization_id ?? null,
+    label: data.label,
+    sortOrder: data.sort_order,
+    slug: data.slug,
+  };
 }
 
 /**

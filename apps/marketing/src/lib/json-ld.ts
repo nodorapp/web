@@ -13,8 +13,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: ORG_NAME,
     url: SITE_URL,
-    // TODO: add `logo` once a real brand asset exists (nothing to point
-    // at yet — this is architecture, not content/design work).
+    logo: `${SITE_URL}/icon-512.png`,
   };
 }
 
