@@ -1,4 +1,6 @@
 ---
+import VercelAnalytics from "@vercel/analytics/astro";
+
 // ADR-0045: GA4, paired with Search Console. Inert without a real
 // measurement ID — like PUBLIC_CONSOLE_URL and console's Sentry/Firebase
 // setup, this wires the mechanism now and stays a no-op until the actual
@@ -22,3 +24,4 @@ const measurementId = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID;
     </>
   )
 }
+<VercelAnalytics />
