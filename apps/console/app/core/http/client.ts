@@ -17,7 +17,10 @@ import {
  * fetch `Error` reaches a caller.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+// Includes the /v1 prefix (api/cmd/api/main.go mounts every module route
+// under it) — every call site below passes a bare path like "/organizations",
+// so the prefix has to live here, once, not repeated at each call site.
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/v1";
 const REQUEST_TIMEOUT_MS = 30_000;
 
 // `POST /auth/login` and `POST /auth/refresh` are unauthenticated by
