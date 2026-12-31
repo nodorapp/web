@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nodora.app",
+      "sha256_cert_fingerprints": [
+        "4E:44:14:62:2F:59:97:A4:7C:73:B4:66:A6:0D:06:21:29:D2:CE:9B:19:02:81:52:49:97:ED:A9:65:C9:AC:7E"
+      ]
+    }
+  }
+]

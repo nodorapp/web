@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appID": "FLWZC8DCDG.com.nodora.app",
+        "paths": ["/invite", "/invite?*"]
+      }
+    ]
+  }
+}
