@@ -1,20 +1,39 @@
 import { useQuery } from "@tanstack/react-query";
-import { Building2, MapPin, Ruler, Settings, Trash2, TrendingUp, UserMinus, Users } from "lucide-react";
+import {
+  AlertCircle,
+  Building2,
+  ClipboardCheck,
+  FileText,
+  ListChecks,
+  MapPin,
+  Ruler,
+  Settings,
+  Trash2,
+  TrendingUp,
+  UserMinus,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { ObservationClassificationBars } from "../components/projects/ObservationClassificationBars";
 import { ProjectProgressChart } from "../components/projects/ProjectProgressChart";
 import { ProjectsMap } from "../components/projects/ProjectsMap";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { ComplianceMeter } from "../components/ui/ComplianceMeter";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { StatCard } from "../components/ui/StatCard";
 import { useToast } from "../components/ui/Toast";
 import { requireAuth } from "../core/auth/guards";
+import { checkReportsQuery } from "../core/checklists/queries";
 import { formatDateTime } from "../core/datetime/format";
 import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { minutesQuery } from "../core/minutes/queries";
+import { observationClassificationsQuery, observationsQuery } from "../core/observations/queries";
 import { orgMembersQuery } from "../core/organizations/queries";
+import { summarizeCheckReports, summarizeMinutes, summarizeObservations } from "../core/projects/kpis";
 import {
   addProjectMember,
   type ProjectMember,
@@ -59,17 +78,22 @@ export function meta(_: Route.MetaArgs) {
 // would fail.
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   requireAuth();
-  const [project, members, progress, permissions] = await Promise.all([
-    queryClient.ensureQueryData(projectQuery(params.projectId)),
-    queryClient.ensureQueryData(projectMembersQuery(params.projectId)),
-    queryClient.ensureQueryData(projectProgressQuery(params.projectId)),
-    queryClient.ensureQueryData(myProjectPermissionsQuery(params.projectId)),
-  ]);
+  const [project, members, progress, permissions, observations, checkReports, minutes, classifications] =
+    await Promise.all([
+      queryClient.ensureQueryData(projectQuery(params.projectId)),
+      queryClient.ensureQueryData(projectMembersQuery(params.projectId)),
+      queryClient.ensureQueryData(projectProgressQuery(params.projectId)),
+      queryClient.ensureQueryData(myProjectPermissionsQuery(params.projectId)),
+      queryClient.ensureQueryData(observationsQuery(params.projectId)),
+      queryClient.ensureQueryData(checkReportsQuery(params.projectId)),
+      queryClient.ensureQueryData(minutesQuery(params.projectId)),
+      queryClient.ensureQueryData(observationClassificationsQuery(params.orgId)),
+    ]);
   const canManageTeam = permissions.includes("project.manage_team");
   const roles = canManageTeam
     ? await queryClient.ensureQueryData(assignableProjectRolesQuery(params.projectId))
     : [];
-  return { project, members, roles, progress, permissions };
+  return { project, members, roles, progress, permissions, observations, checkReports, minutes, classifications };
 }
 
 export default function ProjectDetail({ params, loaderData }: Route.ComponentProps) {
@@ -93,6 +117,13 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   });
   const { data: progress } = useQuery({ ...projectProgressQuery(projectId), initialData: loaderData.progress });
   const { data: categories } = useQuery(projectCategoriesQuery());
+  const { data: observations } = useQuery({ ...observationsQuery(projectId), initialData: loaderData.observations });
+  const { data: checkReports } = useQuery({ ...checkReportsQuery(projectId), initialData: loaderData.checkReports });
+  const { data: minutes } = useQuery({ ...minutesQuery(projectId), initialData: loaderData.minutes });
+  const { data: classifications } = useQuery({
+    ...observationClassificationsQuery(orgId),
+    initialData: loaderData.classifications,
+  });
   // The org's own members are the only pool this console can pick a new
   // project member from — there's no user directory/search endpoint, and
   // linking an external organization (ADR-0030) isn't built in this phase.
@@ -221,6 +252,19 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
   const latestProgress = progress.length > 0 ? progress[progress.length - 1].percent : null;
   const isLocated = project.latitude !== null && project.longitude !== null;
 
+  const observationsSummary = summarizeObservations(
+    observations,
+    classifications,
+    t("observations.noClassification"),
+    t("projectDetail.otherClassification"),
+  );
+  const checkReportsSummary = summarizeCheckReports(checkReports);
+  const minutesSummary = summarizeMinutes(minutes);
+  const totalChecked = checkReportsSummary.passed + checkReportsSummary.failed;
+  const complianceRate = totalChecked > 0 ? Math.round((checkReportsSummary.passed / totalChecked) * 100) : null;
+  const complianceTone =
+    complianceRate === null ? "neutral" : complianceRate >= 80 ? "success" : complianceRate >= 50 ? "warning" : "danger";
+
   return (
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -312,6 +356,73 @@ export default function ProjectDetail({ params, loaderData }: Route.ComponentPro
             <p className="mt-3 text-sm text-muted">{t("projectDetail.locationNotConfirmed")}</p>
           )}
           <p className="mt-2 text-xs text-muted">{t("projectDetail.locationReadOnlyHint")}</p>
+        </div>
+      </div>
+
+      {/* Field activity: what people are actually reporting on-site,
+          distinct from the physical/financial KPIs above — observations
+          (open issues, by classification), checklist compliance, and
+          minutes, the same three sources each have their own list route. */}
+      <div className="mt-6">
+        <h2 className="text-lg font-semibold text-fg">{t("projectDetail.fieldActivity")}</h2>
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <StatCard
+            label={t("projectDetail.openObservations")}
+            value={String(observationsSummary.open)}
+            icon={AlertCircle}
+            tone={observationsSummary.open > 0 ? "warning" : "success"}
+          />
+          <StatCard
+            label={t("projectDetail.checklistCompliance")}
+            value={complianceRate === null ? "—" : `${complianceRate}%`}
+            icon={ClipboardCheck}
+            tone={complianceTone}
+          />
+          <StatCard
+            label={t("projectDetail.minutesFinished")}
+            value={`${minutesSummary.finished} / ${minutesSummary.total}`}
+            icon={FileText}
+            tone="neutral"
+          />
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2 rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+              <ListChecks className="h-4 w-4" strokeWidth={2} />
+              {t("projectDetail.observationsByClassification")}
+            </h3>
+            {observationsSummary.byClassification.length > 0 ? (
+              <div className="mt-4">
+                <ObservationClassificationBars rows={observationsSummary.byClassification} />
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-muted">{t("observations.noObservationsYet")}</p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+              <ClipboardCheck className="h-4 w-4" strokeWidth={2} />
+              {t("projectDetail.checklistComplianceBreakdown")}
+            </h3>
+            {checkReportsSummary.totalReports > 0 ? (
+              <div className="mt-4">
+                <ComplianceMeter
+                  passed={checkReportsSummary.passed}
+                  failed={checkReportsSummary.failed}
+                  pending={checkReportsSummary.pending}
+                  labels={{
+                    passed: t("projectDetail.itemsPassed"),
+                    failed: t("projectDetail.itemsFailed"),
+                    pending: t("projectDetail.itemsPending"),
+                  }}
+                />
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-muted">{t("checkReports.noReportsYet")}</p>
+            )}
+          </div>
         </div>
       </div>
 

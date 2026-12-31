@@ -9,12 +9,13 @@ export function StatCard({
   label: string;
   value: string;
   icon: LucideIcon;
-  tone?: "primary" | "success" | "warning" | "neutral";
+  tone?: "primary" | "success" | "warning" | "danger" | "neutral";
 }) {
   const toneClasses = {
     primary: "bg-primary/10 text-primary",
     success: "bg-success/10 text-success",
     warning: "bg-warning/15 text-warning-ink",
+    danger: "bg-danger/10 text-danger",
     neutral: "bg-bg text-muted",
   }[tone];
 

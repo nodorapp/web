@@ -8,6 +8,7 @@
     "back": "Atrás",
     "somethingWentWrong": "Algo salió mal.",
     "savedSuccessfully": "Guardado.",
+    "loading": "Cargando…",
     "createdSuccessfully": "Creado.",
     "deletedSuccessfully": "Eliminado.",
     "removedSuccessfully": "Eliminado.",
@@ -243,7 +244,17 @@
     "recordedOn": "Fecha",
     "percentComplete": "% completado",
     "logProgress": "Registrar",
-    "latestProgress": "Avance"
+    "latestProgress": "Avance",
+    "fieldActivity": "Actividad de campo",
+    "openObservations": "Observaciones abiertas",
+    "checklistCompliance": "Cumplimiento de checklist",
+    "minutesFinished": "Minutas finalizadas",
+    "observationsByClassification": "Observaciones por clasificación",
+    "otherClassification": "Otras",
+    "checklistComplianceBreakdown": "Cumplimiento de checklist",
+    "itemsPassed": "Aprobados",
+    "itemsFailed": "Rechazados",
+    "itemsPending": "Sin revisar"
   },
   "billing": {
     "title": "Facturación",

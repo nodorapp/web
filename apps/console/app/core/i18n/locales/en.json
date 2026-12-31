@@ -8,6 +8,7 @@
     "back": "Back",
     "somethingWentWrong": "Something went wrong.",
     "savedSuccessfully": "Saved.",
+    "loading": "Loading…",
     "createdSuccessfully": "Created.",
     "deletedSuccessfully": "Deleted.",
     "removedSuccessfully": "Removed.",
@@ -243,7 +244,17 @@
     "recordedOn": "Date",
     "percentComplete": "% complete",
     "logProgress": "Log",
-    "latestProgress": "Progress"
+    "latestProgress": "Progress",
+    "fieldActivity": "Field activity",
+    "openObservations": "Open observations",
+    "checklistCompliance": "Checklist compliance",
+    "minutesFinished": "Minutes finished",
+    "observationsByClassification": "Observations by classification",
+    "otherClassification": "Other",
+    "checklistComplianceBreakdown": "Checklist compliance",
+    "itemsPassed": "Passed",
+    "itemsFailed": "Failed",
+    "itemsPending": "Not yet checked"
   },
   "billing": {
     "title": "Billing",

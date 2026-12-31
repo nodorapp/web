@@ -8,6 +8,7 @@
     "back": "Voltar",
     "somethingWentWrong": "Algo deu errado.",
     "savedSuccessfully": "Salvo.",
+    "loading": "Carregando…",
     "createdSuccessfully": "Criado.",
     "deletedSuccessfully": "Excluído.",
     "removedSuccessfully": "Removido.",
@@ -243,7 +244,17 @@
     "recordedOn": "Data",
     "percentComplete": "% concluído",
     "logProgress": "Registrar",
-    "latestProgress": "Progresso"
+    "latestProgress": "Progresso",
+    "fieldActivity": "Atividade de campo",
+    "openObservations": "Observações abertas",
+    "checklistCompliance": "Conformidade do checklist",
+    "minutesFinished": "Atas finalizadas",
+    "observationsByClassification": "Observações por classificação",
+    "otherClassification": "Outras",
+    "checklistComplianceBreakdown": "Conformidade do checklist",
+    "itemsPassed": "Aprovados",
+    "itemsFailed": "Reprovados",
+    "itemsPending": "Ainda não verificados"
   },
   "billing": {
     "title": "Faturamento",

@@ -1,22 +1,58 @@
-import { useQuery } from "@tanstack/react-query";
-import { Building2, CheckCircle2, MapPin, Plus, RotateCcw, TrendingUp } from "lucide-react";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import {
+  AlertCircle,
+  Building2,
+  CheckCircle2,
+  ClipboardCheck,
+  ListChecks,
+  MapPin,
+  Plus,
+  RotateCcw,
+  TrendingUp,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { ObservationClassificationBars } from "../components/projects/ObservationClassificationBars";
 import { ProjectsMap } from "../components/projects/ProjectsMap";
+import { ComplianceMeter } from "../components/ui/ComplianceMeter";
 import { StatCard } from "../components/ui/StatCard";
 import { useToast } from "../components/ui/Toast";
 import { AssetTypeProject, isAtLimit } from "../core/billing/billing-api";
 import { entitlementsQuery } from "../core/billing/queries";
+import { listCheckReports } from "../core/checklists/checkreports-api";
 import { formatRelativeTime } from "../core/datetime/format";
 import { useTimezone } from "../core/datetime/timezone";
 import { describeFailure, isAppFailure } from "../core/http/app-failure";
+import { listMinutes } from "../core/minutes/minutes-api";
+import { observationClassificationsQuery } from "../core/observations/queries";
+import { listObservations } from "../core/observations/observations-api";
+import { summarizeCheckReports, summarizeMinutes, summarizeObservations } from "../core/projects/kpis";
 import { createProject, restoreProject } from "../core/projects/projects-api";
 import { deletedProjectsQuery, projectCategoriesQuery, projectsQuery } from "../core/projects/queries";
 import { queryClient } from "../core/query-client";
 import type { Route } from "./+types/org-dashboard";
+
+// Not fetched by clientLoader with the rest of the page (which would
+// block first paint on an N-project fan-out): a project's own page
+// already pays this cost for just itself, but the dashboard pays it for
+// every project in the org at once, so it loads lazily, after `projects`
+// resolves, behind its own loading state in the Field activity section
+// only.
+const orgFieldActivityQuery = (orgId: string, projectIds: string[]) =>
+  queryOptions({
+    queryKey: ["organizations", orgId, "field-activity", projectIds] as const,
+    queryFn: async () => {
+      const [observations, checkReports, minutes] = await Promise.all([
+        Promise.all(projectIds.map((id) => listObservations(id))),
+        Promise.all(projectIds.map((id) => listCheckReports(id))),
+        Promise.all(projectIds.map((id) => listMinutes(id))),
+      ]);
+      return { observations: observations.flat(), checkReports: checkReports.flat(), minutes: minutes.flat() };
+    },
+  });
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Dashboard — Nodora Console" }];
@@ -47,6 +83,12 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
   const { data: categories } = useQuery(projectCategoriesQuery());
   const { data: entitlements } = useQuery(entitlementsQuery(orgId));
   const { data: deletedProjects } = useQuery(deletedProjectsQuery(orgId));
+  const { data: classifications } = useQuery(observationClassificationsQuery(orgId));
+  const projectIds = projects.map((p) => p.id);
+  const { data: fieldActivity } = useQuery({
+    ...orgFieldActivityQuery(orgId, projectIds),
+    enabled: projectIds.length > 0,
+  });
   const atProjectLimit = isAtLimit(entitlements, AssetTypeProject);
   const [isCreating, setIsCreating] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -59,6 +101,21 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
   const finished = projects.filter((p) => p.isFinished).length;
   const active = total - finished;
   const located = projects.filter((p) => p.latitude !== null && p.longitude !== null).length;
+
+  const observationsSummary = fieldActivity
+    ? summarizeObservations(
+        fieldActivity.observations,
+        classifications ?? [],
+        t("observations.noClassification"),
+        t("projectDetail.otherClassification"),
+      )
+    : null;
+  const checkReportsSummary = fieldActivity ? summarizeCheckReports(fieldActivity.checkReports) : null;
+  const minutesSummary = fieldActivity ? summarizeMinutes(fieldActivity.minutes) : null;
+  const totalChecked = checkReportsSummary ? checkReportsSummary.passed + checkReportsSummary.failed : 0;
+  const complianceRate = totalChecked > 0 && checkReportsSummary ? Math.round((checkReportsSummary.passed / totalChecked) * 100) : null;
+  const complianceTone =
+    complianceRate === null ? "neutral" : complianceRate >= 80 ? "success" : complianceRate >= 50 ? "warning" : "danger";
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -230,6 +287,77 @@ export default function OrgDashboard({ params, loaderData }: Route.ComponentProp
           </div>
         </div>
       </div>
+
+      {total > 0 && (
+        <div className="mt-6">
+          <h2 className="text-lg font-semibold text-fg">{t("projectDetail.fieldActivity")}</h2>
+          {fieldActivity === undefined ? (
+            <p className="mt-3 text-sm text-muted">{t("common.loading")}</p>
+          ) : (
+            <>
+              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <StatCard
+                  label={t("projectDetail.openObservations")}
+                  value={String(observationsSummary?.open ?? 0)}
+                  icon={AlertCircle}
+                  tone={(observationsSummary?.open ?? 0) > 0 ? "warning" : "success"}
+                />
+                <StatCard
+                  label={t("projectDetail.checklistCompliance")}
+                  value={complianceRate === null ? "—" : `${complianceRate}%`}
+                  icon={ClipboardCheck}
+                  tone={complianceTone}
+                />
+                <StatCard
+                  label={t("projectDetail.minutesFinished")}
+                  value={`${minutesSummary?.finished ?? 0} / ${minutesSummary?.total ?? 0}`}
+                  icon={Building2}
+                  tone="neutral"
+                />
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="lg:col-span-2 rounded-xl border border-border bg-surface p-4 shadow-sm">
+                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+                    <ListChecks className="h-4 w-4" strokeWidth={2} />
+                    {t("projectDetail.observationsByClassification")}
+                  </h3>
+                  {observationsSummary !== null && observationsSummary.byClassification.length > 0 ? (
+                    <div className="mt-4">
+                      <ObservationClassificationBars rows={observationsSummary.byClassification} />
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm text-muted">{t("observations.noObservationsYet")}</p>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+                    <ClipboardCheck className="h-4 w-4" strokeWidth={2} />
+                    {t("projectDetail.checklistComplianceBreakdown")}
+                  </h3>
+                  {checkReportsSummary !== null && checkReportsSummary.totalReports > 0 ? (
+                    <div className="mt-4">
+                      <ComplianceMeter
+                        passed={checkReportsSummary.passed}
+                        failed={checkReportsSummary.failed}
+                        pending={checkReportsSummary.pending}
+                        labels={{
+                          passed: t("projectDetail.itemsPassed"),
+                          failed: t("projectDetail.itemsFailed"),
+                          pending: t("projectDetail.itemsPending"),
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm text-muted">{t("checkReports.noReportsYet")}</p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Visible to every plan, not just Pro/Business — seeing "2 deleted
           projects, restore is a Pro feature" is itself part of what sells
