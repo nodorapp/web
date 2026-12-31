@@ -52,3 +52,10 @@ body {
 .dark .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
 }
+
+/* The brand mark (ui/foregroundbackground.png) is near-black ink on a
+   transparent background — invisible against a dark surface. Inverting it
+   under dark mode turns it light, with no second asset needed. */
+.dark .brand-mark {
+  filter: invert(1);
+}
