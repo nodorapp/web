@@ -17,6 +17,10 @@ export default [
   // organization yet, so there's no sidebar/org-switcher chrome to show.
   route("invite", "routes/invite.tsx"),
   route("organizations", "routes/organizations.tsx"),
+  // Stable, org-agnostic entry point that redirects to orgs/:orgId/account
+  // — for links that can't embed a dynamic org id (Play Console's
+  // account-deletion URL, a support email, a bookmark).
+  route("account", "routes/account-redirect.tsx"),
   layout("routes/org-layout.tsx", [
     route("orgs/:orgId", "routes/org-dashboard.tsx"),
     route("orgs/:orgId/settings", "routes/org-settings.tsx"),
