@@ -3,7 +3,9 @@
 // so that copy has to stay a literal — keep the two in sync by hand, same
 // convention as packages/ui's tokens.css/tokens.ts pair).
 export const locales = ["en", "es", "pt"] as const;
-export const defaultLocale = "en";
+// es is the default/x-default locale (ADR-0045 amendment, 2027-01-01) —
+// most MVP markets are Spanish-speaking.
+export const defaultLocale = "es";
 
 export const localeNames: Record<(typeof locales)[number], string> = {
   en: "English",

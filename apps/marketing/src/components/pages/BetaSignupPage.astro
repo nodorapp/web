@@ -1,0 +1,156 @@
+---
+// Like ContentPage.astro (markdown-bodied pages), plus a signup form that
+// writes straight to Firestore client-side — no api/ route, no goose
+// migration. The Play Console tester list is still maintained by hand for
+// now (see the "beta" content's own copy), so this only needs somewhere to
+// land signups until they're copied over; Firestore is reused rather than
+// built fresh because the same Firebase project already backs console's
+// auth (ADR-0029). Requires Firestore enabled on that project, with rules
+// restricting "testerSignups" to create-only, field-limited,
+// unauthenticated writes (see docs/beta-signup-firestore-rules.txt for the
+// exact ruleset to paste into Firebase console > Firestore Database > Rules).
+import { render } from "astro:content";
+import { t } from "../../i18n/ui";
+import Layout from "../../layouts/Layout.astro";
+import { getLocalizedEntry } from "../../lib/content";
+import type { Locale } from "../../lib/entry-id";
+import { getHreflangAlternates, type SeoCollectionName } from "../../lib/seo";
+
+interface Props {
+  collection: SeoCollectionName;
+  slug: string;
+  locale: Locale;
+}
+
+const { collection, slug, locale } = Astro.props;
+
+const entry = await getLocalizedEntry(collection, slug, locale);
+if (!entry) {
+  throw new Error(`No "${slug}" entry (or fallback) found in "${collection}" for locale "${locale}"`);
+}
+
+const { title, metaDescription, canonical, hreflangGroup } = entry.data;
+const alternates = await getHreflangAlternates(collection, hreflangGroup);
+const { Content } = await render(entry);
+---
+
+<Layout
+	title={title}
+	description={metaDescription}
+	locale={locale}
+	alternates={alternates}
+	canonical={canonical}
+>
+	<main class="mx-auto max-w-3xl px-6 py-12 md:py-16">
+		<article class="prose-content">
+			<h1 class="text-4xl font-bold tracking-tight text-fg md:text-5xl">{title}</h1>
+			<Content />
+		</article>
+
+		<form id="beta-signup-form" class="mt-10 max-w-sm rounded-2xl border border-border bg-surface p-6">
+			<label class="block text-sm font-medium text-fg" for="beta-email">{t(locale, "beta.emailLabel")}</label>
+			<input
+				id="beta-email"
+				name="email"
+				type="email"
+				required
+				placeholder={t(locale, "beta.emailPlaceholder")}
+				class="mt-2 w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-fg placeholder:text-muted focus:border-primary focus:outline-none"
+			/>
+			<button
+				type="submit"
+				data-submit-label={t(locale, "beta.submit")}
+				data-submitting-label={t(locale, "beta.submitting")}
+				class="mt-4 w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+			>
+				{t(locale, "beta.submit")}
+			</button>
+			<p class="mt-3 text-xs text-muted">{t(locale, "beta.privacyNote")}</p>
+			<p
+				id="beta-status"
+				class="mt-3 text-sm text-fg"
+				role="status"
+				data-success-label={t(locale, "beta.success")}
+				data-error-label={t(locale, "beta.error")}
+			></p>
+		</form>
+	</main>
+</Layout>
+
+<script>
+	// A regular (bundled) module script, not `define:vars` — that directive
+	// forces a script to run inline/unbundled, which would leave the
+	// `firebase/*` bare specifiers below unresolved in the browser. Locale
+	// and the translated labels travel via the DOM (html[lang], data-*
+	// attributes set server-side above) instead of being smuggled in as
+	// inline-script globals.
+	import { getApp, getApps, initializeApp } from "firebase/app";
+	import { addDoc, collection, getFirestore, serverTimestamp } from "firebase/firestore";
+
+	const form = document.getElementById("beta-signup-form") as HTMLFormElement;
+	const status = document.getElementById("beta-status") as HTMLElement;
+	const button = form.querySelector<HTMLButtonElement>("button[type='submit']")!;
+	const locale = document.documentElement.lang;
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const email = new FormData(form).get("email")?.toString().trim();
+		if (!email) return;
+
+		button.disabled = true;
+		button.textContent = button.dataset.submittingLabel ?? "";
+		status.textContent = "";
+
+		try {
+			const app = getApps().length
+				? getApp()
+				: initializeApp({
+						apiKey: import.meta.env.PUBLIC_FIREBASE_API_KEY,
+						projectId: import.meta.env.PUBLIC_FIREBASE_PROJECT_ID,
+						appId: import.meta.env.PUBLIC_FIREBASE_APP_ID,
+					});
+
+			await addDoc(collection(getFirestore(app), "testerSignups"), {
+				email,
+				locale,
+				source: "marketing-beta-page",
+				createdAt: serverTimestamp(),
+			});
+
+			form.hidden = true;
+			status.textContent = status.dataset.successLabel ?? "";
+		} catch (error) {
+			console.error("beta signup failed", error);
+			button.disabled = false;
+			button.textContent = button.dataset.submitLabel ?? "";
+			status.textContent = status.dataset.errorLabel ?? "";
+		}
+	});
+</script>
+
+<style>
+	.prose-content :global(h3) {
+		margin-top: 1.5rem;
+		margin-bottom: 0.5rem;
+		font-size: 1.125rem;
+		font-weight: 600;
+		color: var(--color-fg);
+	}
+	.prose-content :global(p) {
+		margin-top: 1rem;
+		line-height: 1.75;
+		color: var(--color-muted);
+	}
+	.prose-content :global(ul) {
+		margin-top: 1.5rem;
+		padding-left: 0;
+		list-style: none;
+		border-top: 1px solid var(--color-border);
+	}
+	.prose-content :global(li) {
+		padding: 1rem 0;
+		border-bottom: 1px solid var(--color-border);
+		line-height: 1.6;
+		color: var(--color-muted);
+	}
+</style>

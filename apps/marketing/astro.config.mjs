@@ -3,13 +3,15 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
-// ADR-0045: path-prefix i18n on one domain (/es/, /pt/, /en/), en is the
-// international/fallback locale (also x-default in hreflang — see
-// src/components/Seo.astro). prefixDefaultLocale: true means en also gets
-// a prefix (no un-prefixed root) — src/pages/index.astro handles "/"
-// itself as a crawlable locale picker, Astro does not auto-redirect it.
+// ADR-0045: path-prefix i18n on one domain (/es/, /pt/, /en/). es is the
+// default/x-default locale (business call, 2027-01-01: 3 of the 4 MVP
+// markets — Mexico, Colombia, Dominican Republic — are Spanish-speaking,
+// Brazil alone is pt) — see src/components/Seo.astro for x-default.
+// prefixDefaultLocale: true means es also gets a prefix (no un-prefixed
+// root) — src/pages/index.astro handles "/" itself as a crawlable locale
+// picker, Astro does not auto-redirect it.
 const locales = ["en", "es", "pt"];
-const defaultLocale = "en";
+const defaultLocale = "es";
 
 // https://astro.build/config
 export default defineConfig({

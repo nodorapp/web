@@ -31,6 +31,9 @@ interface Props {
 const { title, description, locale, alternates = [], canonical, ogImage, jsonLd, robots } = Astro.props;
 
 const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/login";
+// Hide the tester-recruitment banner on the signup page itself — pointing
+// at the page you're already on is noise, not a CTA.
+const isBetaPage = Astro.url.pathname.includes("/beta/");
 ---
 
 <!doctype html>
@@ -51,6 +54,26 @@ const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/
 		<Analytics />
 	</head>
 	<body>
+		{!isBetaPage && (
+			<div id="tester-banner" class="border-b border-border bg-primary/10">
+				<div class="mx-auto flex max-w-5xl items-center justify-center gap-3 px-6 py-2.5 text-center text-sm">
+					<p class="text-fg">
+						{t(locale, "banner.message")}{" "}
+						<a class="font-semibold text-primary underline hover:text-primary-hover" href={`/${locale}/beta/`}>
+							{t(locale, "banner.cta")}
+						</a>
+					</p>
+					<button
+						id="tester-banner-dismiss"
+						type="button"
+						aria-label={t(locale, "banner.dismiss")}
+						class="shrink-0 text-muted hover:text-fg"
+					>
+						✕
+					</button>
+				</div>
+			</div>
+		)}
 		<header class="border-b border-border">
 			<nav class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
 				<div class="flex items-center gap-6">
@@ -59,6 +82,7 @@ const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/
 						<li><a class="hover:text-fg" href={`/${locale}/product/`}>{t(locale, "nav.product")}</a></li>
 						<li><a class="hover:text-fg" href={`/${locale}/pricing/`}>{t(locale, "nav.pricing")}</a></li>
 						<li><a class="hover:text-fg" href={`/${locale}/contact/`}>{t(locale, "nav.contact")}</a></li>
+						<li><a class="hover:text-fg" href={`/${locale}/beta/`}>{t(locale, "nav.beta")}</a></li>
 					</ul>
 				</div>
 				<div class="flex items-center gap-4">
@@ -90,5 +114,21 @@ const consoleUrl = import.meta.env.PUBLIC_CONSOLE_URL ?? "http://localhost:5173/
 				</ul>
 			</div>
 		</footer>
+		<script>
+			// No-ops on /beta/ itself, where the banner above doesn't render and
+			// this element is absent.
+			const STORAGE_KEY = "nodora-tester-banner-dismissed";
+			const banner = document.getElementById("tester-banner");
+			if (banner) {
+				if (localStorage.getItem(STORAGE_KEY) === "1") {
+					banner.remove();
+				} else {
+					document.getElementById("tester-banner-dismiss")?.addEventListener("click", () => {
+						localStorage.setItem(STORAGE_KEY, "1");
+						banner.remove();
+					});
+				}
+			}
+		</script>
 	</body>
 </html>
